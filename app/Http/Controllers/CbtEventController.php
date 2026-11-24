@@ -107,4 +107,21 @@ class CbtEventController extends Controller
 
         return view('cbt.show_event', compact('stats', 'exams', 'event'));
     }
+
+    /**
+     * Menghapus Folder / Kegiatan CBT beserta seluruh ujian di dalamnya.
+     */
+    public function destroy($id)
+    {
+        $event = CbtEvent::withCount('exams')->findOrFail($id);
+
+        // Proteksi: Jika folder masih memiliki ujian di dalamnya
+        if ($event->exams_count > 0) {
+            return back()->with('error', 'Gagal menghapus! Folder "' . $event->name . '" masih memiliki ' . $event->exams_count . ' jadwal ujian. Hapus atau pindahkan semua ujian terlebih dahulu.');
+        }
+
+        $event->delete();
+
+        return redirect()->route('cbt.index')->with('success', 'Folder "' . $event->name . '" berhasil dihapus.');
+    }
 }

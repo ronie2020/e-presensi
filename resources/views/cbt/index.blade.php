@@ -100,8 +100,8 @@
                             <i class="ph-fill ph-folder text-[10rem]"></i>
                         </div>
 
-                        <!-- TOMBOL EDIT FOLDER -->
-                        <div class="absolute top-5 right-5 z-20 opacity-0 group-hover:opacity-100 transition-opacity translate-y-1 group-hover:translate-y-0">
+                        <!-- TOMBOL EDIT & HAPUS FOLDER -->
+                        <div class="absolute top-5 right-5 z-20 opacity-0 group-hover:opacity-100 transition-all translate-y-1 group-hover:translate-y-0 flex items-center gap-1.5">
                             <button type="button" 
                                     @click="openEditModal($event.currentTarget)"
                                     data-name="{{ $event->name }}"
@@ -111,6 +111,15 @@
                                     class="w-10 h-10 flex items-center justify-center bg-white/90 backdrop-blur-sm text-elevate-primary rounded-xl hover:bg-elevate-primary hover:text-white shadow-sm border border-elevate-accent/30 transition-all">
                                 <i class="ph-bold ph-pencil-simple text-lg"></i>
                             </button>
+                            <button type="button"
+                                    onclick="confirmDeleteEvent('{{ $event->id }}', '{{ addslashes($event->name) }}', {{ $event->exams_count ?? 0 }})"
+                                    title="Hapus Folder"
+                                    class="w-10 h-10 flex items-center justify-center bg-white/90 backdrop-blur-sm text-rose-500 rounded-xl hover:bg-rose-500 hover:text-white shadow-sm border border-rose-300/50 transition-all">
+                                <i class="ph-bold ph-trash text-lg"></i>
+                            </button>
+                            <form id="delete-event-{{ $event->id }}" action="{{ route('cbt.events.destroy', $event->id) }}" method="POST" class="hidden">
+                                @csrf @method('DELETE')
+                            </form>
                         </div>
 
                         <!-- KONTEN UTAMA YANG BISA DI KLIK MENUJU DAFTAR SOAL -->
@@ -260,6 +269,35 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        function confirmDeleteEvent(id, name, examCount) {
+            if (examCount > 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Tidak Bisa Dihapus!',
+                    html: 'Folder <b>"' + name + '"</b> masih memiliki <b>' + examCount + ' jadwal ujian</b>.<br>Hapus atau pindahkan semua ujian terlebih dahulu.',
+                    confirmButtonColor: '#0d52a1',
+                    customClass: { popup: 'rounded-[2rem]' }
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Hapus Folder?',
+                html: 'Folder <b>"' + name + '"</b> akan dihapus permanen.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e11d48',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Ya, Hapus!',
+                cancelButtonText: 'Batal',
+                customClass: { popup: 'rounded-[2rem]' }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('delete-event-' + id).submit();
+                }
+            });
+        }
+
         document.addEventListener("DOMContentLoaded", function() {
             const flashSuccess = document.getElementById('flash-success');
             if (flashSuccess) {

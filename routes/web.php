@@ -568,7 +568,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [CbtEventController::class, 'index'])->name('index');
         Route::post('/events', [CbtEventController::class, 'store'])->name('events.store');
         Route::get('/events/{id}', [CbtEventController::class, 'show'])->name('events.show');
-        Route::put('/events/{id}', [CbtEventController::class, 'update'])->name('events.update'); 
+        Route::put('/events/{id}', [CbtEventController::class, 'update'])->name('events.update');
+        Route::delete('/events/{id}', [CbtEventController::class, 'destroy'])->name('events.destroy');
 
         // --- 2. UJIAN UTAMA (CRUD & Status) ---
         Route::get('/exam/create', [CbtController::class, 'create'])->name('create');
