@@ -117,9 +117,28 @@
         // State Create
         createType: 'choice',
         createQuestionText: '',
+        createComplexSelected: [],
+        createPointsPerAnswer: 3,
+        createStatements: [{ text: '', key: 'true' }, { text: '', key: 'true' }],
+        createPointsPerStatement: 2,
         matchPairs: [{left: '', right: ''}],
         createTags: [],
         newTag: '',
+
+        get createComputedWeight() {
+            if (this.createType === 'complex') {
+                let count = this.createComplexSelected.length > 0 ? this.createComplexSelected.length : 1;
+                let ppa = parseFloat(this.createPointsPerAnswer) || 1;
+                return Math.max(1, Math.round(count * ppa));
+            }
+            if (this.createType === 'true_false') {
+                let filled = this.createStatements.filter(s => (s.text || '').trim() !== '').length;
+                let count = filled > 0 ? filled : this.createStatements.length;
+                let pps = parseFloat(this.createPointsPerStatement) || 1;
+                return Math.max(1, Math.round(count * pps));
+            }
+            return 2;
+        },
 
         // State Edit
         editState: {
@@ -131,11 +150,15 @@
             audio_path: '',
             audio_play_limit: 2,
             complex_answers: [],
-            option_A: '', option_B: '', option_C: '', option_D: '',
-            image_A: '', image_B: '', image_C: '', image_D: '',
+            option_A: '', option_B: '', option_C: '', option_D: '', option_E: '',
+            image_A: '', image_B: '', image_C: '', image_D: '', image_E: '',
             correct_answer: 'A', 
             score_weight: 2
         },
+        editPointsPerAnswer: 3,
+        editStatements: [{ text: '', key: 'true' }],
+        editPointsPerStatement: 2,
+        editIsLegacyTrueFalse: false,
         editMatchPairs: [], 
         editTags: [],
         editNewTag: '',
@@ -143,6 +166,31 @@
         deleteImage: false,
         newAudioPreview: null,
         deleteAudio: false,
+
+        get editComputedWeight() {
+            if (this.editState.question_type === 'complex') {
+                let count = (this.editState.complex_answers && this.editState.complex_answers.length > 0) ? this.editState.complex_answers.length : 1;
+                let ppa = parseFloat(this.editPointsPerAnswer) || 1;
+                return Math.max(1, Math.round(count * ppa));
+            }
+            if (this.editState.question_type === 'true_false' && !this.editIsLegacyTrueFalse) {
+                let filled = this.editStatements.filter(s => (s.text || '').trim() !== '').length;
+                let count = filled > 0 ? filled : this.editStatements.length;
+                let pps = parseFloat(this.editPointsPerStatement) || 1;
+                return Math.max(1, Math.round(count * pps));
+            }
+            return this.editState.score_weight;
+        },
+
+        addStatement() { this.createStatements.push({ text: '', key: 'true' }); },
+        removeStatement(index) { if(this.createStatements.length > 1) this.createStatements.splice(index, 1); },
+        addEditStatement() { this.editStatements.push({ text: '', key: 'true' }); },
+        removeEditStatement(index) { if(this.editStatements.length > 1) this.editStatements.splice(index, 1); },
+        upgradeLegacyTrueFalse() {
+            this.editIsLegacyTrueFalse = false;
+            this.editStatements = [{ text: '', key: (this.editState.correct_answer === 'B' ? 'false' : 'true') }, { text: '', key: 'true' }];
+            this.editPointsPerStatement = 2;
+        },
         
         addPair() { this.matchPairs.push({left: '', right: ''}); },
         removePair(index) { if(this.matchPairs.length > 1) this.matchPairs.splice(index, 1); },
@@ -168,6 +216,11 @@
             this.newAudioPreview = null;
             this.deleteAudio = false;
 
+            let parsedOpts = {};
+            if (data.options) {
+                parsedOpts = typeof data.options === 'string' ? (function(){ try { return JSON.parse(data.options); } catch(e){ return {}; } })() : data.options;
+            }
+
             let parsedComplex = [];
             if (data.question_type === 'complex') {
                 if (Array.isArray(data.correct_answer)) {
@@ -179,6 +232,15 @@
                         parsedComplex = data.correct_answer ? [data.correct_answer] : []; 
                     }
                 }
+                if (parsedOpts && parsedOpts.points_per_answer) {
+                    this.editPointsPerAnswer = parsedOpts.points_per_answer;
+                } else if (parsedComplex.length > 0 && data.score_weight) {
+                    this.editPointsPerAnswer = Math.max(1, Math.round((data.score_weight / parsedComplex.length) * 100) / 100);
+                } else {
+                    this.editPointsPerAnswer = 3;
+                }
+            } else {
+                this.editPointsPerAnswer = 3;
             }
             
             this.editState = { 
@@ -193,12 +255,35 @@
 
             this.editTags = data.tags ? data.tags.split(',').map(t => t.trim()).filter(t => t) : [];
 
+            if (this.editState.question_type === 'true_false') {
+                if (parsedOpts && Array.isArray(parsedOpts.statements) && parsedOpts.statements.length > 0) {
+                    this.editIsLegacyTrueFalse = false;
+                    let corrMap = {};
+                    if (typeof data.correct_answer === 'string') {
+                        try { corrMap = JSON.parse(data.correct_answer) || {}; } catch(e) {}
+                    } else if (data.correct_answer && typeof data.correct_answer === 'object') {
+                        corrMap = data.correct_answer;
+                    }
+                    this.editStatements = parsedOpts.statements.map((stmt, idx) => ({
+                        text: stmt,
+                        key: corrMap[String(idx)] === 'false' ? 'false' : 'true'
+                    }));
+                    this.editPointsPerStatement = parsedOpts.points_per_statement || Math.max(1, Math.round((data.score_weight / parsedOpts.statements.length) * 100) / 100);
+                } else {
+                    this.editIsLegacyTrueFalse = true;
+                    this.editStatements = [{ text: '', key: 'true' }, { text: '', key: 'true' }];
+                    this.editPointsPerStatement = 2;
+                }
+            } else {
+                this.editIsLegacyTrueFalse = false;
+                this.editStatements = [{ text: '', key: 'true' }, { text: '', key: 'true' }];
+                this.editPointsPerStatement = 2;
+            }
+
             if (this.editState.question_type === 'matching') {
                 let pairs = [];
-                if (data.options && data.options.pairs) {
-                    pairs = data.options.pairs;
-                } else if (typeof data.options === 'string' && data.options.includes('pairs')) {
-                    try { pairs = JSON.parse(data.options).pairs; } catch(e){}
+                if (parsedOpts && parsedOpts.pairs) {
+                    pairs = parsedOpts.pairs;
                 }
                 if (!pairs || pairs.length === 0) pairs = [{left: '', right: ''}];
                 this.editMatchPairs = pairs;
@@ -441,17 +526,17 @@
                                         <div class="space-y-4">
                                             <div class="flex items-center justify-between">
                                                 <label class="block text-xs font-bold text-amber-400 uppercase ml-1">Opsi Jawaban & Centang Kunci Benar</label>
-                                                <span class="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 rounded-md">Multi-Jawaban</span>
+                                                <span class="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 rounded-md">Multi-Jawaban (Akumulasi Poin)</span>
                                             </div>
-                                            @foreach(['A','B','C','D'] as $opt)
+                                            @foreach(['A','B','C','D','E'] as $opt)
                                             <div class="flex gap-3 items-start group">
                                                 <label class="cursor-pointer shrink-0 mt-1 flex flex-col items-center gap-1" title="Centang jika merupakan jawaban benar">
-                                                    <input type="checkbox" name="complex_answers[]" value="{{ $opt }}" class="rounded bg-slate-800 border-white/20 text-amber-500 focus:ring-amber-400 h-5 w-5">
+                                                    <input type="checkbox" name="complex_answers[]" value="{{ $opt }}" x-model="createComplexSelected" class="rounded bg-slate-800 border-white/20 text-amber-500 focus:ring-amber-400 h-5 w-5">
                                                     <span class="text-[10px] font-bold text-slate-300">{{ $opt }}</span>
                                                 </label>
                                                 <div class="flex-1 space-y-2 min-w-0" x-data="{ optPreview: null }">
                                                     <div class="flex gap-2 min-w-0">
-                                                        <input type="text" name="option_{{ $opt }}" value="{{ old('option_'.$opt) }}" class="flex-1 min-w-0 rounded-xl border-white/15 bg-slate-900/90 text-white placeholder-slate-500 text-sm py-2 px-3 focus:ring-sky-400 focus:border-sky-400 transition-colors" placeholder="Teks Jawaban {{ $opt }}">
+                                                        <input type="text" name="option_{{ $opt }}" value="{{ old('option_'.$opt) }}" class="flex-1 min-w-0 rounded-xl border-white/15 bg-slate-900/90 text-white placeholder-slate-500 text-sm py-2 px-3 focus:ring-sky-400 focus:border-sky-400 transition-colors" placeholder="Teks Jawaban {{ $opt }}{{ $opt === 'E' ? ' (Opsional)' : '' }}">
                                                         <label class="w-10 h-10 shrink-0 bg-slate-800 border border-white/10 rounded-xl flex items-center justify-center text-slate-400 hover:text-sky-300 hover:bg-slate-700 cursor-pointer transition" title="Upload Gambar Opsi {{ $opt }}">
                                                             <i class="ph-bold ph-image text-lg"></i>
                                                             <input type="file" name="image_{{ $opt }}" accept="image/*" class="hidden" @change="optPreview = URL.createObjectURL($event.target.files[0])">
@@ -468,26 +553,59 @@
                                                 </div>
                                             </div>
                                             @endforeach
+
+                                            <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                <div>
+                                                    <label class="block text-xs font-bold text-amber-300">Poin per Jawaban Benar</label>
+                                                    <p class="text-[11px] text-slate-400">Terpilih <strong class="text-white" x-text="createComplexSelected.length"></strong> kunci &rarr; Total Maks: <strong class="text-amber-300" x-text="createComputedWeight + ' Poin'"></strong></p>
+                                                </div>
+                                                <input type="number" name="points_per_answer" x-model="createPointsPerAnswer" min="1" step="1" class="w-24 rounded-xl border-amber-400/30 bg-slate-900 text-amber-300 text-sm font-black text-center h-10 focus:ring-amber-400">
+                                            </div>
                                         </div>
                                     </template>
 
-                                    {{-- Tipe 2: Benar Salah --}}
+                                    {{-- Tipe: Benar Salah Multi-Pernyataan --}}
                                     <template x-if="createType === 'true_false'">
-                                        <div>
-                                            <label class="block text-xs font-bold text-sky-400 uppercase mb-3 ml-1">Kunci Jawaban</label>
-                                            <div class="flex gap-4">
-                                                <label class="flex-1 cursor-pointer">
-                                                    <input type="radio" name="correct_answer" value="A" {{ old('correct_answer') == 'A' ? 'checked' : '' }} class="peer sr-only">
-                                                    <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-slate-300 text-center peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 transition">
-                                                        <span class="font-bold text-sm">BENAR</span>
+                                        <div class="space-y-4">
+                                            <div class="flex items-center justify-between">
+                                                <label class="block text-xs font-bold text-purple-400 uppercase ml-1">Daftar Pernyataan & Kunci (Benar / Salah)</label>
+                                                <span class="text-[10px] text-purple-300 font-bold bg-purple-500/20 px-2 py-0.5 rounded-md">Multi-Pernyataan</span>
+                                            </div>
+
+                                            <div class="space-y-3">
+                                                <template x-for="(stmt, idx) in createStatements" :key="idx">
+                                                    <div class="p-3 rounded-xl bg-slate-900/80 border border-white/10 space-y-2.5">
+                                                        <div class="flex items-center justify-between gap-2">
+                                                            <span class="text-[11px] font-black text-purple-300" x-text="'Pernyataan #' + (idx + 1)"></span>
+                                                            <button type="button" @click="removeStatement(idx)" x-show="createStatements.length > 1" class="text-rose-400 hover:text-rose-300 text-xs font-bold flex items-center gap-1">
+                                                                <i class="ph-bold ph-trash"></i> Hapus
+                                                            </button>
+                                                        </div>
+                                                        <input type="text" :name="'statements['+idx+']'" x-model="stmt.text" required class="w-full rounded-xl border-white/15 bg-slate-800/90 text-white placeholder-slate-500 text-sm py-2 px-3 focus:ring-purple-400 focus:border-purple-400" placeholder="Tulis teks pernyataan di sini...">
+                                                        <div class="flex gap-3">
+                                                            <label class="flex-1 cursor-pointer">
+                                                                <input type="radio" :name="'statement_keys['+idx+']'" value="true" x-model="stmt.key" class="peer sr-only">
+                                                                <div class="py-2 px-3 rounded-lg bg-slate-800 border border-white/10 text-slate-300 text-center text-xs font-bold peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 transition">BENAR</div>
+                                                            </label>
+                                                            <label class="flex-1 cursor-pointer">
+                                                                <input type="radio" :name="'statement_keys['+idx+']'" value="false" x-model="stmt.key" class="peer sr-only">
+                                                                <div class="py-2 px-3 rounded-lg bg-slate-800 border border-white/10 text-slate-300 text-center text-xs font-bold peer-checked:bg-rose-500/20 peer-checked:border-rose-500 peer-checked:text-rose-300 transition">SALAH</div>
+                                                            </label>
+                                                        </div>
                                                     </div>
-                                                </label>
-                                                <label class="flex-1 cursor-pointer">
-                                                    <input type="radio" name="correct_answer" value="B" {{ old('correct_answer') == 'B' ? 'checked' : '' }} class="peer sr-only">
-                                                    <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-slate-300 text-center peer-checked:bg-rose-500/20 peer-checked:border-rose-500 peer-checked:text-rose-300 transition">
-                                                        <span class="font-bold text-sm">SALAH</span>
-                                                    </div>
-                                                </label>
+                                                </template>
+                                            </div>
+
+                                            <button type="button" @click="addStatement()" class="text-xs font-bold text-purple-400 hover:text-purple-300 flex items-center gap-1.5">
+                                                <i class="ph-bold ph-plus-circle text-base"></i> Tambah Pernyataan
+                                            </button>
+
+                                            <div class="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                <div>
+                                                    <label class="block text-xs font-bold text-purple-300">Poin per Pernyataan Benar</label>
+                                                    <p class="text-[11px] text-slate-400"><strong class="text-white" x-text="createStatements.length"></strong> pernyataan &rarr; Total Maks: <strong class="text-purple-300" x-text="createComputedWeight + ' Poin'"></strong></p>
+                                                </div>
+                                                <input type="number" name="points_per_statement" x-model="createPointsPerStatement" min="1" step="1" class="w-24 rounded-xl border-purple-400/30 bg-slate-900 text-purple-300 text-sm font-black text-center h-10 focus:ring-purple-400">
                                             </div>
                                         </div>
                                     </template>
@@ -593,8 +711,16 @@
 
                                 {{-- Bobot --}}
                                 <div>
-                                    <label class="block text-xs font-bold text-sky-400 uppercase mb-2 ml-1">Bobot Nilai</label>
-                                    <input type="number" name="score_weight" value="{{ old('score_weight', 2) }}" required class="w-24 rounded-xl border-white/15 bg-slate-900/90 text-white text-sm font-bold text-center h-10 focus:ring-sky-400">
+                                    <label class="block text-xs font-bold text-sky-400 uppercase mb-2 ml-1">Bobot Nilai Total</label>
+                                    <template x-if="createType === 'complex' || createType === 'true_false'">
+                                        <div class="flex items-center gap-3">
+                                            <input type="number" name="score_weight" :value="createComputedWeight" readonly required class="w-24 rounded-xl border-sky-400/30 bg-slate-900 text-sky-300 text-sm font-black text-center h-10 cursor-not-allowed">
+                                            <span class="text-xs text-slate-400">Otomatis terakumulasi dari jumlah kunci/pernyataan.</span>
+                                        </div>
+                                    </template>
+                                    <template x-if="createType !== 'complex' && createType !== 'true_false'">
+                                        <input type="number" name="score_weight" value="{{ old('score_weight', 2) }}" required class="w-24 rounded-xl border-white/15 bg-slate-900/90 text-white text-sm font-bold text-center h-10 focus:ring-sky-400">
+                                    </template>
                                 </div>
 
                                 <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold rounded-xl hover:from-sky-400 hover:to-blue-500 transition shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 transform active:scale-95">
@@ -801,12 +927,13 @@
                                         $correctKeys = is_string($q->correct_answer) ? (json_decode($q->correct_answer, true) ?: [$q->correct_answer]) : (is_array($q->correct_answer) ? $q->correct_answer : []);
                                     @endphp
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                                        @foreach(['A','B','C','D'] as $opt)
+                                        @foreach(['A','B','C','D','E'] as $opt)
                                             @php 
                                                 $isCorrect = in_array($opt, $correctKeys);
-                                                $val = isset($q->{'option_'.$opt}) ? $q->{'option_'.$opt} : ($q->options[$opt] ?? '-'); 
+                                                $val = isset($q->{'option_'.$opt}) ? $q->{'option_'.$opt} : ($q->options[$opt] ?? null); 
                                                 $imgVal = isset($q->{'image_'.$opt}) ? $q->{'image_'.$opt} : ($q->options['image_'.$opt] ?? null);
                                             @endphp
+                                            @if($opt !== 'E' || ($val !== null && $val !== '') || $imgVal)
                                             <div class="flex items-start gap-3 p-3 rounded-[1.5rem] border transition-colors {{ $isCorrect ? 'bg-amber-500/15 border-amber-500/40 text-amber-300 shadow-sm' : 'bg-slate-900/60 border-white/10 text-slate-300' }}">
                                                 <span class="w-8 h-8 flex items-center justify-center rounded-xl border {{ $isCorrect ? 'border-amber-500 bg-amber-500 text-slate-900 shadow-md font-black' : 'border-white/10 text-slate-400 bg-slate-800' }} text-[10px] font-black shrink-0">
                                                     @if($isCorrect)
@@ -816,7 +943,7 @@
                                                     @endif
                                                 </span>
                                                 <div class="flex-1 overflow-hidden mt-1">
-                                                    @if($val && $val !== '-')
+                                                    @if($val !== null && $val !== '' && $val !== '-')
                                                         <span class="leading-relaxed block {{ $isCorrect ? 'text-amber-200 font-bold' : 'text-slate-200 font-medium' }}">{{ $val }}</span>
                                                     @endif
                                                     @if($imgVal)
@@ -824,6 +951,7 @@
                                                     @endif
                                                 </div>
                                             </div>
+                                            @endif
                                         @endforeach
                                     </div>
                                 @elseif($qType == 'matching')
@@ -861,10 +989,31 @@
                                         <span class="font-bold text-sky-400">Kunci:</span> {{ $q->correct_answer ?: '(Koreksi Manual)' }}
                                     </div>
                                 @elseif($qType == 'true_false')
-                                    <div class="flex gap-2">
-                                        <span class="px-3 py-1 rounded-lg border text-xs font-bold {{ $q->correct_answer == 'A' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-900/60 text-slate-500 border-white/10' }}">BENAR</span>
-                                        <span class="px-3 py-1 rounded-lg border text-xs font-bold {{ $q->correct_answer == 'B' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-900/60 text-slate-500 border-white/10' }}">SALAH</span>
-                                    </div>
+                                    @php
+                                        $tfStatements = $q->options['statements'] ?? null;
+                                        $tfKeys = is_string($q->correct_answer) ? (json_decode($q->correct_answer, true) ?? []) : (is_array($q->correct_answer) ? $q->correct_answer : []);
+                                    @endphp
+                                    @if(is_array($tfStatements) && count($tfStatements) > 0)
+                                        <div class="space-y-2">
+                                            @foreach($tfStatements as $sIdx => $stmtText)
+                                                @php $isTrue = ($tfKeys[(string)$sIdx] ?? 'true') === 'true'; @endphp
+                                                <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/60 border border-white/10 text-xs">
+                                                    <div class="flex items-center gap-2 text-slate-200">
+                                                        <span class="font-black text-purple-400">{{ $sIdx + 1 }}.</span>
+                                                        <span>{{ $stmtText }}</span>
+                                                    </div>
+                                                    <span class="px-2.5 py-1 rounded-lg font-black text-[10px] shrink-0 border {{ $isTrue ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border-rose-500/40' }}">
+                                                        {{ $isTrue ? 'BENAR' : 'SALAH' }}
+                                                    </span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <div class="flex gap-2">
+                                            <span class="px-3 py-1 rounded-lg border text-xs font-bold {{ $q->correct_answer == 'A' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-900/60 text-slate-500 border-white/10' }}">BENAR</span>
+                                            <span class="px-3 py-1 rounded-lg border text-xs font-bold {{ $q->correct_answer == 'B' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-900/60 text-slate-500 border-white/10' }}">SALAH</span>
+                                        </div>
+                                    @endif
                                 @endif
 
                                 <div class="mt-5 pt-3 border-t border-white/10 flex items-center gap-3">
@@ -885,12 +1034,14 @@
                                         option_B: {{ json_encode($q->option_B ?? ($q->options['B']??'')) }},
                                         option_C: {{ json_encode($q->option_C ?? ($q->options['C']??'')) }},
                                         option_D: {{ json_encode($q->option_D ?? ($q->options['D']??'')) }},
+                                        option_E: {{ json_encode($q->option_E ?? ($q->options['E']??'')) }},
                                         image_A: '{{ $q->image_A ?? ($q->options['image_A'] ?? '') }}',
                                         image_B: '{{ $q->image_B ?? ($q->options['image_B'] ?? '') }}',
                                         image_C: '{{ $q->image_C ?? ($q->options['image_C'] ?? '') }}',
                                         image_D: '{{ $q->image_D ?? ($q->options['image_D'] ?? '') }}',
+                                        image_E: '{{ $q->image_E ?? ($q->options['image_E'] ?? '') }}',
                                         options: {{ json_encode($q->options) }}, 
-                                        correct_answer: '{{ $q->correct_answer }}',
+                                        correct_answer: {{ json_encode($q->correct_answer) }},
                                         score_weight: {{ $q->score_weight }},
                                         difficulty: '{{ $q->difficulty ?? 'sedang' }}',
                                         bloom_taxonomy: '{{ $q->bloom_taxonomy ?? 'C2' }}',
@@ -1114,17 +1265,17 @@
                                     <div class="space-y-4">
                                         <div class="flex items-center justify-between">
                                             <label class="block text-xs font-bold text-amber-400 uppercase ml-1">Edit Opsi & Centang Kunci Benar</label>
-                                            <span class="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 rounded-md">Multi-Jawaban</span>
+                                            <span class="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 rounded-md">Multi-Jawaban (Akumulasi Poin)</span>
                                         </div>
-                                        @foreach(['A','B','C','D'] as $opt)
+                                        @foreach(['A','B','C','D','E'] as $opt)
                                         <div class="flex gap-3 items-start">
                                             <label class="cursor-pointer shrink-0 mt-2 flex flex-col items-center gap-1" title="Centang jika benar">
-                                                <input type="checkbox" name="complex_answers[]" value="{{ $opt }}" :checked="editState.complex_answers && editState.complex_answers.includes('{{ $opt }}')" class="rounded bg-slate-800 border-white/20 text-amber-500 focus:ring-amber-400 h-5 w-5">
+                                                <input type="checkbox" name="complex_answers[]" value="{{ $opt }}" x-model="editState.complex_answers" class="rounded bg-slate-800 border-white/20 text-amber-500 focus:ring-amber-400 h-5 w-5">
                                                 <span class="text-[10px] font-bold text-slate-300">{{ $opt }}</span>
                                             </label>
                                             <div class="flex-1 space-y-2 min-w-0" x-data="{ optPreviewEdit: null, deleteOptImage: false }">
                                                 <div class="flex gap-2 min-w-0">
-                                                    <input type="text" name="option_{{ $opt }}" x-model="editState.option_{{ $opt }}" class="flex-1 min-w-0 rounded-xl border-white/15 bg-slate-900 text-sm py-2.5 px-4 focus:ring-sky-400 focus:border-sky-400 font-medium text-white placeholder-slate-500" placeholder="Teks opsi {{ $opt }}">
+                                                    <input type="text" name="option_{{ $opt }}" x-model="editState.option_{{ $opt }}" class="flex-1 min-w-0 rounded-xl border-white/15 bg-slate-900 text-sm py-2.5 px-4 focus:ring-sky-400 focus:border-sky-400 font-medium text-white placeholder-slate-500" placeholder="Teks opsi {{ $opt }}{{ $opt === 'E' ? ' (Opsional)' : '' }}">
                                                     <label class="w-11 h-11 shrink-0 bg-slate-800 border border-white/10 rounded-xl flex items-center justify-center text-slate-400 hover:text-sky-300 hover:bg-slate-700 cursor-pointer transition" title="Ganti Gambar Opsi {{ $opt }}">
                                                         <i class="ph-bold ph-image text-lg"></i>
                                                         <input type="file" name="image_{{ $opt }}" accept="image/*" class="hidden" @change="optPreviewEdit = URL.createObjectURL($event.target.files[0]); deleteOptImage = false">
@@ -1155,22 +1306,84 @@
                                             </div>
                                         </div>
                                         @endforeach
+
+                                        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                            <div>
+                                                <label class="block text-xs font-bold text-amber-300">Poin per Jawaban Benar</label>
+                                                <p class="text-[11px] text-slate-400">Terpilih <strong class="text-white" x-text="editState.complex_answers ? editState.complex_answers.length : 0"></strong> kunci &rarr; Total Maks: <strong class="text-amber-300" x-text="editComputedWeight + ' Poin'"></strong></p>
+                                            </div>
+                                            <input type="number" name="points_per_answer" x-model="editPointsPerAnswer" min="1" step="1" class="w-24 rounded-xl border-amber-400/30 bg-slate-900 text-amber-300 text-sm font-black text-center h-10 focus:ring-amber-400">
+                                        </div>
                                     </div>
                                 </template>
 
                                 <template x-if="editState.question_type === 'true_false'">
-                                    <div>
-                                        <label class="block text-xs font-bold text-sky-400 uppercase mb-3 ml-1">Kunci Jawaban</label>
-                                        <div class="flex gap-4">
-                                            <label class="flex-1 cursor-pointer">
-                                                <input type="radio" name="correct_answer" value="A" x-model="editState.correct_answer" class="peer sr-only">
-                                                <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-slate-300 text-center peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 transition">Benar</div>
-                                            </label>
-                                            <label class="flex-1 cursor-pointer">
-                                                <input type="radio" name="correct_answer" value="B" x-model="editState.correct_answer" class="peer sr-only">
-                                                <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-slate-300 text-center peer-checked:bg-rose-500/20 peer-checked:border-rose-500 peer-checked:text-rose-300 transition">Salah</div>
-                                            </label>
-                                        </div>
+                                    <div class="space-y-4">
+                                        <template x-if="!editIsLegacyTrueFalse">
+                                            <div class="space-y-4">
+                                                <div class="flex items-center justify-between">
+                                                    <label class="block text-xs font-bold text-purple-400 uppercase ml-1">Daftar Pernyataan & Kunci (Benar / Salah)</label>
+                                                    <span class="text-[10px] text-purple-300 font-bold bg-purple-500/20 px-2 py-0.5 rounded-md">Multi-Pernyataan</span>
+                                                </div>
+
+                                                <div class="space-y-3">
+                                                    <template x-for="(stmt, idx) in editStatements" :key="idx">
+                                                        <div class="p-3 rounded-xl bg-slate-900/80 border border-white/10 space-y-2.5">
+                                                            <div class="flex items-center justify-between gap-2">
+                                                                <span class="text-[11px] font-black text-purple-300" x-text="'Pernyataan #' + (idx + 1)"></span>
+                                                                <button type="button" @click="removeEditStatement(idx)" x-show="editStatements.length > 1" class="text-rose-400 hover:text-rose-300 text-xs font-bold flex items-center gap-1">
+                                                                    <i class="ph-bold ph-trash"></i> Hapus
+                                                                </button>
+                                                            </div>
+                                                            <input type="text" :name="'statements['+idx+']'" x-model="stmt.text" required class="w-full rounded-xl border-white/15 bg-slate-800/90 text-white placeholder-slate-500 text-sm py-2 px-3 focus:ring-purple-400 focus:border-purple-400" placeholder="Tulis teks pernyataan di sini...">
+                                                            <div class="flex gap-3">
+                                                                <label class="flex-1 cursor-pointer">
+                                                                    <input type="radio" :name="'statement_keys['+idx+']'" value="true" x-model="stmt.key" class="peer sr-only">
+                                                                    <div class="py-2 px-3 rounded-lg bg-slate-800 border border-white/10 text-slate-300 text-center text-xs font-bold peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 transition">BENAR</div>
+                                                                </label>
+                                                                <label class="flex-1 cursor-pointer">
+                                                                    <input type="radio" :name="'statement_keys['+idx+']'" value="false" x-model="stmt.key" class="peer sr-only">
+                                                                    <div class="py-2 px-3 rounded-lg bg-slate-800 border border-white/10 text-slate-300 text-center text-xs font-bold peer-checked:bg-rose-500/20 peer-checked:border-rose-500 peer-checked:text-rose-300 transition">SALAH</div>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </template>
+                                                </div>
+
+                                                <button type="button" @click="addEditStatement()" class="text-xs font-bold text-purple-400 hover:text-purple-300 flex items-center gap-1.5">
+                                                    <i class="ph-bold ph-plus-circle text-base"></i> Tambah Pernyataan
+                                                </button>
+
+                                                <div class="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                    <div>
+                                                        <label class="block text-xs font-bold text-purple-300">Poin per Pernyataan Benar</label>
+                                                        <p class="text-[11px] text-slate-400"><strong class="text-white" x-text="editStatements.length"></strong> pernyataan &rarr; Total Maks: <strong class="text-purple-300" x-text="editComputedWeight + ' Poin'"></strong></p>
+                                                    </div>
+                                                    <input type="number" name="points_per_statement" x-model="editPointsPerStatement" min="1" step="1" class="w-24 rounded-xl border-purple-400/30 bg-slate-900 text-purple-300 text-sm font-black text-center h-10 focus:ring-purple-400">
+                                                </div>
+                                            </div>
+                                        </template>
+
+                                        <template x-if="editIsLegacyTrueFalse">
+                                            <div class="space-y-3">
+                                                <div class="flex items-center justify-between">
+                                                    <label class="block text-xs font-bold text-sky-400 uppercase ml-1">Kunci Jawaban (Format Lama)</label>
+                                                    <button type="button" @click="upgradeLegacyTrueFalse()" class="text-[11px] font-bold text-purple-300 bg-purple-500/20 border border-purple-400/30 px-2.5 py-1 rounded-lg hover:bg-purple-500/30 transition">
+                                                        + Ubah ke Multi-Pernyataan
+                                                    </button>
+                                                </div>
+                                                <div class="flex gap-4">
+                                                    <label class="flex-1 cursor-pointer">
+                                                        <input type="radio" name="correct_answer" value="A" x-model="editState.correct_answer" class="peer sr-only">
+                                                        <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-slate-300 text-center peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 transition">Benar</div>
+                                                    </label>
+                                                    <label class="flex-1 cursor-pointer">
+                                                        <input type="radio" name="correct_answer" value="B" x-model="editState.correct_answer" class="peer sr-only">
+                                                        <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-slate-300 text-center peer-checked:bg-rose-500/20 peer-checked:border-rose-500 peer-checked:text-rose-300 transition">Salah</div>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </template>
                                     </div>
                                 </template>
 
@@ -1297,8 +1510,13 @@
 
                             {{-- Bobot --}}
                             <div>
-                                <label class="block text-xs font-bold text-sky-400 uppercase mb-2 ml-1">Bobot Nilai</label>
-                                <input type="number" name="score_weight" x-model="editState.score_weight" required class="w-full rounded-xl border-white/15 bg-slate-900 text-sm font-bold text-white text-center h-11 focus:ring-sky-400">
+                                <label class="block text-xs font-bold text-sky-400 uppercase mb-2 ml-1">Bobot Nilai Total</label>
+                                <template x-if="editState.question_type === 'complex' || (editState.question_type === 'true_false' && !editIsLegacyTrueFalse)">
+                                    <input type="number" name="score_weight" :value="editComputedWeight" readonly required class="w-full rounded-xl border-sky-400/30 bg-slate-900 text-sm font-black text-sky-300 text-center h-11 cursor-not-allowed">
+                                </template>
+                                <template x-if="editState.question_type !== 'complex' && !(editState.question_type === 'true_false' && !editIsLegacyTrueFalse)">
+                                    <input type="number" name="score_weight" x-model="editState.score_weight" required class="w-full rounded-xl border-white/15 bg-slate-900 text-sm font-bold text-white text-center h-11 focus:ring-sky-400">
+                                </template>
                             </div>
                         </div>
 

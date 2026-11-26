@@ -278,7 +278,7 @@
                             this.questions.forEach(q => { 
                                 if(q.saved_answer && !this.answers[q.id]) {
                                     let ans = q.saved_answer;
-                                    if ((q.question_type === 'complex' || q.question_type === 'multiple_choice') && typeof ans === 'string') {
+                                    if ((q.question_type === 'complex' || q.question_type === 'multiple_choice' || q.question_type === 'true_false') && typeof ans === 'string') {
                                         try { ans = JSON.parse(ans); } catch(e) {}
                                     }
                                     this.answers[q.id] = ans; 
@@ -388,6 +388,34 @@
                         }
                     }
                     return false;
+                },
+
+                // --- BENAR / SALAH MULTI-PERNYATAAN (Model AKM) ---
+                getTrueFalseStatements(question) {
+                    if (!question || !question.options) return [];
+                    let opts = typeof question.options === 'string'
+                        ? (function(){ try { return JSON.parse(question.options); } catch(e){ return {}; } })()
+                        : question.options;
+                    return (opts && Array.isArray(opts.statements)) ? opts.statements : [];
+                },
+
+                setTrueFalseStatement(questionId, idx, val) {
+                    let currentAns = this.answers[questionId];
+                    if (!currentAns || typeof currentAns !== 'object' || Array.isArray(currentAns)) {
+                        currentAns = {};
+                    } else {
+                        currentAns = { ...currentAns };
+                    }
+                    currentAns[String(idx)] = val;
+                    this.selectAnswer(questionId, currentAns);
+                },
+
+                getTrueFalseStatementValue(questionId, idx) {
+                    let ans = this.answers[questionId];
+                    if (ans && typeof ans === 'object' && !Array.isArray(ans)) {
+                        return ans[String(idx)] || null;
+                    }
+                    return null;
                 },
 
                 // --- SOAL AUDIO / LISTENING (Play Limit) ---
@@ -755,6 +783,34 @@
 
                     this.saveStatus = 'error';
                     return false;
+                },
+
+                // --- BENAR / SALAH MULTI-PERNYATAAN (Model AKM) ---
+                getTrueFalseStatements(question) {
+                    if (!question || !question.options) return [];
+                    let opts = typeof question.options === 'string'
+                        ? (function(){ try { return JSON.parse(question.options); } catch(e){ return {}; } })()
+                        : question.options;
+                    return (opts && Array.isArray(opts.statements)) ? opts.statements : [];
+                },
+
+                setTrueFalseStatement(questionId, idx, val) {
+                    let currentAns = this.answers[questionId];
+                    if (!currentAns || typeof currentAns !== 'object' || Array.isArray(currentAns)) {
+                        currentAns = {};
+                    } else {
+                        currentAns = { ...currentAns };
+                    }
+                    currentAns[String(idx)] = val;
+                    this.selectAnswer(questionId, currentAns);
+                },
+
+                getTrueFalseStatementValue(questionId, idx) {
+                    let ans = this.answers[questionId];
+                    if (ans && typeof ans === 'object' && !Array.isArray(ans)) {
+                        return ans[String(idx)] || null;
+                    }
+                    return null;
                 },
 
                 checkAutoSubmitAfterSync() {
@@ -1472,26 +1528,79 @@
                                 </div>
                             </template>
 
-                            {{-- TIPE 2: BENAR / SALAH --}}
+                            {{-- TIPE 2: BENAR / SALAH (Multi-Pernyataan AKM & Kompatibel Format Lama) --}}
                             <template x-if="questions[currentQuestion].question_type === 'true_false'">
-                                <div class="grid grid-cols-2 gap-4">
-                                    <label class="relative flex flex-col items-center justify-center gap-3 p-6 rounded-2xl border cursor-pointer transition-all duration-200 active:scale-[0.99] touch-manipulation" 
-                                           :class="answers[questions[currentQuestion].id] === 'A' ? 'border-emerald-400 bg-emerald-500/25 shadow-lg shadow-emerald-500/20 ring-1 ring-emerald-400' : 'border-white/10 bg-white/[0.03] hover:border-emerald-400/40 hover:bg-emerald-500/10'">
-                                        <input type="radio" :name="'q_' + questions[currentQuestion].id" value="A" 
-                                                @change="selectAnswer(questions[currentQuestion].id, 'A')" 
-                                                x-model="answers[questions[currentQuestion].id]" class="peer sr-only">
-                                        <i class="ph-fill ph-check-circle text-4xl" :class="answers[questions[currentQuestion].id] === 'A' ? 'text-emerald-400' : 'text-slate-500'"></i>
-                                        <span class="font-black text-lg" :class="answers[questions[currentQuestion].id] === 'A' ? 'text-emerald-300' : 'text-slate-300'">BENAR</span>
-                                    </label>
-                                    
-                                    <label class="relative flex flex-col items-center justify-center gap-3 p-6 rounded-2xl border cursor-pointer transition-all duration-200 active:scale-[0.99] touch-manipulation" 
-                                           :class="answers[questions[currentQuestion].id] === 'B' ? 'border-rose-400 bg-rose-500/25 shadow-lg shadow-rose-500/20 ring-1 ring-rose-400' : 'border-white/10 bg-white/[0.03] hover:border-rose-400/40 hover:bg-rose-500/10'">
-                                        <input type="radio" :name="'q_' + questions[currentQuestion].id" value="B" 
-                                                @change="selectAnswer(questions[currentQuestion].id, 'B')" 
-                                                x-model="answers[questions[currentQuestion].id]" class="peer sr-only">
-                                        <i class="ph-fill ph-x-circle text-4xl" :class="answers[questions[currentQuestion].id] === 'B' ? 'text-rose-400' : 'text-slate-500'"></i>
-                                        <span class="font-black text-lg" :class="answers[questions[currentQuestion].id] === 'B' ? 'text-rose-300' : 'text-slate-300'">SALAH</span>
-                                    </label>
+                                <div>
+                                    {{-- Mode Multi-Pernyataan --}}
+                                    <template x-if="getTrueFalseStatements(questions[currentQuestion]).length > 0">
+                                        <div class="space-y-3">
+                                            <div class="p-3 rounded-2xl bg-purple-500/10 border border-purple-400/20 text-purple-300 text-xs font-bold flex items-center gap-2">
+                                                <i class="ph-fill ph-list-checks text-purple-400 text-base"></i>
+                                                <span>Tentukan apakah setiap pernyataan berikut Benar atau Salah.</span>
+                                            </div>
+                                            <div class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
+                                                <table class="w-full text-left border-collapse">
+                                                    <thead>
+                                                        <tr class="bg-white/[0.04] border-b border-white/10 text-[11px] font-black uppercase tracking-wider text-slate-300">
+                                                            <th class="py-3 px-4 w-10 text-center">No</th>
+                                                            <th class="py-3 px-4">Pernyataan</th>
+                                                            <th class="py-3 px-3 w-24 text-center text-emerald-400">Benar</th>
+                                                            <th class="py-3 px-3 w-24 text-center text-rose-400">Salah</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="divide-y divide-white/10">
+                                                        <template x-for="(stmtText, sIdx) in getTrueFalseStatements(questions[currentQuestion])" :key="sIdx">
+                                                            <tr class="hover:bg-white/[0.03] transition-colors">
+                                                                <td class="py-3.5 px-4 text-center font-black text-purple-400 text-sm" x-text="sIdx + 1"></td>
+                                                                <td class="py-3.5 px-4 text-slate-100 font-medium leading-relaxed select-text"
+                                                                    :class="{'text-sm md:text-base': fontSize === 1, 'text-base md:text-lg': fontSize === 2, 'text-lg md:text-xl': fontSize === 3}"
+                                                                    x-text="stmtText"></td>
+                                                                <td class="py-3.5 px-3 text-center">
+                                                                    <button type="button"
+                                                                            @click="setTrueFalseStatement(questions[currentQuestion].id, sIdx, 'true')"
+                                                                            class="w-full py-2 px-3 rounded-xl border text-xs font-black transition-all active:scale-95 touch-manipulation"
+                                                                            :class="getTrueFalseStatementValue(questions[currentQuestion].id, sIdx) === 'true' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300 shadow-md shadow-emerald-500/20' : 'bg-white/[0.03] border-white/15 text-slate-400 hover:border-emerald-400/50 hover:text-emerald-300'">
+                                                                        BENAR
+                                                                    </button>
+                                                                </td>
+                                                                <td class="py-3.5 px-3 text-center">
+                                                                    <button type="button"
+                                                                            @click="setTrueFalseStatement(questions[currentQuestion].id, sIdx, 'false')"
+                                                                            class="w-full py-2 px-3 rounded-xl border text-xs font-black transition-all active:scale-95 touch-manipulation"
+                                                                            :class="getTrueFalseStatementValue(questions[currentQuestion].id, sIdx) === 'false' ? 'bg-rose-500/25 border-rose-400 text-rose-300 shadow-md shadow-rose-500/20' : 'bg-white/[0.03] border-white/15 text-slate-400 hover:border-rose-400/50 hover:text-rose-300'">
+                                                                        SALAH
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    {{-- Mode Format Lama (1 Pernyataan Tunggal) --}}
+                                    <template x-if="getTrueFalseStatements(questions[currentQuestion]).length === 0">
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <label class="relative flex flex-col items-center justify-center gap-3 p-6 rounded-2xl border cursor-pointer transition-all duration-200 active:scale-[0.99] touch-manipulation" 
+                                                   :class="answers[questions[currentQuestion].id] === 'A' ? 'border-emerald-400 bg-emerald-500/25 shadow-lg shadow-emerald-500/20 ring-1 ring-emerald-400' : 'border-white/10 bg-white/[0.03] hover:border-emerald-400/40 hover:bg-emerald-500/10'">
+                                                <input type="radio" :name="'q_' + questions[currentQuestion].id" value="A" 
+                                                        @change="selectAnswer(questions[currentQuestion].id, 'A')" 
+                                                        x-model="answers[questions[currentQuestion].id]" class="peer sr-only">
+                                                <i class="ph-fill ph-check-circle text-4xl" :class="answers[questions[currentQuestion].id] === 'A' ? 'text-emerald-400' : 'text-slate-500'"></i>
+                                                <span class="font-black text-lg" :class="answers[questions[currentQuestion].id] === 'A' ? 'text-emerald-300' : 'text-slate-300'">BENAR</span>
+                                            </label>
+                                            
+                                            <label class="relative flex flex-col items-center justify-center gap-3 p-6 rounded-2xl border cursor-pointer transition-all duration-200 active:scale-[0.99] touch-manipulation" 
+                                                   :class="answers[questions[currentQuestion].id] === 'B' ? 'border-rose-400 bg-rose-500/25 shadow-lg shadow-rose-500/20 ring-1 ring-rose-400' : 'border-white/10 bg-white/[0.03] hover:border-rose-400/40 hover:bg-rose-500/10'">
+                                                <input type="radio" :name="'q_' + questions[currentQuestion].id" value="B" 
+                                                        @change="selectAnswer(questions[currentQuestion].id, 'B')" 
+                                                        x-model="answers[questions[currentQuestion].id]" class="peer sr-only">
+                                                <i class="ph-fill ph-x-circle text-4xl" :class="answers[questions[currentQuestion].id] === 'B' ? 'text-rose-400' : 'text-slate-500'"></i>
+                                                <span class="font-black text-lg" :class="answers[questions[currentQuestion].id] === 'B' ? 'text-rose-300' : 'text-slate-300'">SALAH</span>
+                                            </label>
+                                        </div>
+                                    </template>
                                 </div>
                             </template>
 

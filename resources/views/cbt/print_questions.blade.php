@@ -188,7 +188,8 @@
                 $opts = is_string($q->options) ? json_decode($q->options, true) : ($q->options ?? []);
                 
                 $typeLabel = 'Pilihan Ganda';
-                if($qType == 'true_false') $typeLabel = 'Benar / Salah';
+                if($qType == 'complex') $typeLabel = 'Pilihan Ganda Kompleks';
+                elseif($qType == 'true_false') $typeLabel = 'Benar / Salah';
                 elseif($qType == 'matching') $typeLabel = 'Menjodohkan';
                 elseif($qType == 'essay') $typeLabel = 'Isian / Essai';
             @endphp
@@ -243,22 +244,76 @@
                                 @endforeach
                             </ul>
                         
+                        {{-- 1.5 Pilihan Ganda Kompleks --}}
+                        @elseif($qType == 'complex')
+                            @php
+                                $complexKeys = is_string($q->correct_answer) ? (json_decode($q->correct_answer, true) ?: [$q->correct_answer]) : (is_array($q->correct_answer) ? $q->correct_answer : []);
+                            @endphp
+                            <ul class="options">
+                                @foreach(['A','B','C','D','E'] as $opt)
+                                    @if(isset($opts[$opt]) || isset($opts['image_'.$opt]))
+                                        @php $isCorrectComplex = in_array($opt, $complexKeys); @endphp
+                                        <li class="{{ $isCorrectComplex ? 'correct-answer' : '' }}">
+                                            <div class="opt-label">{{ $opt }}.</div>
+                                            <div class="opt-content">
+                                                @if(isset($opts[$opt])) <span>{{ $opts[$opt] }}</span> @endif
+                                                @if(isset($opts['image_'.$opt]))
+                                                    <img src="{{ asset('storage/' . $opts['image_'.$opt]) }}">
+                                                @endif
+                                                @if($isCorrectComplex)
+                                                    <span class="key-indicator">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"></path></svg>
+                                                        Kunci Jawaban
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </li>
+                                    @endif
+                                @endforeach
+                            </ul>
+
                         {{-- 2. Benar Salah --}}
                         @elseif($qType == 'true_false')
-                            <ul class="options">
-                                <li class="{{ $q->correct_answer == 'A' ? 'correct-answer' : '' }}">
-                                    <div class="opt-label">A.</div>
-                                    <div class="opt-content">Benar 
-                                        @if($q->correct_answer == 'A') <span class="key-indicator"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"></path></svg> Kunci</span> @endif
-                                    </div>
-                                </li>
-                                <li class="{{ $q->correct_answer == 'B' ? 'correct-answer' : '' }}">
-                                    <div class="opt-label">B.</div>
-                                    <div class="opt-content">Salah 
-                                        @if($q->correct_answer == 'B') <span class="key-indicator"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"></path></svg> Kunci</span> @endif
-                                    </div>
-                                </li>
-                            </ul>
+                            @php
+                                $tfStatements = $opts['statements'] ?? null;
+                                $tfKeys = is_string($q->correct_answer) ? (json_decode($q->correct_answer, true) ?? []) : (is_array($q->correct_answer) ? $q->correct_answer : []);
+                            @endphp
+                            @if(is_array($tfStatements) && count($tfStatements) > 0)
+                                <table class="matching-table">
+                                    <thead>
+                                        <tr>
+                                            <th width="6%">No</th>
+                                            <th width="74%">Pernyataan</th>
+                                            <th width="20%">Kunci</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($tfStatements as $sIdx => $stmtText)
+                                            @php $isTrue = ($tfKeys[(string)$sIdx] ?? 'true') === 'true'; @endphp
+                                            <tr>
+                                                <td align="center">{{ $sIdx + 1 }}</td>
+                                                <td>{{ $stmtText }}</td>
+                                                <td align="center"><strong>{{ $isTrue ? 'BENAR' : 'SALAH' }}</strong></td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            @else
+                                <ul class="options">
+                                    <li class="{{ $q->correct_answer == 'A' ? 'correct-answer' : '' }}">
+                                        <div class="opt-label">A.</div>
+                                        <div class="opt-content">Benar 
+                                            @if($q->correct_answer == 'A') <span class="key-indicator"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"></path></svg> Kunci</span> @endif
+                                        </div>
+                                    </li>
+                                    <li class="{{ $q->correct_answer == 'B' ? 'correct-answer' : '' }}">
+                                        <div class="opt-label">B.</div>
+                                        <div class="opt-content">Salah 
+                                            @if($q->correct_answer == 'B') <span class="key-indicator"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"></path></svg> Kunci</span> @endif
+                                        </div>
+                                    </li>
+                                </ul>
+                            @endif
                         
                         {{-- 3. Menjodohkan --}}
                         @elseif($qType == 'matching')

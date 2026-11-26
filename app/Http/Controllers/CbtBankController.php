@@ -200,6 +200,7 @@ class CbtBankController extends Controller
         $type = $request->question_type;
         $options = [];
         $correctAnswer = '';
+        $finalScoreWeight = (int) $request->score_weight;
 
         if ($type === 'choice') {
             $request->validate(['correct_answer' => 'required']);
@@ -233,12 +234,45 @@ class CbtBankController extends Controller
             }
             
             $options = array_filter($options, fn($v) => !is_null($v) && $v !== '');
-            $correctAnswer = json_encode(array_values((array)$request->complex_answers));
+            $complexKeys = array_values((array)$request->complex_answers);
+            $correctAnswer = json_encode($complexKeys);
+
+            if ($request->filled('points_per_answer') && (float)$request->points_per_answer > 0) {
+                $ppa = (float) $request->points_per_answer;
+                $options['points_per_answer'] = $ppa;
+                $finalScoreWeight = max(1, (int) round($ppa * count($complexKeys)));
+            }
 
         } elseif ($type === 'true_false') {
-            $request->validate(['correct_answer' => 'required']);
-            $options = ['A' => 'Benar', 'B' => 'Salah'];
-            $correctAnswer = $request->correct_answer;
+            if ($request->has('statements') && is_array($request->statements)) {
+                $statements = [];
+                $correctMap = [];
+                $rawKeys = $request->input('statement_keys', []);
+                $idx = 0;
+                foreach ($request->statements as $i => $stmtText) {
+                    $trimmed = trim((string) $stmtText);
+                    if ($trimmed !== '') {
+                        $statements[] = $trimmed;
+                        $rawK = strtolower((string) ($rawKeys[$i] ?? 'true'));
+                        $correctMap[(string) $idx] = in_array($rawK, ['true', 'a', 'benar', '1']) ? 'true' : 'false';
+                        $idx++;
+                    }
+                }
+                if (empty($statements)) {
+                    return back()->withErrors(['statements' => 'Minimal harus ada 1 pernyataan untuk soal Benar / Salah.'])->withInput();
+                }
+                $options = ['statements' => $statements];
+                if ($request->filled('points_per_statement') && (float)$request->points_per_statement > 0) {
+                    $pps = (float) $request->points_per_statement;
+                    $options['points_per_statement'] = $pps;
+                    $finalScoreWeight = max(1, (int) round($pps * count($statements)));
+                }
+                $correctAnswer = json_encode($correctMap);
+            } else {
+                $request->validate(['correct_answer' => 'required']);
+                $options = ['A' => 'Benar', 'B' => 'Salah'];
+                $correctAnswer = $request->correct_answer;
+            }
 
         } elseif ($type === 'matching') {
             $pairs = [];
@@ -288,7 +322,7 @@ class CbtBankController extends Controller
             'audio_play_limit' => $request->input('audio_play_limit', 2),
             'options' => $options, 
             'correct_answer' => $correctAnswer,
-            'score_weight' => $request->score_weight,
+            'score_weight' => $finalScoreWeight,
             'tags' => $request->tags,
             'difficulty' => $request->input('difficulty', 'sedang'),
             'bloom_taxonomy' => $request->input('bloom_taxonomy', 'C2')
@@ -338,6 +372,7 @@ class CbtBankController extends Controller
         $type = $request->question_type ?? $question->question_type;
         $options = [];
         $correctAnswer = '';
+        $finalScoreWeight = (int) $request->score_weight;
 
         if ($type === 'choice') {
             $options = [
@@ -399,11 +434,44 @@ class CbtBankController extends Controller
             }
 
             $options = array_filter($options, fn($v) => !is_null($v) && $v !== '');
-            $correctAnswer = json_encode(array_values((array)$request->complex_answers));
+            $complexKeys = array_values((array)$request->complex_answers);
+            $correctAnswer = json_encode($complexKeys);
+
+            if ($request->filled('points_per_answer') && (float)$request->points_per_answer > 0 && count($complexKeys) > 0) {
+                $ppa = (float) $request->points_per_answer;
+                $options['points_per_answer'] = $ppa;
+                $finalScoreWeight = max(1, (int) round($ppa * count($complexKeys)));
+            }
 
         } elseif ($type === 'true_false') {
-            $options = ['A' => 'Benar', 'B' => 'Salah'];
-            $correctAnswer = $request->correct_answer;
+            if ($request->has('statements') && is_array($request->statements)) {
+                $statements = [];
+                $correctMap = [];
+                $rawKeys = $request->input('statement_keys', []);
+                $idx = 0;
+                foreach ($request->statements as $i => $stmtText) {
+                    $trimmed = trim((string) $stmtText);
+                    if ($trimmed !== '') {
+                        $statements[] = $trimmed;
+                        $rawK = strtolower((string) ($rawKeys[$i] ?? 'true'));
+                        $correctMap[(string) $idx] = in_array($rawK, ['true', 'a', 'benar', '1']) ? 'true' : 'false';
+                        $idx++;
+                    }
+                }
+                if (empty($statements)) {
+                    return back()->withErrors(['statements' => 'Minimal harus ada 1 pernyataan untuk soal Benar / Salah.'])->withInput();
+                }
+                $options = ['statements' => $statements];
+                if ($request->filled('points_per_statement') && (float)$request->points_per_statement > 0) {
+                    $pps = (float) $request->points_per_statement;
+                    $options['points_per_statement'] = $pps;
+                    $finalScoreWeight = max(1, (int) round($pps * count($statements)));
+                }
+                $correctAnswer = json_encode($correctMap);
+            } else {
+                $options = ['A' => 'Benar', 'B' => 'Salah'];
+                $correctAnswer = $request->correct_answer;
+            }
 
         } elseif ($type === 'matching') {
             $pairs = [];
@@ -470,7 +538,7 @@ class CbtBankController extends Controller
             'audio_play_limit' => $question->audio_play_limit ?? 2,
             'options' => $options,
             'correct_answer' => $correctAnswer,
-            'score_weight' => $request->score_weight,
+            'score_weight' => $finalScoreWeight,
             'tags' => $request->tags,
             'difficulty' => $request->input('difficulty', 'sedang'),
             'bloom_taxonomy' => $request->input('bloom_taxonomy', 'C2')

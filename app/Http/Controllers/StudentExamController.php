@@ -222,7 +222,7 @@ class StudentExamController extends Controller
                         
             $saved = $savedAnswers[$q->id] ?? null;
                       
-            if (($q->question_type === 'matching' || $q->question_type === 'complex' || $q->question_type === 'multiple_choice') && $saved && is_string($saved)) {
+            if (($q->question_type === 'matching' || $q->question_type === 'complex' || $q->question_type === 'multiple_choice' || $q->question_type === 'true_false') && $saved && is_string($saved)) {
                 $decoded = json_decode($saved, true);
                 if (json_last_error() === JSON_ERROR_NONE) {
                     $saved = $decoded;
@@ -477,13 +477,47 @@ class StudentExamController extends Controller
                 $studentAns = trim((string)$ans->answer);
                 $correctAns = trim((string)$q->correct_answer);
 
-                if ($type === 'choice' || $type === 'true_false') {
+                if ($type === 'choice') {
                     if (strcasecmp($studentAns, $correctAns) == 0) {
                         $isCorrect = true;
                     }
-                } 
+                }
+                elseif ($type === 'true_false') {
+                    $correctMap = json_decode($correctAns, true);
+                    if (is_array($correctMap) && !empty($correctMap)) {
+                        // Multi-pernyataan Benar/Salah (Model ANBK / AKM)
+                        $studentMap = is_array($ans->answer) ? $ans->answer : json_decode($ans->answer, true);
+                        if (!is_array($studentMap)) $studentMap = [];
+
+                        $totalStatements = count($correctMap);
+                        $correctCount = 0;
+                        foreach ($correctMap as $idx => $expected) {
+                            $given = $studentMap[$idx] ?? ($studentMap[(string)$idx] ?? null);
+                            if ($given !== null && strcasecmp((string)$given, (string)$expected) === 0) {
+                                $correctCount++;
+                            }
+                        }
+
+                        $earnedScore = round($q->score_weight * ($correctCount / $totalStatements), 2);
+                        if ($earnedScore > 0) {
+                            $totalScore += $earnedScore;
+                            $ans->score = $earnedScore;
+                            $ans->is_correct = ($correctCount === $totalStatements);
+                        } else {
+                            $ans->score = 0;
+                            $ans->is_correct = false;
+                        }
+                        $ans->save();
+                        continue;
+                    } else {
+                        // Legacy single true_false ('A' atau 'B')
+                        if (strcasecmp($studentAns, $correctAns) == 0) {
+                            $isCorrect = true;
+                        }
+                    }
+                }
                 elseif ($type === 'complex' || $type === 'multiple_choice' || $type === 'multiple_select') {
-                    // Pilihan Ganda Kompleks (Multi-Centang ala ANBK / AKM Kemendikbud)
+                    // Pilihan Ganda Kompleks (Akumulasi Poin per Jawaban Benar)
                     $studentDec = is_array($ans->answer) ? $ans->answer : json_decode($ans->answer, true);
                     $correctDec = is_array($q->correct_answer) ? $q->correct_answer : json_decode($q->correct_answer, true);
 
@@ -496,17 +530,21 @@ class StudentExamController extends Controller
 
                     $totalKeys = count($correctDec);
                     if ($totalKeys > 0) {
+                        $opts = is_string($q->options) ? json_decode($q->options, true) : ($q->options ?? []);
+                        $pointsPerKey = (isset($opts['points_per_answer']) && (float)$opts['points_per_answer'] > 0)
+                            ? (float)$opts['points_per_answer']
+                            : ($q->score_weight / $totalKeys);
+
                         $correctSelected = count(array_intersect($studentDec, $correctDec));
                         $wrongSelected = count(array_diff($studentDec, $correctDec));
-                        
-                        // Rumus ANBK: proporsi skor parsial (benar - salah) / total_kunci
-                        $fraction = max(0, ($correctSelected - $wrongSelected) / $totalKeys);
-                        $earnedScore = round($q->score_weight * $fraction, 2);
+
+                        $netCorrect = max(0, $correctSelected - $wrongSelected);
+                        $earnedScore = round($netCorrect * $pointsPerKey, 2);
 
                         if ($earnedScore > 0) {
                             $totalScore += $earnedScore;
                             $ans->score = $earnedScore;
-                            $ans->is_correct = ($fraction == 1.0);
+                            $ans->is_correct = ($correctSelected === $totalKeys && $wrongSelected === 0);
                         } else {
                             $ans->score = 0;
                             $ans->is_correct = false;

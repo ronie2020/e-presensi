@@ -157,7 +157,7 @@ class CbtAnalysisController extends Controller
             
             if ($answers) {
                 foreach($answers as $ans) {
-                    if(in_array($stats['type'], ['choice', 'true_false'])) {
+                    if($stats['type'] === 'choice' || ($stats['type'] === 'true_false' && is_string($ans->answer) && strlen($ans->answer) === 1)) {
                         $val = strtoupper($ans->answer);
                         if(isset($stats['options'][$val])) $stats['options'][$val]++;
                     }
@@ -229,7 +229,7 @@ class CbtAnalysisController extends Controller
             
             if ($answers) {
                 foreach($answers as $ans) {
-                    if(in_array($stats['type'], ['choice', 'true_false'])) {
+                    if($stats['type'] === 'choice' || ($stats['type'] === 'true_false' && is_string($ans->answer) && strlen($ans->answer) === 1)) {
                         $val = strtoupper($ans->answer);
                         if(isset($stats['options'][$val])) $stats['options'][$val]++;
                     }

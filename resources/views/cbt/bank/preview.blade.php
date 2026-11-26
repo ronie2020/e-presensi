@@ -147,14 +147,40 @@
                         </div>
 
                     @elseif($qType == 'true_false')
-                        <div class="flex flex-col sm:flex-row gap-4">
-                            <label class="flex-1 flex items-center justify-center p-4 rounded-2xl border-2 border-slate-100 hover:border-emerald-300 hover:bg-emerald-50 cursor-pointer transition-all text-emerald-700 font-bold group shadow-sm">
-                                <input type="radio" name="preview_ans_{{ $q->id }}" class="mr-3 w-5 h-5 text-emerald-500 focus:ring-emerald-500"> BENAR
-                            </label>
-                            <label class="flex-1 flex items-center justify-center p-4 rounded-2xl border-2 border-slate-100 hover:border-rose-300 hover:bg-rose-50 cursor-pointer transition-all text-rose-700 font-bold group shadow-sm">
-                                <input type="radio" name="preview_ans_{{ $q->id }}" class="mr-3 w-5 h-5 text-rose-500 focus:ring-rose-500"> SALAH
-                            </label>
-                        </div>
+                        @php $tfStatements = $q->options['statements'] ?? null; @endphp
+                        @if(is_array($tfStatements) && count($tfStatements) > 0)
+                            <div class="overflow-hidden rounded-2xl border border-slate-200">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <thead class="bg-slate-50 border-b border-slate-200 text-xs font-black text-slate-600 uppercase">
+                                        <tr>
+                                            <th class="py-3 px-4 w-10 text-center">No</th>
+                                            <th class="py-3 px-4">Pernyataan</th>
+                                            <th class="py-3 px-4 w-24 text-center">Benar</th>
+                                            <th class="py-3 px-4 w-24 text-center">Salah</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        @foreach($tfStatements as $sIdx => $stmtText)
+                                            <tr>
+                                                <td class="py-3 px-4 text-center font-bold text-slate-500">{{ $sIdx + 1 }}</td>
+                                                <td class="py-3 px-4 text-[#2c3f61] font-medium">{{ $stmtText }}</td>
+                                                <td class="py-3 px-4 text-center"><input type="radio" name="preview_ans_{{ $q->id }}_{{ $sIdx }}" class="w-4 h-4 text-emerald-500"></td>
+                                                <td class="py-3 px-4 text-center"><input type="radio" name="preview_ans_{{ $q->id }}_{{ $sIdx }}" class="w-4 h-4 text-rose-500"></td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @else
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <label class="flex-1 flex items-center justify-center p-4 rounded-2xl border-2 border-slate-100 hover:border-emerald-300 hover:bg-emerald-50 cursor-pointer transition-all text-emerald-700 font-bold group shadow-sm">
+                                    <input type="radio" name="preview_ans_{{ $q->id }}" class="mr-3 w-5 h-5 text-emerald-500 focus:ring-emerald-500"> BENAR
+                                </label>
+                                <label class="flex-1 flex items-center justify-center p-4 rounded-2xl border-2 border-slate-100 hover:border-rose-300 hover:bg-rose-50 cursor-pointer transition-all text-rose-700 font-bold group shadow-sm">
+                                    <input type="radio" name="preview_ans_{{ $q->id }}" class="mr-3 w-5 h-5 text-rose-500 focus:ring-rose-500"> SALAH
+                                </label>
+                            </div>
+                        @endif
 
                     @elseif($qType == 'matching')
                         <div class="bg-[#e5eff5]/40 p-6 rounded-[1.5rem] border border-[#56bbf1]/20 shadow-inner">
