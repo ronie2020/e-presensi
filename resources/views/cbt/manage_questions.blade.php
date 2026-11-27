@@ -128,7 +128,7 @@
         createQuestionText: '',
         createComplexSelected: [],
         createPointsPerAnswer: 3,
-        createStatements: [{ text: '', key: 'true' }, { text: '', key: 'true' }],
+        createStatements: [{ text: '', key: 'true' }],
         createPointsPerStatement: 2,
         matchPairs: [{left: '', right: ''}], 
         createTags: [],
@@ -628,8 +628,8 @@
                                         <template x-if="createType === 'true_false'">
                                             <div class="space-y-4">
                                                 <div class="flex items-center justify-between">
-                                                    <label class="block text-xs font-bold text-purple-400 uppercase ml-1">Daftar Pernyataan & Kunci (Benar / Salah)</label>
-                                                    <span class="text-[10px] text-purple-300 font-bold bg-purple-500/20 px-2 py-0.5 rounded-md">Multi-Pernyataan</span>
+                                                    <label class="block text-xs font-bold text-purple-400 uppercase ml-1">Pernyataan & Kunci (Benar / Salah)</label>
+                                                    <span class="text-[10px] text-purple-300 font-bold bg-purple-500/20 px-2 py-0.5 rounded-md" x-text="createStatements.length > 1 ? 'Multi-Pernyataan' : '1 Pernyataan (Otomatis dari Soal)'"></span>
                                                 </div>
 
                                                 <div class="space-y-3">
@@ -641,23 +641,26 @@
                                                                     <i class="ph-bold ph-trash"></i> Hapus
                                                                 </button>
                                                             </div>
-                                                            <input type="text" :name="'statements['+idx+']'" x-model="stmt.text" required class="w-full rounded-xl border-white/15 bg-slate-800/90 text-white placeholder-slate-500 text-sm py-2 px-3 focus:ring-purple-400 focus:border-purple-400" placeholder="Tulis teks pernyataan di sini...">
+                                                            <textarea :name="'statements['+idx+']'" x-model="stmt.text" rows="2" :required="createStatements.length > 1" class="w-full rounded-xl border-white/15 bg-slate-800/90 text-white placeholder-slate-400 text-sm py-2 px-3 focus:ring-purple-400 focus:border-purple-400 resize-y" :placeholder="createStatements.length === 1 ? 'Opsional: kosongkan jika pernyataan sama dengan Soal Utama di atas...' : 'Tulis teks pernyataan #' + (idx + 1) + '...'"></textarea>
+                                                            <input type="hidden" :name="'statement_keys['+idx+']'" :value="stmt.key">
                                                             <div class="flex gap-3">
-                                                                <label class="flex-1 cursor-pointer">
-                                                                    <input type="radio" :name="'statement_keys['+idx+']'" value="true" x-model="stmt.key" class="peer sr-only">
-                                                                    <div class="py-2 px-3 rounded-lg bg-slate-800 border border-white/10 text-slate-300 text-center text-xs font-bold peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 transition">BENAR</div>
-                                                                </label>
-                                                                <label class="flex-1 cursor-pointer">
-                                                                    <input type="radio" :name="'statement_keys['+idx+']'" value="false" x-model="stmt.key" class="peer sr-only">
-                                                                    <div class="py-2 px-3 rounded-lg bg-slate-800 border border-white/10 text-slate-300 text-center text-xs font-bold peer-checked:bg-rose-500/20 peer-checked:border-rose-500 peer-checked:text-rose-300 transition">SALAH</div>
-                                                                </label>
+                                                                <button type="button" @click="stmt.key = 'true'"
+                                                                    class="flex-1 py-2.5 px-3 rounded-lg border text-xs font-black transition flex items-center justify-center gap-1.5"
+                                                                    :class="stmt.key === 'true' ? 'bg-emerald-500 border-emerald-400 text-white shadow-lg shadow-emerald-500/25' : 'bg-slate-800 border-white/10 text-slate-400 hover:text-emerald-300 hover:border-emerald-500/40'">
+                                                                    <i class="ph-bold ph-check-circle text-sm"></i> BENAR
+                                                                </button>
+                                                                <button type="button" @click="stmt.key = 'false'"
+                                                                    class="flex-1 py-2.5 px-3 rounded-lg border text-xs font-black transition flex items-center justify-center gap-1.5"
+                                                                    :class="stmt.key === 'false' ? 'bg-rose-500 border-rose-400 text-white shadow-lg shadow-rose-500/25' : 'bg-slate-800 border-white/10 text-slate-400 hover:text-rose-300 hover:border-rose-500/40'">
+                                                                    <i class="ph-bold ph-x-circle text-sm"></i> SALAH
+                                                                </button>
                                                             </div>
                                                         </div>
                                                     </template>
                                                 </div>
 
                                                 <button type="button" @click="addStatement()" class="text-xs font-bold text-purple-400 hover:text-purple-300 flex items-center gap-1.5">
-                                                    <i class="ph-bold ph-plus-circle text-base"></i> Tambah Pernyataan
+                                                    <i class="ph-bold ph-plus-circle text-base"></i> Tambah Pernyataan (Multi-Pernyataan)
                                                 </button>
 
                                                 <div class="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1362,16 +1365,19 @@
                                                                         <i class="ph-bold ph-trash"></i> Hapus
                                                                     </button>
                                                                 </div>
-                                                                <input type="text" :name="'statements['+idx+']'" x-model="stmt.text" required class="w-full rounded-xl border-white/15 bg-slate-800/90 text-white placeholder-slate-500 text-sm py-2 px-3 focus:ring-purple-400 focus:border-purple-400" placeholder="Tulis teks pernyataan di sini...">
+                                                                <textarea :name="'statements['+idx+']'" x-model="stmt.text" rows="2" :required="editStatements.length > 1" class="w-full rounded-xl border-white/15 bg-slate-800/90 text-white placeholder-slate-400 text-sm py-2 px-3 focus:ring-purple-400 focus:border-purple-400 resize-y" :placeholder="editStatements.length === 1 ? 'Opsional: kosongkan jika pernyataan sama dengan Soal Utama di atas...' : 'Tulis teks pernyataan #' + (idx + 1) + '...'"></textarea>
+                                                                <input type="hidden" :name="'statement_keys['+idx+']'" :value="stmt.key">
                                                                 <div class="flex gap-3">
-                                                                    <label class="flex-1 cursor-pointer">
-                                                                        <input type="radio" :name="'statement_keys['+idx+']'" value="true" x-model="stmt.key" class="peer sr-only">
-                                                                        <div class="py-2 px-3 rounded-lg bg-slate-800 border border-white/10 text-slate-300 text-center text-xs font-bold peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 transition">BENAR</div>
-                                                                    </label>
-                                                                    <label class="flex-1 cursor-pointer">
-                                                                        <input type="radio" :name="'statement_keys['+idx+']'" value="false" x-model="stmt.key" class="peer sr-only">
-                                                                        <div class="py-2 px-3 rounded-lg bg-slate-800 border border-white/10 text-slate-300 text-center text-xs font-bold peer-checked:bg-rose-500/20 peer-checked:border-rose-500 peer-checked:text-rose-300 transition">SALAH</div>
-                                                                    </label>
+                                                                    <button type="button" @click="stmt.key = 'true'"
+                                                                        class="flex-1 py-2.5 px-3 rounded-lg border text-xs font-black transition flex items-center justify-center gap-1.5"
+                                                                        :class="stmt.key === 'true' ? 'bg-emerald-500 border-emerald-400 text-white shadow-lg shadow-emerald-500/25' : 'bg-slate-800 border-white/10 text-slate-400 hover:text-emerald-300 hover:border-emerald-500/40'">
+                                                                        <i class="ph-bold ph-check-circle text-sm"></i> BENAR
+                                                                    </button>
+                                                                    <button type="button" @click="stmt.key = 'false'"
+                                                                        class="flex-1 py-2.5 px-3 rounded-lg border text-xs font-black transition flex items-center justify-center gap-1.5"
+                                                                        :class="stmt.key === 'false' ? 'bg-rose-500 border-rose-400 text-white shadow-lg shadow-rose-500/25' : 'bg-slate-800 border-white/10 text-slate-400 hover:text-rose-300 hover:border-rose-500/40'">
+                                                                        <i class="ph-bold ph-x-circle text-sm"></i> SALAH
+                                                                    </button>
                                                                 </div>
                                                             </div>
                                                         </template>
@@ -1548,6 +1554,12 @@
                         </div>
                         <form action="{{ route('cbt.questions.import', $exam->id) }}" method="POST" enctype="multipart/form-data" id="importQuestionForm" onsubmit="event.preventDefault(); confirmSubmit(this, 'Import File Excel?', 'Soal dari excel akan ditambahkan ke ujian ini.', '#0d52a1', 'Memproses Data...');">
                             @csrf
+                            <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-white/10 mb-4 text-[11px] text-slate-300 space-y-1">
+                                <p class="font-bold text-sky-400"><i class="ph-bold ph-info"></i> Panduan Kolom Template Baru:</p>
+                                <p>• <strong>choice</strong>: isi opsi_a..e, jawaban <code>C</code></p>
+                                <p>• <strong>complex</strong>: jawaban pisah koma (<code>A,C,D</code>) + <code>poin_per_item</code></p>
+                                <p>• <strong>true_false</strong>: pernyataan di opsi_a..e, jawaban <code>Benar,Salah,Benar</code></p>
+                            </div>
                             <input type="file" name="file" required class="block w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30 cursor-pointer border border-white/15 rounded-xl bg-slate-900/80 mb-5">
                             <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold hover:from-emerald-400 hover:to-teal-500 shadow-lg shadow-emerald-500/20 transition active:scale-95">Upload & Proses</button>
                         </form>

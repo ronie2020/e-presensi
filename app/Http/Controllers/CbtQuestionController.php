@@ -111,8 +111,13 @@ class CbtQuestionController extends Controller
                         $idx++;
                     }
                 }
+                // Jika guru hanya membuat 1 pernyataan & tidak mengisi kotak pernyataan terpisah,
+                // otomatis gunakan teks Soal Utama sebagai pernyataan #1
                 if (empty($statements)) {
-                    return back()->withErrors(['statements' => 'Minimal harus ada 1 pernyataan untuk soal Benar / Salah.'])->withInput();
+                    $autoText = trim(html_entity_decode(strip_tags((string) $request->question_text), ENT_QUOTES, 'UTF-8'));
+                    $statements[] = $autoText !== '' ? $autoText : 'Pernyataan 1';
+                    $firstKey = strtolower((string) ($rawKeys[0] ?? 'true'));
+                    $correctMap['0'] = in_array($firstKey, ['true', 'a', 'benar', '1']) ? 'true' : 'false';
                 }
                 $options = ['statements' => $statements];
                 if ($request->filled('points_per_statement') && (float)$request->points_per_statement > 0) {
@@ -311,7 +316,10 @@ class CbtQuestionController extends Controller
                     }
                 }
                 if (empty($statements)) {
-                    return back()->withErrors(['statements' => 'Minimal harus ada 1 pernyataan untuk soal Benar / Salah.'])->withInput();
+                    $autoText = trim(html_entity_decode(strip_tags((string) $request->question_text), ENT_QUOTES, 'UTF-8'));
+                    $statements[] = $autoText !== '' ? $autoText : 'Pernyataan 1';
+                    $firstKey = strtolower((string) ($rawKeys[0] ?? 'true'));
+                    $correctMap['0'] = in_array($firstKey, ['true', 'a', 'benar', '1']) ? 'true' : 'false';
                 }
                 $options = ['statements' => $statements];
                 if ($request->filled('points_per_statement') && (float)$request->points_per_statement > 0) {
