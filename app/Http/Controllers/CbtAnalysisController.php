@@ -284,24 +284,10 @@ class CbtAnalysisController extends Controller
             'is_correct' => $request->score > 0
         ]);
 
-        // Kalkulasi ulang total score siswa
-        $sessionId = $answer->cbt_student_exam_id;
-        $allAnswers = DB::table('cbt_student_answers')
-                        ->join('cbt_questions', 'cbt_student_answers.cbt_question_id', '=', 'cbt_questions.id')
-                        ->where('cbt_student_answers.cbt_student_exam_id', $sessionId)
-                        ->select('cbt_student_answers.score', 'cbt_student_answers.is_correct', 'cbt_questions.score_weight')
-                        ->get();
-
-        $newTotalScore = 0;
-        foreach($allAnswers as $ans) {
-            if (!is_null($ans->score) && $ans->score > 0) {
-                $newTotalScore += $ans->score;
-            } elseif ($ans->is_correct) {
-                $newTotalScore += $ans->score_weight;
-            }
-        }
-
-        DB::table('cbt_student_exams')->where('id', $sessionId)->update(['total_score' => $newTotalScore]);
+        // Kalkulasi ulang total score siswa (skala 0 - 100)
+        $sessionId = (int) $answer->cbt_student_exam_id;
+        $exam = DB::table('cbt_exams')->where('id', $question->cbt_exam_id)->first();
+        $newTotalScore = app(\App\Services\CbtScoringService::class)->recalculateSessionTotal($sessionId, $exam);
 
         return response()->json(['status' => 'success', 'message' => 'Nilai tersimpan', 'new_total' => $newTotalScore]);
     }
@@ -403,50 +389,46 @@ class CbtAnalysisController extends Controller
             ->orderBy('cbt_student_exams.total_score', 'desc')
             ->get();
 
+        $exam = CbtExam::findOrFail($exam_id);
+        $scoringService = app(\App\Services\CbtScoringService::class);
+
         foreach ($results as $row) {
             $correctCount = 0;
-            $calculatedScore = 0; 
-            
+            $rawScore = 0.0;
+
             $answers = DB::table('cbt_student_answers')
                 ->join('cbt_questions', 'cbt_student_answers.cbt_question_id', '=', 'cbt_questions.id')
                 ->where('cbt_student_answers.cbt_student_exam_id', $row->session_id)
-                ->select('cbt_student_answers.*', 'cbt_questions.question_type', 'cbt_questions.correct_answer as key_answer', 'cbt_questions.score_weight')
+                ->select(
+                    'cbt_student_answers.*',
+                    'cbt_questions.question_type',
+                    'cbt_questions.options',
+                    'cbt_questions.correct_answer as key_answer',
+                    'cbt_questions.correct_answer',
+                    'cbt_questions.score_weight'
+                )
                 ->get();
 
-            foreach($answers as $ans) {
-                $isCorrect = false;
-                $type = $ans->question_type ?? 'choice';
-                
-                $studentAns = trim($ans->answer);
-                $correctAns = trim($ans->key_answer);
-
-                if ($type == 'matching') {
-                    $keyMap = json_decode($correctAns, true) ?? [];
-                    $studentMap = json_decode($studentAns, true) ?? [];
-                    if (is_array($keyMap)) ksort($keyMap);
-                    if (is_array($studentMap)) ksort($studentMap);
-                    if (!empty($keyMap) && $keyMap == $studentMap) $isCorrect = true;
-                } elseif ($type == 'essay') {
-                    if (!empty($correctAns) && strcasecmp($studentAns, $correctAns) == 0) $isCorrect = true;
+            foreach ($answers as $ans) {
+                if (!is_null($ans->score)) {
+                    $itemScore = (float) $ans->score;
+                    $isCorrect = (bool) $ans->is_correct || ($itemScore > 0);
                 } else {
-                    if (strcasecmp($studentAns, $correctAns) == 0) $isCorrect = true;
+                    $scored = $scoringService->scoreQuestion($ans, $ans->answer);
+                    $itemScore = $scored['score'];
+                    $isCorrect = $scored['is_correct'] || ($itemScore > 0);
                 }
-                
-                $manualScore = isset($ans->score) ? floatval($ans->score) : 0;
 
-                if ($manualScore > 0) {
-                    $calculatedScore += $manualScore;
-                    $correctCount++; 
-                } 
-                elseif ($isCorrect) {
-                    $calculatedScore += $ans->score_weight;
+                $rawScore += $itemScore;
+                if ($isCorrect) {
                     $correctCount++;
                 }
             }
-            
-            $row->correct_answers = $correctCount; 
-            $row->wrong_answers = $answers->count() - $correctCount;         
-            $row->total_score = $calculatedScore; 
+
+            $maxWeight = $scoringService->getMaxPossibleWeight($exam, (int) $row->session_id);
+            $row->correct_answers = $correctCount;
+            $row->wrong_answers = $answers->count() - $correctCount;
+            $row->total_score = $scoringService->normalizeScore($rawScore, $maxWeight);
         }
 
         return $results;
