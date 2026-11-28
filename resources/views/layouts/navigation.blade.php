@@ -20,7 +20,7 @@
 
 <nav 
     x-cloak
-    class="fixed inset-y-0 left-0 z-50 h-screen w-72 flex flex-col transition-all duration-300 ease-in-out shadow-2xl bg-[#021124]/95 backdrop-blur-2xl text-white border-r border-white/10 shadow-[8px_0_32px_rgba(0,0,0,0.5)] md:relative"
+    class="fixed inset-y-0 left-0 z-50 h-screen w-72 flex flex-col transition-all duration-300 ease-in-out shadow-xl dark:shadow-2xl bg-white/95 dark:bg-[#021124]/95 backdrop-blur-2xl text-slate-800 dark:text-white border-r border-slate-200 dark:border-white/10 dark:shadow-[8px_0_32px_rgba(0,0,0,0.5)] md:relative"
     :class="{
         '-translate-x-full': !sidebarOpen,   
         'translate-x-0': sidebarOpen,        
@@ -39,7 +39,7 @@
     <!-- TOMBOL PENGECIL SIDEBAR (TOGGLE BUTTON) - DESKTOP ONLY -->
     <button 
         @click="toggleSidebar()" 
-        class="absolute -right-3 top-20 z-50 hidden md:flex h-6 w-6 items-center justify-center rounded-full bg-[#031d3d] text-elevate-accent shadow-[0_0_15px_rgba(86,187,241,0.4)] border border-elevate-accent/40 hover:scale-110 hover:bg-gradient-to-r hover:from-elevate-accent hover:to-elevate-primary hover:text-white transition-all duration-300 focus:outline-none"
+        class="absolute -right-3 top-20 z-50 hidden md:flex h-6 w-6 items-center justify-center rounded-full bg-white dark:bg-[#031d3d] text-elevate-primary dark:text-elevate-accent shadow-md dark:shadow-[0_0_15px_rgba(86,187,241,0.4)] border border-slate-200 dark:border-elevate-accent/40 hover:scale-110 hover:bg-gradient-to-r hover:from-elevate-accent hover:to-elevate-primary hover:text-white transition-all duration-300 focus:outline-none"
         :title="sidebarExpanded ? 'Perkecil Sidebar' : 'Perbesar Sidebar'">
         <i class="ph-bold transition-transform duration-300" :class="sidebarExpanded ? 'ph-caret-left' : 'ph-caret-right'"></i>
     </button>
@@ -47,12 +47,12 @@
     <!-- TOMBOL CLOSE (X) - MOBILE ONLY -->
     <button 
         @click="sidebarOpen = false" 
-        class="absolute right-4 top-4 z-50 md:hidden text-slate-400 hover:text-white transition-colors">
+        class="absolute right-4 top-4 z-50 md:hidden text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
         <i class="ph-bold ph-x text-2xl"></i>
     </button>
 
     <!-- HEADER LOGO & ACADEMIC YEAR PILL -->
-    <div class="relative z-10 shrink-0 flex flex-col justify-center border-b border-white/10 transition-all duration-300 bg-[#031d3d]/50 backdrop-blur-md"
+    <div class="relative z-10 shrink-0 flex flex-col justify-center border-b border-slate-200 dark:border-white/10 transition-all duration-300 bg-slate-50/80 dark:bg-[#031d3d]/50 backdrop-blur-md"
          :class="sidebarExpanded ? 'px-5 py-4' : 'px-0 py-4 items-center'">
         
         <a href="{{ route('dashboard') }}" class="flex items-center gap-3 overflow-hidden whitespace-nowrap w-full group"

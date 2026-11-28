@@ -8,8 +8,8 @@
 <style>
     [x-cloak] { display: none !important; }
     
-    /* Paksa background body halaman ini menjadi Elevate Dark yang selaras */
-    body {
+    /* Background body hanya Elevate Dark saat mode gelap aktif */
+    html.dark body {
         background-color: #021124 !important;
         color: #ffffff !important;
     }

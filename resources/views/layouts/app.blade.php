@@ -11,6 +11,25 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
 
+        <!-- Theme Init (Default: Light Mode / Putih Bersih) -->
+        <script>
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+            window.toggleAppTheme = function() {
+                const isDark = document.documentElement.classList.toggle('dark');
+                try {
+                    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                } catch (e) {}
+                window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark } }));
+                return isDark;
+            };
+        </script>
+
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <script src="https://unpkg.com/@phosphor-icons/web"></script>
@@ -39,15 +58,16 @@
         
         @stack('styles')
     </head>
-    <body class="font-sans antialiased bg-[#021124] text-white min-h-screen relative overflow-hidden selection:bg-elevate-accent selection:text-[#021124]">
+    <body class="font-sans antialiased bg-slate-50 dark:bg-[#021124] text-slate-900 dark:text-white min-h-screen relative overflow-hidden selection:bg-elevate-accent selection:text-[#021124] transition-colors duration-300">
         
-        <!-- GLOBAL FIXED BACKGROUND (Elegan, Tenang & Tidak Mengganggu) -->
+        <!-- GLOBAL FIXED BACKGROUND (Light Bersih / Dark Elevate Glassmorphism) -->
         <div class="fixed inset-0 z-[-1] pointer-events-none overflow-hidden">
-            <div class="absolute inset-0 bg-[#021124]"></div>
-            <div class="absolute inset-0 bg-cover bg-center opacity-10 filter blur-[14px] scale-110 contrast-125 saturate-50" 
+            <div class="absolute inset-0 bg-slate-50 dark:bg-[#021124]"></div>
+            <div class="absolute inset-0 bg-cover bg-center opacity-5 dark:opacity-10 filter blur-[14px] scale-110 contrast-125 saturate-50" 
                  style="background-image: url('{{ asset('images/netila.jpg') }}');"></div>
-            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(13,82,161,0.2)_0%,_rgba(2,17,36,0.85)_50%,_#021124_100%)]"></div>
-            <div class="absolute inset-0 bg-gradient-to-tr from-[#021124] via-[#021124]/95 to-[#0d52a1]/25"></div>
+            <div class="dark:hidden absolute inset-0 bg-gradient-to-tr from-slate-50 via-white/95 to-sky-50/70"></div>
+            <div class="hidden dark:block absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(13,82,161,0.2)_0%,_rgba(2,17,36,0.85)_50%,_#021124_100%)]"></div>
+            <div class="hidden dark:block absolute inset-0 bg-gradient-to-tr from-[#021124] via-[#021124]/95 to-[#0d52a1]/25"></div>
             <div class="absolute inset-0 bg-grid-dark opacity-35"></div>
             <div class="absolute -top-32 -left-32 w-[600px] h-[600px] bg-elevate-accent/15 rounded-full blur-[160px] pointer-events-none"></div>
             <div class="absolute top-1/3 right-1/4 w-[550px] h-[550px] bg-elevate-primary/25 rounded-full blur-[180px] pointer-events-none"></div>
@@ -87,7 +107,7 @@
             <div class="flex-1 flex flex-col h-screen relative overflow-hidden transition-all duration-300">
                 
                 <!-- Header (ELEVATE DARK GLASSMORPHISM) -->
-                <header class="bg-[#031d3d]/90 backdrop-blur-2xl sticky top-0 z-30 border-b border-white/10 px-6 py-4 flex justify-between items-center shadow-[0_4px_30px_rgba(0,0,0,0.4)]">
+                <header class="bg-white/90 dark:bg-[#031d3d]/90 backdrop-blur-2xl sticky top-0 z-30 border-b border-slate-200 dark:border-white/10 px-6 py-4 flex justify-between items-center shadow-sm dark:shadow-[0_4px_30px_rgba(0,0,0,0.4)] transition-colors duration-300">
                     
                      <div class="flex items-center gap-4">
                         <!-- Tombol Hamburger Mobile -->
@@ -109,26 +129,36 @@
                             <p class="text-xs sm:text-sm font-bold text-slate-200 mt-1 leading-none whitespace-nowrap">{{ \Carbon\Carbon::now()->translatedFormat('d M Y') }}</p>
                         </div>
                         
+                        <!-- Tombol Theme Toggle (Terang / Gelap) -->
+                        <button type="button"
+                                x-data="{ isDark: document.documentElement.classList.contains('dark') }"
+                                x-on:theme-changed.window="isDark = $event.detail.isDark"
+                                @click="isDark = window.toggleAppTheme()"
+                                class="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 transition-all cursor-pointer"
+                                title="Ganti Tema Terang / Gelap" aria-label="Ganti Tema">
+                            <i class="ph-bold text-base" :class="isDark ? 'ph-sun text-amber-300' : 'ph-moon text-elevate-primary'"></i>
+                        </button>
+
                         <!-- Link Cepat ke Portal Siswa -->
-                        <a href="{{ route('portal.index') }}" target="_blank" class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs font-bold transition-all" title="Buka Portal Publik Siswa">
-                            <i class="ph-bold ph-arrow-square-out text-elevate-accent"></i>
+                        <a href="{{ route('portal.index') }}" target="_blank" class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 text-xs font-bold transition-all" title="Buka Portal Publik Siswa">
+                            <i class="ph-bold ph-arrow-square-out text-elevate-primary dark:text-elevate-accent"></i>
                             <span>Portal</span>
                         </a>
 
                         <!-- Tombol Bantuan / Lapor Kendala untuk Guru & Admin -->
                         <button type="button" 
                                 onclick="window.dispatchEvent(new CustomEvent('open-help-ticket-modal'))" 
-                                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 hover:text-white border border-amber-400/30 text-xs font-bold transition-all cursor-pointer" 
+                                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 hover:text-amber-900 dark:hover:text-white border border-amber-200 dark:border-amber-400/30 text-xs font-bold transition-all cursor-pointer" 
                                 title="Laporkan Kendala Aplikasi">
-                            <i class="ph-bold ph-lifebuoy text-amber-400"></i>
+                            <i class="ph-bold ph-lifebuoy text-amber-600 dark:text-amber-400"></i>
                             <span class="hidden sm:inline">Lapor Kendala</span>
                         </button>
 
                         <!-- Dropdown User -->
                        <div class="relative" x-data="{ open: false }" @click.away="open = false">
-                            <button @click="open = !open" class="flex items-center gap-3 p-1.5 pr-4 rounded-[1.25rem] bg-white/5 border border-white/15 hover:border-elevate-accent/50 hover:bg-white/10 hover:shadow-lg transition-all focus:outline-none group">
+                            <button @click="open = !open" class="flex items-center gap-3 p-1.5 pr-4 rounded-[1.25rem] bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/15 hover:border-elevate-primary/40 dark:hover:border-elevate-accent/50 hover:bg-slate-200/70 dark:hover:bg-white/10 hover:shadow-md dark:hover:shadow-lg transition-all focus:outline-none group">
                                 <div class="text-right hidden sm:block">
-                                    <p class="text-sm font-bold text-white group-hover:text-elevate-accent transition-colors leading-tight">{{ Auth::user()->name }}</p>
+                                    <p class="text-sm font-bold text-slate-800 dark:text-white group-hover:text-elevate-primary dark:group-hover:text-elevate-accent transition-colors leading-tight">{{ Auth::user()->name }}</p>
                                     
                                     {{-- Logic untuk merapikan tampilan Role (JSON -> Text) --}}
                                     @php

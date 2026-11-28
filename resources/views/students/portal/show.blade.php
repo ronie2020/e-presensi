@@ -25,13 +25,13 @@
     
     /* ==========================================================================
        TRANSFORMASI GLOBAL ESTETIKA ELEVATE DARK GLASSMORPHISM UNTUK TAB PORTAL
-       Menyelaraskan seluruh tab di dalam portal dengan desain utama website
+       Hanya aktif saat mode gelap (html.dark) agar Light Mode tetap Putih Bersih
        ========================================================================== */
-    #portal-content-wrapper .bg-white:not(button):not(a),
-    #portal-content-wrapper .bg-white\/90:not(button):not(a),
-    #portal-content-wrapper .bg-white\/80:not(button):not(a),
-    #portal-content-wrapper .dark\:bg-slate-800,
-    #portal-content-wrapper .dark\:bg-slate-800\/80 {
+    html.dark #portal-content-wrapper .bg-white:not(button):not(a),
+    html.dark #portal-content-wrapper .bg-white\/90:not(button):not(a),
+    html.dark #portal-content-wrapper .bg-white\/80:not(button):not(a),
+    html.dark #portal-content-wrapper .dark\:bg-slate-800,
+    html.dark #portal-content-wrapper .dark\:bg-slate-800\/80 {
         background-color: rgba(3, 29, 61, 0.85) !important;
         backdrop-filter: blur(24px) !important;
         -webkit-backdrop-filter: blur(24px) !important;
@@ -41,223 +41,223 @@
     }
 
     /* Fix khusus tombol & link dengan class bg-white di dalam portal agar tidak bentrok dengan app.css (dark-on-dark) */
-    #portal-content-wrapper button.bg-white,
-    #portal-content-wrapper a.bg-white {
+    html.dark #portal-content-wrapper button.bg-white,
+    html.dark #portal-content-wrapper a.bg-white {
         background-color: rgba(13, 82, 161, 0.45) !important;
         border: 1px solid rgba(86, 187, 241, 0.4) !important;
         color: #ffffff !important;
         box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.3) !important;
     }
-    #portal-content-wrapper button.bg-white:hover,
-    #portal-content-wrapper a.bg-white:hover {
+    html.dark #portal-content-wrapper button.bg-white:hover,
+    html.dark #portal-content-wrapper a.bg-white:hover {
         background-color: #0d52a1 !important;
         border-color: #56bbf1 !important;
         color: #ffffff !important;
     }
-    #portal-content-wrapper button.bg-white *,
-    #portal-content-wrapper a.bg-white * {
+    html.dark #portal-content-wrapper button.bg-white *,
+    html.dark #portal-content-wrapper a.bg-white * {
         color: #ffffff !important;
     }
 
-    #portal-content-wrapper .text-elevate-dark,
-    #portal-content-wrapper .text-slate-800,
-    #portal-content-wrapper .text-slate-900,
-    #portal-content-wrapper .text-slate-700,
-    #portal-content-wrapper .text-\[\#2A3B52\] {
+    html.dark #portal-content-wrapper .text-elevate-dark,
+    html.dark #portal-content-wrapper .text-slate-800,
+    html.dark #portal-content-wrapper .text-slate-900,
+    html.dark #portal-content-wrapper .text-slate-700,
+    html.dark #portal-content-wrapper .text-\[\#2A3B52\] {
         color: #ffffff !important;
     }
 
-    #portal-content-wrapper .text-slate-500,
-    #portal-content-wrapper .text-slate-400 {
+    html.dark #portal-content-wrapper .text-slate-500,
+    html.dark #portal-content-wrapper .text-slate-400 {
         color: #94a3b8 !important;
     }
 
-    #portal-content-wrapper .text-slate-600 {
+    html.dark #portal-content-wrapper .text-slate-600 {
         color: #cbd5e1 !important;
     }
 
-    #portal-content-wrapper .border-slate-50,
-    #portal-content-wrapper .border-slate-100,
-    #portal-content-wrapper .border-slate-200,
-    #portal-content-wrapper .border-slate-300,
-    #portal-content-wrapper .divide-slate-50 > * + *,
-    #portal-content-wrapper .divide-slate-100 > * + *,
-    #portal-content-wrapper .divide-slate-200 > * + * {
+    html.dark #portal-content-wrapper .border-slate-50,
+    html.dark #portal-content-wrapper .border-slate-100,
+    html.dark #portal-content-wrapper .border-slate-200,
+    html.dark #portal-content-wrapper .border-slate-300,
+    html.dark #portal-content-wrapper .divide-slate-50 > * + *,
+    html.dark #portal-content-wrapper .divide-slate-100 > * + *,
+    html.dark #portal-content-wrapper .divide-slate-200 > * + * {
         border-color: rgba(255, 255, 255, 0.1) !important;
     }
 
-    #portal-content-wrapper .bg-slate-50,
-    #portal-content-wrapper .bg-slate-50\/50,
-    #portal-content-wrapper .bg-slate-50\/30,
-    #portal-content-wrapper .bg-slate-100 {
+    html.dark #portal-content-wrapper .bg-slate-50,
+    html.dark #portal-content-wrapper .bg-slate-50\/50,
+    html.dark #portal-content-wrapper .bg-slate-50\/30,
+    html.dark #portal-content-wrapper .bg-slate-100 {
         background-color: rgba(2, 17, 36, 0.7) !important;
         border-color: rgba(255, 255, 255, 0.1) !important;
         color: #e2e8f0 !important;
     }
 
-    #portal-content-wrapper .bg-slate-200 {
+    html.dark #portal-content-wrapper .bg-slate-200 {
         background-color: rgba(255, 255, 255, 0.1) !important;
     }
 
-    #portal-content-wrapper .bg-elevate-soft,
-    #portal-content-wrapper .bg-elevate-soft\/50,
-    #portal-content-wrapper .bg-elevate-soft\/30 {
+    html.dark #portal-content-wrapper .bg-elevate-soft,
+    html.dark #portal-content-wrapper .bg-elevate-soft\/50,
+    html.dark #portal-content-wrapper .bg-elevate-soft\/30 {
         background-color: rgba(56, 189, 248, 0.15) !important;
         color: #38bdf8 !important;
         border-color: rgba(56, 189, 248, 0.3) !important;
     }
 
     /* Override warna pastel terang (rose-50, emerald-50, amber-50, blue-50, dll) agar selaras dengan Dark Mode */
-    #portal-content-wrapper .bg-rose-50,
-    #portal-content-wrapper .bg-rose-50\/30,
-    #portal-content-wrapper .bg-rose-50\/50,
-    #portal-content-wrapper .bg-rose-100,
-    #portal-content-wrapper .bg-\[\#FDE7E9\] {
+    html.dark #portal-content-wrapper .bg-rose-50,
+    html.dark #portal-content-wrapper .bg-rose-50\/30,
+    html.dark #portal-content-wrapper .bg-rose-50\/50,
+    html.dark #portal-content-wrapper .bg-rose-100,
+    html.dark #portal-content-wrapper .bg-\[\#FDE7E9\] {
         background-color: rgba(244, 63, 94, 0.15) !important;
         border-color: rgba(244, 63, 94, 0.3) !important;
     }
-    #portal-content-wrapper .bg-emerald-50,
-    #portal-content-wrapper .bg-emerald-50\/50,
-    #portal-content-wrapper .bg-emerald-100,
-    #portal-content-wrapper .bg-\[\#DFF6DD\] {
+    html.dark #portal-content-wrapper .bg-emerald-50,
+    html.dark #portal-content-wrapper .bg-emerald-50\/50,
+    html.dark #portal-content-wrapper .bg-emerald-100,
+    html.dark #portal-content-wrapper .bg-\[\#DFF6DD\] {
         background-color: rgba(16, 185, 129, 0.15) !important;
         border-color: rgba(16, 185, 129, 0.3) !important;
     }
-    #portal-content-wrapper .bg-amber-50,
-    #portal-content-wrapper .bg-amber-50\/50,
-    #portal-content-wrapper .bg-amber-100,
-    #portal-content-wrapper .bg-yellow-50,
-    #portal-content-wrapper .bg-yellow-100,
-    #portal-content-wrapper .bg-orange-50,
-    #portal-content-wrapper .bg-orange-100,
-    #portal-content-wrapper .bg-\[\#FFEFD6\] {
+    html.dark #portal-content-wrapper .bg-amber-50,
+    html.dark #portal-content-wrapper .bg-amber-50\/50,
+    html.dark #portal-content-wrapper .bg-amber-100,
+    html.dark #portal-content-wrapper .bg-yellow-50,
+    html.dark #portal-content-wrapper .bg-yellow-100,
+    html.dark #portal-content-wrapper .bg-orange-50,
+    html.dark #portal-content-wrapper .bg-orange-100,
+    html.dark #portal-content-wrapper .bg-\[\#FFEFD6\] {
         background-color: rgba(245, 158, 11, 0.15) !important;
         border-color: rgba(245, 158, 11, 0.3) !important;
     }
-    #portal-content-wrapper .bg-blue-50,
-    #portal-content-wrapper .bg-blue-50\/50,
-    #portal-content-wrapper .bg-blue-100,
-    #portal-content-wrapper .bg-sky-50,
-    #portal-content-wrapper .bg-sky-100,
-    #portal-content-wrapper .bg-indigo-50,
-    #portal-content-wrapper .bg-indigo-100,
-    #portal-content-wrapper .bg-\[\#F3F9FD\] {
+    html.dark #portal-content-wrapper .bg-blue-50,
+    html.dark #portal-content-wrapper .bg-blue-50\/50,
+    html.dark #portal-content-wrapper .bg-blue-100,
+    html.dark #portal-content-wrapper .bg-sky-50,
+    html.dark #portal-content-wrapper .bg-sky-100,
+    html.dark #portal-content-wrapper .bg-indigo-50,
+    html.dark #portal-content-wrapper .bg-indigo-100,
+    html.dark #portal-content-wrapper .bg-\[\#F3F9FD\] {
         background-color: rgba(56, 189, 248, 0.15) !important;
         border-color: rgba(56, 189, 248, 0.3) !important;
     }
-    #portal-content-wrapper .bg-purple-50,
-    #portal-content-wrapper .bg-purple-50\/50,
-    #portal-content-wrapper .bg-purple-100,
-    #portal-content-wrapper .bg-violet-50,
-    #portal-content-wrapper .bg-violet-100,
-    #portal-content-wrapper .bg-pink-50,
-    #portal-content-wrapper .bg-pink-100 {
+    html.dark #portal-content-wrapper .bg-purple-50,
+    html.dark #portal-content-wrapper .bg-purple-50\/50,
+    html.dark #portal-content-wrapper .bg-purple-100,
+    html.dark #portal-content-wrapper .bg-violet-50,
+    html.dark #portal-content-wrapper .bg-violet-100,
+    html.dark #portal-content-wrapper .bg-pink-50,
+    html.dark #portal-content-wrapper .bg-pink-100 {
         background-color: rgba(168, 85, 247, 0.15) !important;
         border-color: rgba(168, 85, 247, 0.3) !important;
     }
 
     /* Penyesuaian Teks Warna gelap agar tetap kontras di atas kartu gelap */
-    #portal-content-wrapper .text-rose-900,
-    #portal-content-wrapper .text-rose-800,
-    #portal-content-wrapper .text-rose-700,
-    #portal-content-wrapper .text-rose-600,
-    #portal-content-wrapper .text-\[\#D13438\] {
+    html.dark #portal-content-wrapper .text-rose-900,
+    html.dark #portal-content-wrapper .text-rose-800,
+    html.dark #portal-content-wrapper .text-rose-700,
+    html.dark #portal-content-wrapper .text-rose-600,
+    html.dark #portal-content-wrapper .text-\[\#D13438\] {
         color: #fda4af !important;
     }
-    #portal-content-wrapper .text-emerald-900,
-    #portal-content-wrapper .text-emerald-800,
-    #portal-content-wrapper .text-emerald-700,
-    #portal-content-wrapper .text-emerald-600,
-    #portal-content-wrapper .text-\[\#107C10\] {
+    html.dark #portal-content-wrapper .text-emerald-900,
+    html.dark #portal-content-wrapper .text-emerald-800,
+    html.dark #portal-content-wrapper .text-emerald-700,
+    html.dark #portal-content-wrapper .text-emerald-600,
+    html.dark #portal-content-wrapper .text-\[\#107C10\] {
         color: #6ee7b7 !important;
     }
-    #portal-content-wrapper .text-amber-900,
-    #portal-content-wrapper .text-amber-800,
-    #portal-content-wrapper .text-amber-700,
-    #portal-content-wrapper .text-amber-600,
-    #portal-content-wrapper .text-orange-700,
-    #portal-content-wrapper .text-orange-600,
-    #portal-content-wrapper .text-\[\#D83B01\] {
+    html.dark #portal-content-wrapper .text-amber-900,
+    html.dark #portal-content-wrapper .text-amber-800,
+    html.dark #portal-content-wrapper .text-amber-700,
+    html.dark #portal-content-wrapper .text-amber-600,
+    html.dark #portal-content-wrapper .text-orange-700,
+    html.dark #portal-content-wrapper .text-orange-600,
+    html.dark #portal-content-wrapper .text-\[\#D83B01\] {
         color: #fcd34d !important;
     }
-    #portal-content-wrapper .text-blue-900,
-    #portal-content-wrapper .text-blue-800,
-    #portal-content-wrapper .text-blue-700,
-    #portal-content-wrapper .text-blue-600,
-    #portal-content-wrapper .text-sky-900,
-    #portal-content-wrapper .text-sky-800,
-    #portal-content-wrapper .text-sky-700,
-    #portal-content-wrapper .text-elevate-primary {
+    html.dark #portal-content-wrapper .text-blue-900,
+    html.dark #portal-content-wrapper .text-blue-800,
+    html.dark #portal-content-wrapper .text-blue-700,
+    html.dark #portal-content-wrapper .text-blue-600,
+    html.dark #portal-content-wrapper .text-sky-900,
+    html.dark #portal-content-wrapper .text-sky-800,
+    html.dark #portal-content-wrapper .text-sky-700,
+    html.dark #portal-content-wrapper .text-elevate-primary {
         color: #7dd3fc !important;
     }
-    #portal-content-wrapper .text-purple-700,
-    #portal-content-wrapper .text-purple-600,
-    #portal-content-wrapper .text-violet-700,
-    #portal-content-wrapper .text-violet-600 {
+    html.dark #portal-content-wrapper .text-purple-700,
+    html.dark #portal-content-wrapper .text-purple-600,
+    html.dark #portal-content-wrapper .text-violet-700,
+    html.dark #portal-content-wrapper .text-violet-600 {
         color: #d8b4fe !important;
     }
 
     /* Form Controls & Inputs */
-    #portal-content-wrapper select,
-    #portal-content-wrapper input[type="text"],
-    #portal-content-wrapper input[type="date"],
-    #portal-content-wrapper input[type="number"],
-    #portal-content-wrapper input[type="file"],
-    #portal-content-wrapper textarea {
+    html.dark #portal-content-wrapper select,
+    html.dark #portal-content-wrapper input[type="text"],
+    html.dark #portal-content-wrapper input[type="date"],
+    html.dark #portal-content-wrapper input[type="number"],
+    html.dark #portal-content-wrapper input[type="file"],
+    html.dark #portal-content-wrapper textarea {
         background-color: rgba(2, 17, 36, 0.85) !important;
         color: #ffffff !important;
         border-color: rgba(255, 255, 255, 0.2) !important;
     }
 
-    #portal-content-wrapper select option {
+    html.dark #portal-content-wrapper select option {
         background-color: #021124 !important;
         color: #ffffff !important;
     }
 
     /* Tables */
-    #portal-content-wrapper table {
+    html.dark #portal-content-wrapper table {
         color: #e2e8f0 !important;
     }
 
-    #portal-content-wrapper thead tr,
-    #portal-content-wrapper th {
+    html.dark #portal-content-wrapper thead tr,
+    html.dark #portal-content-wrapper th {
         background-color: rgba(2, 17, 36, 0.9) !important;
         color: #38bdf8 !important;
         border-color: rgba(255, 255, 255, 0.12) !important;
     }
 
-    #portal-content-wrapper td {
+    html.dark #portal-content-wrapper td {
         border-color: rgba(255, 255, 255, 0.08) !important;
     }
 
-    #portal-content-wrapper tbody tr:hover td {
+    html.dark #portal-content-wrapper tbody tr:hover td {
         background-color: rgba(255, 255, 255, 0.04) !important;
     }
 
     /* FullCalendar Dark Theme Fixes */
-    #portal-content-wrapper .fc-theme-standard td, 
-    #portal-content-wrapper .fc-theme-standard th {
+    html.dark #portal-content-wrapper .fc-theme-standard td, 
+    html.dark #portal-content-wrapper .fc-theme-standard th {
         border-color: rgba(255, 255, 255, 0.1) !important;
     }
-    #portal-content-wrapper .fc-col-header-cell-cushion, 
-    #portal-content-wrapper .fc-daygrid-day-number {
+    html.dark #portal-content-wrapper .fc-col-header-cell-cushion, 
+    html.dark #portal-content-wrapper .fc-daygrid-day-number {
         color: #e2e8f0 !important;
     }
-    #portal-content-wrapper .fc-scrollgrid {
+    html.dark #portal-content-wrapper .fc-scrollgrid {
         border-color: rgba(255, 255, 255, 0.1) !important;
     }
-    #portal-content-wrapper .fc-day-today {
+    html.dark #portal-content-wrapper .fc-day-today {
         background-color: rgba(56, 189, 248, 0.08) !important;
     }
-    #portal-content-wrapper .fc-toolbar-title {
+    html.dark #portal-content-wrapper .fc-toolbar-title {
         color: #ffffff !important;
     }
-    #portal-content-wrapper .fc-button-primary {
+    html.dark #portal-content-wrapper .fc-button-primary {
         background: rgba(3, 29, 61, 0.9) !important;
         border-color: rgba(255, 255, 255, 0.2) !important;
         color: #ffffff !important;
     }
-    #portal-content-wrapper .fc-button-primary:hover {
+    html.dark #portal-content-wrapper .fc-button-primary:hover {
         background: #0d52a1 !important;
     }
 </style>
@@ -268,20 +268,23 @@
         activeTab: new URLSearchParams(window.location.search).get('tab') || 'ringkasan',
         isTransitioning: false,
         
-        // --- LOGIKA DARK MODE (Selalu Aktif untuk Tema Elevate Dark Glassmorphism) ---
-        isDark: true,
+        // --- LOGIKA DUAL-THEME (Mengikuti Global Theme Toggle) ---
+        isDark: document.documentElement.classList.contains('dark'),
         
         init() {
-            document.documentElement.classList.add('dark');
+            window.addEventListener('theme-changed', (e) => {
+                this.isDark = e.detail.isDark;
+            });
         },
         
         toggleTheme() {
-            this.isDark = true;
-            document.documentElement.classList.add('dark');
+            if (window.toggleAppTheme) {
+                this.isDark = window.toggleAppTheme();
+            }
         },
         
         applyTheme() {
-            document.documentElement.classList.add('dark');
+            this.isDark = document.documentElement.classList.contains('dark');
         },
         // ------------------------
 

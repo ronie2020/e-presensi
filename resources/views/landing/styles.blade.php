@@ -77,7 +77,8 @@
     }
 
     /* Preloader */
-    #preloader { position: fixed; inset: 0; z-index: 9999; background: #021124; display: flex; justify-content: center; align-items: center; transition: opacity 0.4s ease-out, visibility 0.4s ease-out; }
+    #preloader { position: fixed; inset: 0; z-index: 9999; background: #ffffff; display: flex; justify-content: center; align-items: center; transition: opacity 0.4s ease-out, visibility 0.4s ease-out; }
+    html.dark #preloader { background: #021124; }
     .loader { width: 48px; height: 48px; border: 4px solid rgba(255, 255, 255, 0.1); border-bottom-color: #56bbf1; border-radius: 50%; display: inline-block; box-sizing: border-box; animation: rotation 1s linear infinite; }
     @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     .hide-preloader { opacity: 0; visibility: hidden; pointer-events: none; }

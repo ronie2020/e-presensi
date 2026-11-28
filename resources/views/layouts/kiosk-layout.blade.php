@@ -14,6 +14,17 @@
         <!-- Phosphor Icons -->
         <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
+        <!-- Theme Init (Default: Light Mode / Putih Bersih) -->
+        <script>
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        </script>
+
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <style>
@@ -21,8 +32,8 @@
             [x-cloak] { display: none !important; }
         </style>
     </head>
-    <body class="font-sans antialiased bg-[#021124] text-white selection:bg-elevate-accent selection:text-[#021124]">
-        <div class="min-h-screen flex items-center justify-center bg-[#021124] text-white">
+    <body class="font-sans antialiased bg-slate-50 dark:bg-[#021124] text-slate-900 dark:text-white selection:bg-elevate-accent selection:text-[#021124] transition-colors duration-300">
+        <div class="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#021124] text-slate-900 dark:text-white">
             @yield('content')
         </div>
     </body>

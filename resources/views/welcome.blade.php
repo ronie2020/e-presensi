@@ -4,13 +4,23 @@
 <head>
     <meta charset="utf-8">
     <script>
-        // Terapkan tema gelap sebelum halaman digambar, agar tidak "kedip" putih dulu baru gelap
-        // (logika ini harus sama persis dengan yang dipakai di navbar/scripts)
+        // Terapkan tema sebelum halaman digambar (default: Light Mode / Putih Bersih)
         try {
-            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            if (localStorage.getItem('theme') === 'dark') {
                 document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
             }
-        } catch (e) { /* localStorage diblokir (mode privat/kuki dimatikan): pakai tampilan bawaan */ }
+        } catch (e) { /* localStorage diblokir: pakai tampilan bawaan Light Mode */ }
+
+        window.toggleAppTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+            window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark } }));
+            return isDark;
+        };
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#021124">
@@ -99,7 +109,7 @@
 </head>
 
 <!-- TEMA ELEVATE PREMIUM GLASSMORPHISM: Background gelap dengan gambar sekolah fixed -->
-<body class="antialiased text-white bg-[#021124] overflow-x-hidden w-full selection:bg-elevate-accent selection:text-elevate-dark"
+<body class="antialiased text-slate-900 dark:text-white bg-slate-50 dark:bg-[#021124] overflow-x-hidden w-full selection:bg-elevate-accent selection:text-elevate-dark transition-colors duration-300"
     x-data="{
         mobileMenuOpen: false,
         modalOpen: false,
@@ -179,10 +189,10 @@
 <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10000] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-[#021124] focus:font-bold">Lewati ke konten utama</a>
 
 <!-- GLOBAL FIXED BACKGROUND -->
-<div class="fixed inset-0 z-[-1] w-full h-full pointer-events-none bg-[#021124] overflow-hidden" aria-hidden="true">
-    <div class="absolute inset-0 bg-cover bg-center opacity-70" style="background-image: url('{{ asset('images/netila.jpg') }}');"></div>
-    <div class="absolute inset-0 bg-gradient-to-b from-[#021124]/75 via-[#021124]/50 to-[#021124]/80"></div>
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(13,82,161,0.2)_0%,_rgba(2,17,36,0.5)_60%,_#021124_100%)]"></div>
+<div class="fixed inset-0 z-[-1] w-full h-full pointer-events-none bg-slate-50 dark:bg-[#021124] overflow-hidden transition-colors duration-300" aria-hidden="true">
+    <div class="absolute inset-0 bg-cover bg-center opacity-20 dark:opacity-70" style="background-image: url('{{ asset('images/netila.jpg') }}');"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-white/90 via-white/80 to-slate-50/95 dark:from-[#021124]/75 dark:via-[#021124]/50 dark:to-[#021124]/80"></div>
+    <div class="hidden dark:block absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(13,82,161,0.2)_0%,_rgba(2,17,36,0.5)_60%,_#021124_100%)]"></div>
 
     {{-- Cahaya lembut: radial-gradient statis. Sebelumnya 3 elemen blur-[160px] + animate-pulse terus-menerus,
          yang membuat GPU HP menggambar ulang layar penuh tanpa henti. --}}
@@ -195,7 +205,7 @@
 <div id="preloader" role="status" aria-live="polite">
     <div class="flex flex-col items-center gap-4">
         <span class="loader"></span>
-        <p class="text-white text-sm font-semibold">Memuat Netila Berjaya&hellip;</p>
+        <p class="text-slate-800 dark:text-white text-sm font-semibold">Memuat Netila Berjaya&hellip;</p>
     </div>
 </div>
 

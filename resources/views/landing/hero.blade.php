@@ -70,18 +70,18 @@
         {{-- 0. BANNER PPDB (Hanya muncul saat dibuka) --}}
         @if($ppdbOpen)
             <a href="{{ route('ppdb.create') }}"
-               class="mb-6 lg:mb-8 w-full max-w-5xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 px-4 sm:px-5 py-3 text-emerald-100 hover:bg-emerald-500/25 transition-all duration-300 backdrop-blur-md shadow-[0_4px_20px_rgba(16,185,129,0.15)] group"
+               class="mb-6 lg:mb-8 w-full max-w-5xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-emerald-50/95 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/35 px-4 sm:px-5 py-3 text-emerald-900 dark:text-emerald-100 hover:bg-emerald-100/90 dark:hover:bg-emerald-500/25 transition-all duration-300 backdrop-blur-md shadow-sm dark:shadow-[0_4px_20px_rgba(16,185,129,0.15)] group"
                data-aos="fade-down" data-aos-duration="700">
-                <div class="w-8 h-8 rounded-xl bg-emerald-400/20 flex items-center justify-center text-emerald-300 shrink-0">
+                <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-400/20 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
                     <i class="ph-bold ph-megaphone text-lg" aria-hidden="true"></i>
                 </div>
-                <span class="font-black text-sm sm:text-base text-white">PPDB {{ $ppdbYearLabel }} Dibuka</span>
+                <span class="font-black text-sm sm:text-base text-emerald-950 dark:text-white">PPDB {{ $ppdbYearLabel }} Dibuka</span>
                 @if($ppdbClose)
-                    <span class="text-xs sm:text-sm text-emerald-200">
-                        Ditutup {{ $ppdbClose->translatedFormat('j F Y') }}@if($ppdbDaysLeft !== null) &middot; <strong class="text-emerald-300 font-bold">{{ $ppdbDaysLeft === 0 ? 'Hari Terakhir!' : 'Sisa '.$ppdbDaysLeft.' hari' }}</strong>@endif
+                    <span class="text-xs sm:text-sm text-emerald-800 dark:text-emerald-200">
+                        Ditutup {{ $ppdbClose->translatedFormat('j F Y') }}@if($ppdbDaysLeft !== null) &middot; <strong class="text-emerald-700 dark:text-emerald-300 font-bold">{{ $ppdbDaysLeft === 0 ? 'Hari Terakhir!' : 'Sisa '.$ppdbDaysLeft.' hari' }}</strong>@endif
                     </span>
                 @endif
-                <span class="ml-auto inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-300 group-hover:text-white underline underline-offset-4 transition-colors">
+                <span class="ml-auto inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 group-hover:text-emerald-950 dark:group-hover:text-white underline underline-offset-4 transition-colors">
                     Daftar sekarang <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition-transform" aria-hidden="true"></i>
                 </span>
             </a>
@@ -104,7 +104,7 @@
                     <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-5 leading-[1.12]">
                         Membangun.<br>
                         Generasi Cerdas.<br>
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-elevate-accent via-[#72cbfa] to-white drop-shadow-sm">Berkarakter.</span>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-elevate-primary via-sky-500 to-cyan-500 dark:from-elevate-accent dark:via-[#72cbfa] dark:to-white drop-shadow-sm">Berkarakter.</span>
                     </h1>
 
                     <p class="text-sm sm:text-base text-slate-200 mb-8 leading-relaxed max-w-xl font-medium">

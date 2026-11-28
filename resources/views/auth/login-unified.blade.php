@@ -19,6 +19,25 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800,900&display=swap" rel="stylesheet" />
 
+        <!-- Theme Init (Default: Light Mode / Putih Bersih) -->
+        <script>
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+            window.toggleAppTheme = function() {
+                const isDark = document.documentElement.classList.toggle('dark');
+                try {
+                    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                } catch (e) {}
+                window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark } }));
+                return isDark;
+            };
+        </script>
+
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <script src="https://unpkg.com/@phosphor-icons/web"></script>
@@ -52,7 +71,7 @@
         </style>
     </head>
 
-    <body class="text-white antialiased min-h-screen bg-[#021124] relative overflow-x-hidden flex flex-col justify-between selection:bg-elevate-accent selection:text-elevate-dark">
+    <body class="text-slate-900 dark:text-white antialiased min-h-screen bg-slate-50 dark:bg-[#021124] relative overflow-x-hidden flex flex-col justify-between selection:bg-elevate-accent selection:text-elevate-dark transition-colors duration-300">
 
         {{-- ===== TENTUKAN TAB AKTIF AWAL ===== --}}
         @php
@@ -65,46 +84,57 @@
             }
         @endphp
 
-        <!-- GLOBAL FIXED BACKGROUND (Elegan, Tenang & Tidak Mengganggu) -->
+        <!-- GLOBAL FIXED BACKGROUND (Light Bersih / Dark Elevate Glassmorphism) -->
         <div class="fixed inset-0 z-0 w-full h-full pointer-events-none overflow-hidden">
             {{-- Base Solid Canvas --}}
-            <div class="absolute inset-0 bg-[#021124]"></div>
+            <div class="absolute inset-0 bg-slate-50 dark:bg-[#021124]"></div>
 
-            {{-- Foto Sekolah Background: Dibuat Halus, Soft-Blur & Ambient Transparan (Tidak silau/bising) --}}
-            <div class="absolute inset-0 bg-cover bg-center opacity-10 filter blur-[14px] scale-110 contrast-125 saturate-50" 
+            {{-- Foto Sekolah Background --}}
+            <div class="absolute inset-0 bg-cover bg-center opacity-5 dark:opacity-10 filter blur-[14px] scale-110 contrast-125 saturate-50" 
                  style="background-image: url('{{ asset('images/netila.jpg') }}');"></div>
             
+            {{-- Light Mode Soft Overlay --}}
+            <div class="dark:hidden absolute inset-0 bg-gradient-to-tr from-slate-50 via-white/95 to-sky-50/70"></div>
+
             {{-- Deep Solid Navy Vignette & Gradient Overlay --}}
-            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(13,82,161,0.18)_0%,_rgba(2,17,36,0.85)_50%,_#021124_100%)]"></div>
-            <div class="absolute inset-0 bg-gradient-to-tr from-[#021124] via-[#021124]/95 to-[#0d52a1]/25"></div>
+            <div class="hidden dark:block absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(13,82,161,0.18)_0%,_rgba(2,17,36,0.85)_50%,_#021124_100%)]"></div>
+            <div class="hidden dark:block absolute inset-0 bg-gradient-to-tr from-[#021124] via-[#021124]/95 to-[#0d52a1]/25"></div>
             
             {{-- Subtle Architectural Cyber Grid --}}
-            <div class="absolute inset-0 bg-grid-dark opacity-35"></div>
+            <div class="hidden dark:block absolute inset-0 bg-grid-dark opacity-35"></div>
 
             {{-- Floating Ambient Glow Orbs (Aurora / Nebula Ambient) --}}
-            <div class="absolute -top-32 -left-32 w-[600px] h-[600px] bg-elevate-accent/15 rounded-full blur-[160px] pointer-events-none"></div>
-            <div class="absolute top-1/3 right-1/4 w-[550px] h-[550px] bg-elevate-primary/25 rounded-full blur-[180px] pointer-events-none"></div>
-            <div class="absolute -bottom-32 left-1/3 w-[500px] h-[500px] bg-elevate-accent/10 rounded-full blur-[150px] pointer-events-none"></div>
+            <div class="hidden dark:block absolute -top-32 -left-32 w-[600px] h-[600px] bg-elevate-accent/15 rounded-full blur-[160px] pointer-events-none"></div>
+            <div class="hidden dark:block absolute top-1/3 right-1/4 w-[550px] h-[550px] bg-elevate-primary/25 rounded-full blur-[180px] pointer-events-none"></div>
+            <div class="hidden dark:block absolute -bottom-32 left-1/3 w-[500px] h-[500px] bg-elevate-accent/10 rounded-full blur-[150px] pointer-events-none"></div>
         </div>
 
         <!-- TOP BAR / HEADER -->
         <header class="w-full relative z-20 pt-5 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto flex items-center justify-between">
             <a href="{{ url('/') }}" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-2 flex items-center justify-center text-elevate-accent shadow-[0_0_15px_rgba(86,187,241,0.2)] group-hover:scale-105 transition-transform shrink-0">
+                <div class="w-10 h-10 bg-white dark:bg-white/10 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-white/20 p-2 flex items-center justify-center text-elevate-primary dark:text-elevate-accent shadow-sm dark:shadow-[0_0_15px_rgba(86,187,241,0.2)] group-hover:scale-105 transition-transform shrink-0">
                     <img src="{{ asset('images/logo.png') }}" alt="Logo" class="w-full h-full object-contain" onerror="this.src='/images/logo.png'">
                 </div>
                 <div class="flex flex-col leading-tight">
-                    <span class="font-black text-white text-base sm:text-lg tracking-tight group-hover:text-elevate-accent transition-colors">SMPN 3 LAKBOK</span>
-                    <span class="text-[9px] sm:text-[10px] font-bold text-elevate-accent uppercase tracking-widest">Sistem Informasi Terpadu</span>
+                    <span class="font-black text-slate-900 dark:text-white text-base sm:text-lg tracking-tight group-hover:text-elevate-primary dark:group-hover:text-elevate-accent transition-colors">SMPN 3 LAKBOK</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-elevate-primary dark:text-elevate-accent uppercase tracking-widest">Sistem Informasi Terpadu</span>
                 </div>
             </a>
 
             <div class="flex items-center gap-2.5 sm:gap-3">
-                <a href="{{ route('portal.index') }}" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all border border-white/15 backdrop-blur-sm">
-                    <i class="ph-bold ph-newspaper text-elevate-accent"></i> Portal Publik
+                <button type="button"
+                        x-data="{ isDark: document.documentElement.classList.contains('dark') }"
+                        x-on:theme-changed.window="isDark = $event.detail.isDark"
+                        @click="isDark = window.toggleAppTheme()"
+                        class="w-9 h-9 rounded-full bg-white dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/20 text-slate-700 dark:text-white flex items-center justify-center border border-slate-200 dark:border-white/15 shadow-sm transition-all"
+                        title="Ganti Tema Terang / Gelap" aria-label="Ganti Tema">
+                    <i class="ph-bold text-base" :class="isDark ? 'ph-sun text-amber-300' : 'ph-moon text-elevate-primary'"></i>
+                </button>
+                <a href="{{ route('portal.index') }}" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/20 text-slate-700 dark:text-white text-xs font-bold transition-all border border-slate-200 dark:border-white/15 shadow-sm backdrop-blur-sm">
+                    <i class="ph-bold ph-newspaper text-elevate-primary dark:text-elevate-accent"></i> Portal Publik
                 </a>
-                <a href="{{ url('/') }}" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-black shadow-sm transition-all border border-white/20 backdrop-blur-sm">
-                    <i class="ph-bold ph-house text-elevate-accent"></i>
+                <a href="{{ url('/') }}" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/20 text-slate-800 dark:text-white text-xs font-black shadow-sm transition-all border border-slate-200 dark:border-white/20 backdrop-blur-sm">
+                    <i class="ph-bold ph-house text-elevate-primary dark:text-elevate-accent"></i>
                     <span>Beranda</span>
                 </a>
             </div>
@@ -130,9 +160,9 @@
                     </div>
 
                     <!-- Headline Besar -->
-                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight mb-4 leading-[1.14]">
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-4 leading-[1.14]">
                         Selamat Datang di<br>
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-elevate-accent via-[#72cbfa] to-white drop-shadow-md">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-elevate-primary via-sky-500 to-cyan-500 dark:from-elevate-accent dark:via-[#72cbfa] dark:to-white drop-shadow-sm dark:drop-shadow-md">
                             Portal SIMADU.
                         </span>
                     </h1>
@@ -160,7 +190,7 @@
 
                             <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#021124]/90 via-[#021124]/40 to-transparent z-10 pointer-events-none"></div>
                             <div class="absolute bottom-2 text-center z-20">
-                                <span class="text-[9px] font-black uppercase tracking-widest text-elevate-accent bg-[#021124]/80 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-elevate-accent/30">
+                                <span class="text-[9px] font-black uppercase tracking-widest text-elevate-primary dark:text-elevate-accent bg-white/95 dark:bg-[#021124]/80 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-sky-200 dark:border-elevate-accent/30 shadow-sm">
                                     SMPN 3 Lakbok
                                 </span>
                             </div>
@@ -168,44 +198,44 @@
 
                         {{-- 6 BUBBLE BADGES IKONIK MENGORBIT (Persis Mockup) --}}
                         {{-- Badge 1: Top-Left (LMS Modul Belajar) --}}
-                        <div class="absolute top-1 left-2 w-11 h-11 rounded-full bg-gradient-to-tr from-sky-600/90 to-cyan-400/90 p-0.5 shadow-[0_0_20px_rgba(56,189,248,0.7)] animate-float-badge z-20">
-                            <div class="w-full h-full rounded-full bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-white text-base">
-                                <i class="ph-bold ph-books text-cyan-300"></i>
+                        <div class="absolute top-1 left-2 w-11 h-11 rounded-full bg-gradient-to-tr from-sky-600/90 to-cyan-400/90 p-0.5 shadow-[0_0_20px_rgba(56,189,248,0.45)] dark:shadow-[0_0_20px_rgba(56,189,248,0.7)] animate-float-badge z-20">
+                            <div class="w-full h-full rounded-full bg-white/95 dark:bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-base">
+                                <i class="ph-bold ph-books text-cyan-600 dark:text-cyan-300"></i>
                             </div>
                         </div>
 
                         {{-- Badge 2: Top-Right (Ujian CBT Online) --}}
-                        <div class="absolute top-0 right-4 w-11 h-11 rounded-full bg-gradient-to-tr from-blue-600/90 to-indigo-400/90 p-0.5 shadow-[0_0_20px_rgba(99,102,241,0.7)] animate-float-badge z-20" style="animation-delay: 1s;">
-                            <div class="w-full h-full rounded-full bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-white text-base">
-                                <i class="ph-bold ph-monitor-play text-sky-300"></i>
+                        <div class="absolute top-0 right-4 w-11 h-11 rounded-full bg-gradient-to-tr from-blue-600/90 to-indigo-400/90 p-0.5 shadow-[0_0_20px_rgba(99,102,241,0.45)] dark:shadow-[0_0_20px_rgba(99,102,241,0.7)] animate-float-badge z-20" style="animation-delay: 1s;">
+                            <div class="w-full h-full rounded-full bg-white/95 dark:bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-base">
+                                <i class="ph-bold ph-monitor-play text-blue-600 dark:text-sky-300"></i>
                             </div>
                         </div>
 
                         {{-- Badge 3: Mid-Left (Presensi GPS) --}}
-                        <div class="absolute top-1/2 -left-4 -translate-y-1/2 w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-500/90 to-teal-300/90 p-0.5 shadow-[0_0_18px_rgba(16,185,129,0.7)] animate-float-badge z-20" style="animation-delay: 2s;">
-                            <div class="w-full h-full rounded-full bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-white text-sm">
-                                <i class="ph-bold ph-map-pin text-emerald-300"></i>
+                        <div class="absolute top-1/2 -left-4 -translate-y-1/2 w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-500/90 to-teal-300/90 p-0.5 shadow-[0_0_18px_rgba(16,185,129,0.45)] dark:shadow-[0_0_18px_rgba(16,185,129,0.7)] animate-float-badge z-20" style="animation-delay: 2s;">
+                            <div class="w-full h-full rounded-full bg-white/95 dark:bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-sm">
+                                <i class="ph-bold ph-map-pin text-emerald-600 dark:text-emerald-300"></i>
                             </div>
                         </div>
 
                         {{-- Badge 4: Mid-Right (Grafik Kehadiran) --}}
-                        <div class="absolute top-1/2 -right-4 -translate-y-1/2 w-11 h-11 rounded-full bg-gradient-to-tr from-blue-500/90 to-elevate-accent p-0.5 shadow-[0_0_20px_rgba(86,187,241,0.8)] animate-float-badge z-20" style="animation-delay: 1.5s;">
-                            <div class="w-full h-full rounded-full bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-white text-base">
-                                <i class="ph-bold ph-chart-line-up text-elevate-accent"></i>
+                        <div class="absolute top-1/2 -right-4 -translate-y-1/2 w-11 h-11 rounded-full bg-gradient-to-tr from-blue-500/90 to-elevate-accent p-0.5 shadow-[0_0_20px_rgba(86,187,241,0.5)] dark:shadow-[0_0_20px_rgba(86,187,241,0.8)] animate-float-badge z-20" style="animation-delay: 1.5s;">
+                            <div class="w-full h-full rounded-full bg-white/95 dark:bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-base">
+                                <i class="ph-bold ph-chart-line-up text-sky-600 dark:text-elevate-accent"></i>
                             </div>
                         </div>
 
                         {{-- Badge 5: Bottom-Left (Perpustakaan Digital) --}}
-                        <div class="absolute -bottom-1 left-4 w-10 h-10 rounded-full bg-gradient-to-tr from-purple-600/90 to-fuchsia-400/90 p-0.5 shadow-[0_0_18px_rgba(192,132,252,0.7)] animate-float-badge z-20" style="animation-delay: 2.5s;">
-                            <div class="w-full h-full rounded-full bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-white text-sm">
-                                <i class="ph-bold ph-book-open-text text-purple-300"></i>
+                        <div class="absolute -bottom-1 left-4 w-10 h-10 rounded-full bg-gradient-to-tr from-purple-600/90 to-fuchsia-400/90 p-0.5 shadow-[0_0_18px_rgba(192,132,252,0.45)] dark:shadow-[0_0_18px_rgba(192,132,252,0.7)] animate-float-badge z-20" style="animation-delay: 2.5s;">
+                            <div class="w-full h-full rounded-full bg-white/95 dark:bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-sm">
+                                <i class="ph-bold ph-book-open-text text-purple-600 dark:text-purple-300"></i>
                             </div>
                         </div>
 
                         {{-- Badge 6: Bottom-Right (Suara Siswa) --}}
-                        <div class="absolute bottom-1 right-2 w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500/90 to-orange-400/90 p-0.5 shadow-[0_0_18px_rgba(245,158,11,0.7)] animate-float-badge z-20" style="animation-delay: 3s;">
-                            <div class="w-full h-full rounded-full bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-white text-sm">
-                                <i class="ph-bold ph-megaphone-simple text-amber-300"></i>
+                        <div class="absolute bottom-1 right-2 w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500/90 to-orange-400/90 p-0.5 shadow-[0_0_18px_rgba(245,158,11,0.45)] dark:shadow-[0_0_18px_rgba(245,158,11,0.7)] animate-float-badge z-20" style="animation-delay: 3s;">
+                            <div class="w-full h-full rounded-full bg-white/95 dark:bg-[#021124]/80 backdrop-blur-md flex items-center justify-center text-sm">
+                                <i class="ph-bold ph-megaphone-simple text-amber-600 dark:text-amber-300"></i>
                             </div>
                         </div>
                     </div>

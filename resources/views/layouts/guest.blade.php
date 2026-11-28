@@ -19,6 +19,25 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800,900&display=swap" rel="stylesheet" />
         
+        <!-- Theme Init (Default: Light Mode / Putih Bersih) -->
+        <script>
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+            window.toggleAppTheme = function() {
+                const isDark = document.documentElement.classList.toggle('dark');
+                try {
+                    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                } catch (e) {}
+                window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark } }));
+                return isDark;
+            };
+        </script>
+
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])        
         <script src="https://unpkg.com/@phosphor-icons/web"></script>
@@ -56,13 +75,19 @@
                 animation: floatSlow 4s ease-in-out infinite;
             }
 
-            /* Styling Slot Breeze Form agar Menyatu dengan Tema Kaca */
-            .auth-slot input[type="text"],
-            .auth-slot input[type="email"],
-            .auth-slot input[type="password"] {
+            /* Styling Slot Breeze Form (Light Mode & Dark Mode) */
+            html.dark .auth-slot input[type="text"],
+            html.dark .auth-slot input[type="email"],
+            html.dark .auth-slot input[type="password"] {
                 background-color: rgba(0, 0, 0, 0.25) !important;
                 border-color: rgba(255, 255, 255, 0.2) !important;
                 color: #ffffff !important;
+                border-radius: 0.75rem !important;
+                font-size: 0.8125rem !important;
+            }
+            .auth-slot input[type="text"],
+            .auth-slot input[type="email"],
+            .auth-slot input[type="password"] {
                 border-radius: 0.75rem !important;
                 font-size: 0.8125rem !important;
             }
@@ -73,8 +98,10 @@
                 box-shadow: 0 0 0 2px rgba(86, 187, 241, 0.3) !important;
                 outline: none !important;
             }
-            .auth-slot label {
+            html.dark .auth-slot label {
                 color: #cbd5e1 !important;
+            }
+            .auth-slot label {
                 font-weight: 800 !important;
                 font-size: 0.6875rem !important;
                 text-transform: uppercase !important;
@@ -100,30 +127,32 @@
         </style>
     </head>
     
-    <body class="text-white antialiased min-h-screen bg-[#021124] bg-grid-dark relative overflow-x-hidden flex flex-col md:flex-row selection:bg-elevate-accent selection:text-[#021124]">
+    <body class="text-slate-900 dark:text-white antialiased min-h-screen bg-slate-50 dark:bg-[#021124] dark:bg-grid-dark relative overflow-x-hidden flex flex-col md:flex-row selection:bg-elevate-accent selection:text-[#021124] transition-colors duration-300">
         
-        <!-- DEKORASI BACKGROUND KANAN & KIRI (Elevate Ambient Orbs) -->
-        <div class="fixed -top-32 -left-32 w-[550px] h-[550px] bg-elevate-accent/15 rounded-full blur-[140px] pointer-events-none z-0"></div>
-        <div class="fixed bottom-0 right-0 w-[600px] h-[600px] bg-elevate-primary/20 rounded-full blur-[150px] pointer-events-none z-0"></div>
+        <!-- DEKORASI BACKGROUND KANAN & KIRI (Elevate Ambient Orbs - Dark Mode Only) -->
+        <div class="hidden dark:block fixed -top-32 -left-32 w-[550px] h-[550px] bg-elevate-accent/15 rounded-full blur-[140px] pointer-events-none z-0"></div>
+        <div class="hidden dark:block fixed bottom-0 right-0 w-[600px] h-[600px] bg-elevate-primary/20 rounded-full blur-[150px] pointer-events-none z-0"></div>
 
-        <!-- BACKGROUND KHUSUS MOBILE (Mode Gelap Transparan) -->
+        <!-- BACKGROUND KHUSUS MOBILE -->
         <div class="md:hidden absolute inset-0 z-0 overflow-hidden pointer-events-none">
-            <div class="absolute inset-0 bg-cover bg-center opacity-15 filter blur-[12px] scale-110" style="background-image: url('{{ asset('images/netila.jpg') }}');"></div>
-            <div class="absolute inset-0 bg-gradient-to-b from-[#021124]/95 via-[#021124]/90 to-[#021124]"></div>
+            <div class="absolute inset-0 bg-cover bg-center opacity-5 dark:opacity-15 filter blur-[12px] scale-110" style="background-image: url('{{ asset('images/netila.jpg') }}');"></div>
+            <div class="dark:hidden absolute inset-0 bg-gradient-to-b from-white/95 via-slate-50/90 to-slate-50"></div>
+            <div class="hidden dark:block absolute inset-0 bg-gradient-to-b from-[#021124]/95 via-[#021124]/90 to-[#021124]"></div>
         </div>
 
         <main class="flex w-full min-h-screen relative z-10 flex-col md:flex-row">
             
             <!-- ================= BAGIAN KIRI (KONSEP MOCKUP: PORTAL & INFORMASI) ================= -->
-            <section class="hidden md:flex md:w-1/2 lg:w-3/5 p-12 lg:p-16 text-white flex-col justify-between relative shadow-[20px_0_40px_rgba(0,0,0,0.4)] z-20 rounded-br-[4rem] min-h-screen overflow-hidden group border-r border-white/10">
+            <section class="hidden md:flex md:w-1/2 lg:w-3/5 p-12 lg:p-16 text-slate-900 dark:text-white flex-col justify-between relative shadow-xl dark:shadow-[20px_0_40px_rgba(0,0,0,0.4)] z-20 rounded-br-[4rem] min-h-screen overflow-hidden group border-r border-slate-200 dark:border-white/10 bg-white dark:bg-transparent">
                 
-                <!-- Background Image & Gelombang: Halus dan Tidak Menyilaukan -->
-                <div class="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-110 opacity-15 filter blur-[10px] scale-105" 
+                <!-- Background Image & Gelombang -->
+                <div class="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-110 opacity-5 dark:opacity-15 filter blur-[10px] scale-105" 
                      style="background-image: url('{{ asset('images/netila.jpg') }}');"></div>
                 
                 <!-- Overlay Gradien -->
-                <div class="absolute inset-0 bg-gradient-to-r from-[#021124]/95 via-[#021124]/90 to-[#021124]/75 z-0"></div>
-                <div class="absolute inset-0 bg-gradient-to-t from-[#021124] via-transparent to-transparent opacity-80 z-0"></div>
+                <div class="dark:hidden absolute inset-0 bg-gradient-to-r from-white/95 via-white/90 to-sky-50/80 z-0"></div>
+                <div class="hidden dark:block absolute inset-0 bg-gradient-to-r from-[#021124]/95 via-[#021124]/90 to-[#021124]/75 z-0"></div>
+                <div class="hidden dark:block absolute inset-0 bg-gradient-to-t from-[#021124] via-transparent to-transparent opacity-80 z-0"></div>
 
                 <!-- Konten Atas -->
                 <div class="relative z-20">

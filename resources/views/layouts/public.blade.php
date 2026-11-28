@@ -26,6 +26,25 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
     
+    <!-- Theme Init (Default: Light Mode / Putih Bersih) -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        } catch (e) {}
+        window.toggleAppTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+            window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark } }));
+            return isDark;
+        };
+    </script>
+
     <!-- Scripts & Styles (Vite) -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
@@ -59,38 +78,39 @@
 
     @stack('styles')
 </head>
-<body class="antialiased text-white bg-[#021124] overflow-x-hidden flex flex-col min-h-screen selection:bg-elevate-accent selection:text-[#021124] relative"
+<body class="antialiased text-slate-900 dark:text-white bg-slate-50 dark:bg-[#021124] overflow-x-hidden flex flex-col min-h-screen selection:bg-elevate-accent selection:text-[#021124] relative transition-colors duration-300"
     x-data="{ 
         mobileMenuOpen: false,
         scrolled: false
     }" 
     @scroll.window="scrolled = (window.pageYOffset > 20) ? true : false">
 
-    <!-- GLOBAL FIXED BACKGROUND (Elevate Dark Glassmorphism with School Photo) -->
-    <div class="fixed inset-0 z-[-1] pointer-events-none bg-[#021124] overflow-hidden">
-        {{-- Background Image Sekolah (Terlihat jelas dan estetik, tidak terlalu gelap) --}}
-        <div class="absolute inset-0 bg-cover bg-center opacity-70 filter brightness-85 contrast-110" style="background-image: url('{{ asset('images/netila.jpg') }}');"></div>
+    <!-- GLOBAL FIXED BACKGROUND (Light Bersih / Elevate Dark Glassmorphism) -->
+    <div class="fixed inset-0 z-[-1] pointer-events-none bg-slate-50 dark:bg-[#021124] overflow-hidden">
+        {{-- Background Image Sekolah --}}
+        <div class="absolute inset-0 bg-cover bg-center opacity-15 dark:opacity-70 filter brightness-100 dark:brightness-85 contrast-110" style="background-image: url('{{ asset('images/netila.jpg') }}');"></div>
         
-        {{-- Soft Navy Gradient & Vignette Overlay --}}
-        <div class="absolute inset-0 bg-gradient-to-b from-[#021124]/75 via-[#021124]/50 to-[#021124]/80"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(13,82,161,0.2)_0%,_rgba(2,17,36,0.55)_60%,_#021124_100%)]"></div>
+        {{-- Soft Overlay (Light / Dark) --}}
+        <div class="dark:hidden absolute inset-0 bg-gradient-to-b from-white/90 via-white/80 to-slate-50/95"></div>
+        <div class="hidden dark:block absolute inset-0 bg-gradient-to-b from-[#021124]/75 via-[#021124]/50 to-[#021124]/80"></div>
+        <div class="hidden dark:block absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(13,82,161,0.2)_0%,_rgba(2,17,36,0.55)_60%,_#021124_100%)]"></div>
         
         {{-- Floating Glowing Orbs for ambiance --}}
-        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-elevate-accent/10 rounded-full blur-[160px] pointer-events-none animate-pulse"></div>
-        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-elevate-primary/15 rounded-full blur-[160px] pointer-events-none animate-pulse" style="animation-delay: 2s;"></div>
-        <div class="absolute top-2/3 left-1/3 w-80 h-80 bg-elevate-peach/10 rounded-full blur-[150px] pointer-events-none animate-pulse" style="animation-delay: 4s;"></div>
+        <div class="hidden dark:block absolute top-1/4 left-1/4 w-96 h-96 bg-elevate-accent/10 rounded-full blur-[160px] pointer-events-none animate-pulse"></div>
+        <div class="hidden dark:block absolute bottom-1/4 right-1/4 w-96 h-96 bg-elevate-primary/15 rounded-full blur-[160px] pointer-events-none animate-pulse" style="animation-delay: 2s;"></div>
+        <div class="hidden dark:block absolute top-2/3 left-1/3 w-80 h-80 bg-elevate-peach/10 rounded-full blur-[150px] pointer-events-none animate-pulse" style="animation-delay: 4s;"></div>
     </div>
 
-    <!-- === NAVBAR (TEMA: ELEVATE NAVY DARK) === -->
-    <nav class="fixed top-0 w-full z-50 transition-all duration-300 border-b border-white/10"
-         :class="{ 'bg-elevate-dark/95 backdrop-blur-xl shadow-lg': scrolled, 'bg-elevate-dark': !scrolled }">
+    <!-- === NAVBAR (DUAL THEME: PUTIH BERSIH / ELEVATE NAVY DARK) === -->
+    <nav class="fixed top-0 w-full z-50 transition-all duration-300 border-b border-slate-200 dark:border-white/10"
+         :class="{ 'bg-white/95 dark:bg-elevate-dark/95 backdrop-blur-xl shadow-md dark:shadow-lg': scrolled, 'bg-white/85 dark:bg-elevate-dark backdrop-blur-md': !scrolled }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-20 items-center">
                 
                 <!-- Logo Brand -->
                 <a href="{{ url('/') }}" class="flex items-center gap-3 shrink-0 group">
                     <!-- Icon Box -->
-                    <div class="relative w-11 h-11 bg-white/10 border border-white/20 rounded-[1rem] flex items-center justify-center text-white shadow-lg group-hover:rotate-6 transition-transform overflow-hidden shrink-0">
+                    <div class="relative w-11 h-11 bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-[1rem] flex items-center justify-center text-slate-800 dark:text-white shadow-sm dark:shadow-lg group-hover:rotate-6 transition-transform overflow-hidden shrink-0">
                          <img src="{{ asset('images/logo.png') }}" alt="Logo" class="w-full h-full object-cover z-10" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
                          <i class="ph-bold ph-graduation-cap text-2xl hidden z-10"></i>
                     </div>
@@ -122,13 +142,23 @@
                     </div>
 
                     <!-- Divider -->
-                    <div class="h-6 w-px bg-white/20"></div>
+                    <div class="h-6 w-px bg-slate-200 dark:bg-white/20"></div>
 
                     <!-- Grup 2: Menu Aplikasi -->
                     <div class="flex items-center gap-4">
-                        <a href="{{ route('portal.index') }}" class="text-sm font-bold {{ request()->routeIs('portal.*') ? 'text-elevate-accent' : 'text-white/70 hover:text-white' }} transition flex items-center gap-2">
+                        <a href="{{ route('portal.index') }}" class="text-sm font-bold {{ request()->routeIs('portal.*') ? 'text-elevate-primary dark:text-elevate-accent' : 'text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white' }} transition flex items-center gap-2">
                             Portal Siswa
                         </a>
+
+                        <!-- Tombol Theme Toggle -->
+                        <button type="button"
+                                x-data="{ isDark: document.documentElement.classList.contains('dark') }"
+                                x-on:theme-changed.window="isDark = $event.detail.isDark"
+                                @click="isDark = window.toggleAppTheme()"
+                                aria-label="Ganti tema tampilan" title="Ganti tema Terang / Gelap"
+                                class="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white/80 hover:text-slate-900 dark:hover:text-white flex items-center justify-center border border-slate-200 dark:border-white/20 transition-all shrink-0">
+                            <i class="ph-bold text-base" :class="isDark ? 'ph-sun text-amber-300' : 'ph-moon text-elevate-primary'"></i>
+                        </button>
 
                         {{-- [LOGIKA TOMBOL DINAMIS] --}}
                         @if(Auth::guard('student')->check())
@@ -161,9 +191,17 @@
                     </div>
                 </div>
 
-                <!-- Mobile Menu Button -->
-                <div class="flex md:hidden items-center">
-                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors focus:outline-none">
+                <!-- Mobile Menu Button & Theme Toggle -->
+                <div class="flex md:hidden items-center gap-2">
+                    <button type="button"
+                            x-data="{ isDark: document.documentElement.classList.contains('dark') }"
+                            x-on:theme-changed.window="isDark = $event.detail.isDark"
+                            @click="isDark = window.toggleAppTheme()"
+                            aria-label="Ganti tema tampilan"
+                            class="p-2 text-slate-700 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors">
+                        <i class="ph-bold text-xl" :class="isDark ? 'ph-sun text-amber-300' : 'ph-moon text-elevate-primary'"></i>
+                    </button>
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="p-2 text-slate-700 dark:text-white/70 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-colors focus:outline-none">
                         <i class="ph-bold text-2xl" :class="mobileMenuOpen ? 'ph-x' : 'ph-list'"></i>
                     </button>
                 </div>
