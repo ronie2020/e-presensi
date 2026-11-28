@@ -196,9 +196,9 @@ class StudentExamController extends Controller
         }
 
         // Ambil soal
-        // PENTING: Jangan select 'correct_answer' ke view untuk menghindari siswa curang (Inspect Element)
+        // PENTING: correct_answer hanya diambil sementara untuk menghitung max_select soal kompleks, lalu di-unset sebelum ke view
         $query = CbtQuestion::where('cbt_exam_id', $exam_id)
-            ->select('id', 'question_text', 'question_image', 'audio_path', 'audio_play_limit', 'options', 'question_type');
+            ->select('id', 'question_text', 'question_image', 'audio_path', 'audio_play_limit', 'options', 'question_type', 'correct_answer');
 
         if ($exam->randomize_questions) {
             $query->inRandomOrder($session->id);
@@ -248,6 +248,17 @@ class StudentExamController extends Controller
                     $q->question_type = 'essay';
                 }
             }
+
+            if ($q->question_type === 'complex' || $q->question_type === 'multiple_choice' || $q->question_type === 'multiple_select') {
+                $correctDec = is_array($q->correct_answer) ? $q->correct_answer : json_decode((string)$q->correct_answer, true);
+                if (!is_array($correctDec)) {
+                    $correctDec = !empty($q->correct_answer) ? [trim((string)$q->correct_answer)] : [];
+                }
+                $q->max_select = count($correctDec) > 0 ? count($correctDec) : null;
+            }
+
+            // Wajib hapus correct_answer agar tidak pernah bocor ke HTML/JS siswa
+            unset($q->correct_answer);
 
             $q->saved_answer = $saved;
             return $q;
@@ -538,8 +549,8 @@ class StudentExamController extends Controller
                         $correctSelected = count(array_intersect($studentDec, $correctDec));
                         $wrongSelected = count(array_diff($studentDec, $correctDec));
 
-                        $netCorrect = max(0, $correctSelected - $wrongSelected);
-                        $earnedScore = round($netCorrect * $pointsPerKey, 2);
+                        // Siswa sudah dibatasi maksimal centang di UI, sehingga yang dihitung hanya pilihan yang benar
+                        $earnedScore = round(min($correctSelected, $totalKeys) * $pointsPerKey, 2);
 
                         if ($earnedScore > 0) {
                             $totalScore += $earnedScore;

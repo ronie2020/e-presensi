@@ -358,7 +358,7 @@
                     this.selectAnswer(questionId, currentAns);
                 },
 
-                // --- PILIHAN GANDA KOMPLEKS (Multi-Centang ala ANBK) ---
+                // --- PILIHAN GANDA KOMPLEKS (Multi-Centang ala ANBK, dibatasi max_select) ---
                 toggleComplexAnswer(questionId, optionKey) {
                     let current = this.answers[questionId];
                     if (!Array.isArray(current)) {
@@ -370,10 +370,33 @@
                     if (idx > -1) {
                         current.splice(idx, 1);
                     } else {
+                        let q = this.questions.find(item => item.id === questionId);
+                        let maxSelect = (q && q.max_select) ? parseInt(q.max_select) : null;
+                        if (maxSelect && current.length >= maxSelect) {
+                            if (window.Swal) {
+                                Swal.fire({
+                                    toast: true,
+                                    position: 'top',
+                                    icon: 'info',
+                                    title: 'Maksimal pilih ' + maxSelect + ' jawaban. Batalkan salah satu pilihan untuk mengganti.',
+                                    showConfirmButton: false,
+                                    timer: 2500,
+                                    customClass: { popup: 'rounded-xl bg-slate-900 text-white border border-white/10 text-xs' }
+                                });
+                            }
+                            return;
+                        }
                         current.push(optionKey);
                     }
                     current.sort();
                     this.selectAnswer(questionId, current);
+                },
+
+                isComplexLimitReached(question) {
+                    if (!question || !question.max_select) return false;
+                    let ans = this.answers[question.id];
+                    let count = Array.isArray(ans) ? ans.length : 0;
+                    return count >= parseInt(question.max_select);
                 },
 
                 isComplexSelected(questionId, optionKey) {
@@ -1481,18 +1504,29 @@
                             {{-- TIPE 1.5: PILIHAN GANDA KOMPLEKS (Multi-Centang ala ANBK) --}}
                             <template x-if="questions[currentQuestion].question_type === 'complex' || questions[currentQuestion].question_type === 'multiple_choice'">
                                 <div class="space-y-3">
-                                    <div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-400/20 text-indigo-300 text-xs font-bold flex items-center gap-2">
-                                        <i class="ph-fill ph-check-square-offset text-indigo-400 text-base"></i>
-                                        <span>Pilihan Ganda Kompleks: Anda dapat memilih lebih dari satu jawaban yang benar.</span>
+                                    <div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-400/20 text-indigo-300 text-xs font-bold flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <i class="ph-fill ph-check-square-offset text-indigo-400 text-base"></i>
+                                            <span x-text="questions[currentQuestion].max_select ? ('Pilihan Ganda Kompleks: Pilih maksimal ' + questions[currentQuestion].max_select + ' jawaban yang benar.') : 'Pilihan Ganda Kompleks: Anda dapat memilih lebih dari satu jawaban yang benar.'"></span>
+                                        </div>
+                                        <template x-if="questions[currentQuestion].max_select">
+                                            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-[11px] font-black shrink-0"
+                                                  x-text="(Array.isArray(answers[questions[currentQuestion].id]) ? answers[questions[currentQuestion].id].length : 0) + ' / ' + questions[currentQuestion].max_select"></span>
+                                        </template>
                                     </div>
 
                                     <template x-for="(optionKey, optIndex) in questions[currentQuestion].displayKeys" :key="optionKey">
-                                        <label class="relative flex items-center gap-4 p-4 rounded-2xl border cursor-pointer transition-all duration-200 group active:scale-[0.99] touch-manipulation" 
-                                               :class="isComplexSelected(questions[currentQuestion].id, optionKey) ? 'border-indigo-400 bg-indigo-500/20 shadow-lg shadow-indigo-500/10 ring-1 ring-indigo-400/50' : 'border-white/10 bg-white/[0.03] hover:border-indigo-400/40 hover:bg-white/[0.07]'">
+                                        <label class="relative flex items-center gap-4 p-4 rounded-2xl border transition-all duration-200 group touch-manipulation" 
+                                               :class="isComplexSelected(questions[currentQuestion].id, optionKey)
+                                                   ? 'cursor-pointer active:scale-[0.99] border-indigo-400 bg-indigo-500/20 shadow-lg shadow-indigo-500/10 ring-1 ring-indigo-400/50'
+                                                   : (isComplexLimitReached(questions[currentQuestion])
+                                                       ? 'cursor-not-allowed opacity-50 border-white/10 bg-white/[0.02]'
+                                                       : 'cursor-pointer active:scale-[0.99] border-white/10 bg-white/[0.03] hover:border-indigo-400/40 hover:bg-white/[0.07]')">
                                             
                                             <input type="checkbox" :value="optionKey" 
                                                    @change="toggleComplexAnswer(questions[currentQuestion].id, optionKey)"
                                                    :checked="isComplexSelected(questions[currentQuestion].id, optionKey)"
+                                                   :disabled="!isComplexSelected(questions[currentQuestion].id, optionKey) && isComplexLimitReached(questions[currentQuestion])"
                                                    class="peer sr-only">
                                             
                                             <div class="w-10 h-10 rounded-xl border flex items-center justify-center font-black text-sm shrink-0 transition-all shadow-sm relative" 
