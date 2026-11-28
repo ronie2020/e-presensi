@@ -22,11 +22,21 @@ class CbtBankController extends Controller
     // 1. MANAJEMEN FOLDER BANK SOAL
     // =========================================================================
 
-    public function indexFolder()
+    public function indexFolder(Request $request)
     {
-        $bankFolders = CbtBankFolder::withCount('banks')
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $query = CbtBankFolder::withCount('banks');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $bankFolders = $query->orderBy('created_at', 'desc')
+            ->paginate(12)
+            ->withQueryString();
             
         return view('cbt.bank.index', compact('bankFolders'));
     }
@@ -74,16 +84,26 @@ class CbtBankController extends Controller
     // 2. MANAJEMEN MAPEL DI DALAM FOLDER
     // =========================================================================
 
-    public function showFolder($id)
+    public function showFolder(Request $request, $id)
     {
         $folder = CbtBankFolder::findOrFail($id);
         
-        $banks = CbtQuestionBank::where('cbt_bank_folder_id', $id)
-            ->withCount('questions')
-            ->orderBy('created_at', 'desc')
-            ->get();
-            
-        $totalQuestions = $banks->sum('questions_count');
+        $baseQuery = CbtQuestionBank::where('cbt_bank_folder_id', $id);
+        $totalQuestions = CbtQuestion::whereIn('cbt_question_bank_id', (clone $baseQuery)->pluck('id'))->count();
+
+        $query = (clone $baseQuery)->withCount('questions');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('subject_name', 'like', "%{$search}%");
+            });
+        }
+
+        $banks = $query->orderBy('created_at', 'desc')
+            ->paginate(12)
+            ->withQueryString();
 
         return view('cbt.bank.show', compact('folder', 'banks', 'totalQuestions'));
     }

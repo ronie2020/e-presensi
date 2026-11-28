@@ -36,7 +36,7 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             <div class="col-span-1 md:col-span-2 bg-white rounded-[2rem] p-5 border border-slate-100 shadow-xl shadow-elevate-accent/5 flex items-center gap-4 hover:-translate-y-1 transition-transform">
                 <div class="w-12 h-12 bg-elevate-accent/20 text-elevate-primary rounded-[1rem] flex items-center justify-center text-xl shrink-0 border border-elevate-accent/30"><i class="ph-bold ph-books"></i></div>
-                <div><p class="text-[10px] text-slate-400 font-bold uppercase mb-0.5 tracking-wider">Total Mapel</p><h4 class="text-2xl font-black text-elevate-dark">{{ $banks->count() }}</h4></div>
+                <div><p class="text-[10px] text-slate-400 font-bold uppercase mb-0.5 tracking-wider">Total Mapel</p><h4 class="text-2xl font-black text-elevate-dark">{{ $banks->total() }}</h4></div>
             </div>
             <div class="col-span-1 md:col-span-2 bg-white rounded-[2rem] p-5 border border-slate-100 shadow-xl shadow-elevate-accent/5 flex items-center gap-4 hover:-translate-y-1 transition-transform">
                 <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-[1rem] flex items-center justify-center text-xl shrink-0"><i class="ph-bold ph-list-numbers"></i></div>
@@ -104,6 +104,13 @@
                     </div>
                 @endforelse
             </div>
+
+            {{-- PAGINATION --}}
+            @if(method_exists($banks, 'links'))
+                <div class="mt-8">
+                    {{ $banks->links() }}
+                </div>
+            @endif
         </div>
     </div>
 

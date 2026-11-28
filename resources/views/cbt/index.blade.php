@@ -43,12 +43,12 @@
                 titleHighlight="CBT Terpadu"
                 description="Buat dan kelola folder kegiatan ujian (PTS, PAS, Asesmen Harian) untuk mengelompokkan jadwal ujian siswa."
                 :chips="[
-                    ['icon' => 'ph-folder', 'label' => count($periods ?? []) . ' Kategori Ujian'],
+                    ['icon' => 'ph-folder', 'label' => $events->total() . ' Kategori Ujian'],
                     ['icon' => 'ph-shield-check', 'label' => 'Safe Exam Browser Support'],
                     ['icon' => 'ph-timer', 'label' => 'Timer & Monitoring Realtime']
                 ]"
                 heroIcon="ph-desktop"
-                :showcaseNumber="count($periods ?? [])"
+                :showcaseNumber="$events->total()"
                 showcaseLabel="Folder Ujian"
                 statusOrb="Sistem Aktif"
                 statusColor="emerald"

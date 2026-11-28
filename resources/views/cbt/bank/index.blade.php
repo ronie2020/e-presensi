@@ -38,12 +38,12 @@
                 titleHighlight="Sekolah Terpadu"
                 description="Kelola arsip butir soal dan kisi-kisi berdasarkan folder tahun ajaran atau jenis asesmen agar tertata rapi."
                 :chips="[
-                    ['icon' => 'ph-folder-notch-open', 'label' => count($categories ?? []) . ' Folder Tersimpan'],
+                    ['icon' => 'ph-folder-notch-open', 'label' => $bankFolders->total() . ' Folder Tersimpan'],
                     ['icon' => 'ph-check-circle', 'label' => 'Validasi Otomatis'],
                     ['icon' => 'ph-lock-key', 'label' => 'Aman & Terenkripsi']
                 ]"
                 heroIcon="ph-stack"
-                :showcaseNumber="count($categories ?? [])"
+                :showcaseNumber="$bankFolders->total()"
                 showcaseLabel="Total Folder"
                 statusOrb="Arsip Aktif"
                 statusColor="sky"
@@ -66,10 +66,19 @@
             </x-hero-section>
 
             {{-- HEADER LIST & FILTER --}}
-            <h3 class="font-bold text-elevate-dark text-xl flex items-center gap-3 mb-6">
-                <div class="w-2 h-6 bg-elevate-accent rounded-full"></div>
-                Daftar Folder Tersedia
-            </h3>
+            <form action="{{ route('bank.index') }}" method="GET" class="flex flex-col md:flex-row items-center justify-between mb-6 gap-4">
+                <h3 class="font-bold text-elevate-dark text-xl flex items-center gap-3 w-full md:w-auto">
+                    <div class="w-2 h-6 bg-elevate-accent rounded-full"></div>
+                    Daftar Folder Tersedia
+                </h3>
+                <div class="relative w-full md:w-64 group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-elevate-primary transition-colors">
+                        <i class="ph-bold ph-magnifying-glass"></i>
+                    </div>
+                    <input name="search" value="{{ request('search') }}" type="text" class="w-full pl-11 pr-4 py-2.5 rounded-full border-slate-200 bg-white text-sm focus:border-elevate-accent focus:ring-4 focus:ring-elevate-accent/20 transition-all font-medium placeholder-slate-400 shadow-sm" placeholder="Cari Folder...">
+                    <button type="submit" class="hidden"></button>
+                </div>
+            </form>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @forelse($bankFolders as $folder)
@@ -113,6 +122,13 @@
                     </div>
                 @endforelse
             </div>
+
+            {{-- PAGINATION --}}
+            @if(method_exists($bankFolders, 'links'))
+                <div class="mt-8">
+                    {{ $bankFolders->links() }}
+                </div>
+            @endif
         </div>
 
         {{-- MODAL CREATE FOLDER --}}
