@@ -19,14 +19,21 @@ class AdminPpdbController extends Controller
         $activeYear = PpdbRegistrant::getActiveAcademicYear();
         $viewMode = $request->input('view_mode', 'active') === 'archive' ? 'archive' : 'active';
 
-        $archivedYears = PpdbRegistrant::where('is_archived', true)
+        $archivedYears = PpdbRegistrant::where(function ($q) use ($activeYear) {
+                $q->where('is_archived', true)
+                  ->orWhere('academic_year', '!=', $activeYear);
+            })
             ->selectRaw('DISTINCT academic_year')
             ->orderBy('academic_year', 'desc')
             ->pluck('academic_year');
 
         if ($viewMode === 'archive') {
             $year = $request->input('year', $archivedYears->first() ?? $activeYear);
-            $baseQuery = PpdbRegistrant::where('is_archived', true)->where('academic_year', $year);
+            $baseQuery = PpdbRegistrant::where('academic_year', $year)
+                ->where(function ($q) use ($activeYear) {
+                    $q->where('is_archived', true)
+                      ->orWhere('academic_year', '!=', $activeYear);
+                });
         } else {
             $year = $request->input('year', $activeYear);
             $baseQuery = PpdbRegistrant::where('is_archived', false)->where('academic_year', $year);
@@ -111,11 +118,14 @@ class AdminPpdbController extends Controller
 
         DB::beginTransaction();
         try {
-            $archivedCount = PpdbRegistrant::where('academic_year', $sourceYear)
+            $startYear = PpdbRegistrant::extractStartYear($sourceYear);
+
+            $archivedCount = PpdbRegistrant::whereIn('academic_year', [$sourceYear, $startYear])
                 ->where('is_archived', false)
                 ->update([
-                    'is_archived' => true,
-                    'archived_at' => now(),
+                    'academic_year' => $sourceYear,
+                    'is_archived'   => true,
+                    'archived_at'   => now(),
                 ]);
 
             PpdbRegistrant::setActiveAcademicYear($nextYear);

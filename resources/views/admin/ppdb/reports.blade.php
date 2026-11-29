@@ -64,10 +64,10 @@
                         </form>
                     </x-slot:cta>
                     <x-slot:showcaseStats>
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-slate-900/80 border border-slate-700/80 backdrop-blur-md">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-slate-900/80 border border-slate-700/80 backdrop-blur-md" style="background-color: rgba(15, 23, 42, 0.85) !important; color: #ffffff !important;">
                             <i class="ph-fill ph-calendar-check text-sky-400 text-sm"></i>
-                            <span class="text-xs font-bold text-slate-300">Periode:</span>
-                            <span class="text-sm font-black text-white font-mono">{{ \App\Models\PpdbRegistrant::formatAcademicYear($year) }}</span>
+                            <span class="text-xs font-bold text-slate-300" style="color: #cbd5e1 !important;">Periode:</span>
+                            <span class="text-sm font-black text-white font-mono" style="color: #ffffff !important;">{{ \App\Models\PpdbRegistrant::formatAcademicYear($year) }}</span>
                         </div>
                     </x-slot:showcaseStats>
                 </x-hero-section>
