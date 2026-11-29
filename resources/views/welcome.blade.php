@@ -212,25 +212,25 @@
 <!-- INFO POPUP MODAL (Elevate Style) -->
 @if($hasPopup)
 <div x-cloak x-show="infoPopupOpen" @keydown.escape.window="if(infoPopupOpen) closeInfoPopup(false)" class="fixed inset-0 z-[100] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div x-show="infoPopupOpen" x-transition.opacity class="fixed inset-0 bg-[#021124]/80 backdrop-blur-md transition-opacity" @click="closeInfoPopup(false)"></div>
+    <div x-show="infoPopupOpen" x-transition.opacity class="fixed inset-0 bg-slate-950/60 dark:bg-[#021124]/80 backdrop-blur-md transition-opacity" @click="closeInfoPopup(false)"></div>
     <div class="flex min-h-full p-4 sm:p-6">
-        <div x-show="infoPopupOpen" x-transition class="m-auto relative transform overflow-hidden rounded-[2.5rem] bg-white/10 backdrop-blur-2xl border border-white/20 text-left shadow-[0_15px_50px_rgba(0,0,0,0.5)] transition-all w-full {{ $hasPopupImage ? 'sm:max-w-2xl' : 'sm:max-w-xl' }}">
-            <button x-ref="popupClose" type="button" aria-label="Tutup pengumuman" @click="closeInfoPopup(false)" class="absolute top-4 right-4 z-20 w-10 h-10 bg-white/10 text-white/70 hover:text-rose-400 hover:bg-rose-500/20 transition-colors shadow-sm rounded-full flex items-center justify-center"><i class="ph-bold ph-x text-lg"></i></button>
+        <div x-show="infoPopupOpen" x-transition class="m-auto relative transform overflow-hidden rounded-[2.5rem] bg-white dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200 dark:border-white/20 text-left shadow-2xl dark:shadow-[0_15px_50px_rgba(0,0,0,0.5)] transition-all w-full {{ $hasPopupImage ? 'sm:max-w-2xl' : 'sm:max-w-xl' }}">
+            <button x-ref="popupClose" type="button" aria-label="Tutup pengumuman" @click="closeInfoPopup(false)" class="absolute top-4 right-4 z-20 w-10 h-10 bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white/70 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/20 transition-colors shadow-sm rounded-full flex items-center justify-center"><i class="ph-bold ph-x text-lg"></i></button>
             <div class="flex flex-col {{ $hasPopupImage ? 'md:flex-row' : '' }} w-full">
                 @if($hasPopupImage)
-                <div class="img-container md:w-5/12 h-56 sm:h-64 md:h-auto shrink-0 relative bg-black/30 p-3 md:p-4 flex items-center justify-center overflow-hidden">
+                <div class="img-container md:w-5/12 h-56 sm:h-64 md:h-auto shrink-0 relative bg-slate-100 dark:bg-black/30 border-b md:border-b-0 md:border-r border-slate-200 dark:border-white/10 p-3 md:p-4 flex items-center justify-center overflow-hidden">
                     <img src="{{ $popupImage }}" alt="{{ $popupTitle }}" class="max-w-full max-h-full object-contain rounded-2xl drop-shadow-lg" onerror="if(this.closest('.img-container')) this.closest('.img-container').style.display='none';">
                 </div>
                 @endif
                 <div class="{{ $hasPopupImage ? 'md:w-7/12' : 'w-full' }} p-6 md:p-8 flex flex-col justify-center bg-transparent relative">
                     <div class="mb-4">
-                        <span class="inline-flex items-center rounded-lg bg-elevate-accent/20 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-elevate-accent ring-1 ring-inset ring-elevate-accent/30 mb-3"><i class="ph-fill ph-megaphone mr-1.5"></i> {{ $popupCategory }}</span>
-                        <h3 id="modal-title" class="text-2xl font-black text-white leading-tight">{{ $popupTitle }}</h3>
+                        <span class="inline-flex items-center rounded-lg bg-sky-100 dark:bg-elevate-accent/20 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-sky-700 dark:text-elevate-accent ring-1 ring-inset ring-sky-200 dark:ring-elevate-accent/30 mb-3"><i class="ph-fill ph-megaphone mr-1.5"></i> {{ $popupCategory }}</span>
+                        <h3 id="modal-title" class="text-2xl font-black text-slate-900 dark:text-white leading-tight">{{ $popupTitle }}</h3>
                     </div>
-                   <div class="prose prose-sm text-slate-300 mb-6 font-medium leading-relaxed overflow-y-auto max-h-48 pr-2 whitespace-pre-wrap">{!! $popupMessage !!}</div>
+                   <div class="prose prose-sm text-slate-700 dark:text-slate-300 mb-6 font-medium leading-relaxed overflow-y-auto max-h-48 pr-2 whitespace-pre-wrap">{!! $popupMessage !!}</div>
                     <div class="flex flex-col gap-3 mt-auto">
                         <button @click="closeInfoPopup(false)" class="w-full text-center justify-center items-center rounded-xl bg-gradient-to-r from-elevate-accent to-elevate-primary px-5 py-3.5 text-xs font-black text-white shadow-[0_0_20px_rgba(86,187,241,0.3)] hover:shadow-[0_0_30px_rgba(86,187,241,0.5)] transition-all">SAYA MENGERTI</button>
-                        <button @click="closeInfoPopup(true)" class="text-xs font-bold text-slate-400 hover:text-elevate-accent transition-colors text-center py-2">Jangan tampilkan pengumuman ini lagi</button>
+                        <button @click="closeInfoPopup(true)" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-elevate-accent transition-colors text-center py-2">Jangan tampilkan pengumuman ini lagi</button>
                     </div>
                 </div>
             </div>

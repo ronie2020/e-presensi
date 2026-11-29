@@ -115,7 +115,7 @@
             >
                 <x-slot:showcaseStats>
                     <div class="text-center">
-                        <div id="clock" class="text-2xl sm:text-3xl font-black text-white font-mono tracking-widest leading-none drop-shadow">00:00:00</div>
+                        <div id="clock" class="text-2xl sm:text-3xl font-black !text-white font-mono tracking-widest leading-none drop-shadow" style="color: #ffffff !important;">00:00:00</div>
                         <span class="text-[9px] font-bold uppercase tracking-widest text-[#56bbf1] mt-1.5 block">Waktu Server (WIB)</span>
                     </div>
                 </x-slot:showcaseStats>
@@ -150,7 +150,7 @@
                         </div>
 
                         {{-- SCANNER ELEMENT --}}
-                        <div class="scanner-container relative bg-slate-900 w-full rounded-[1.5rem] border-4 border-slate-900 shadow-inner overflow-hidden min-h-[300px]">
+                        <div class="scanner-container relative w-full rounded-[1.5rem] border-4 border-slate-200 dark:border-slate-800 shadow-inner overflow-hidden min-h-[300px]" style="background-color: #0f172a !important;">
                             <div id="qr-reader" class="w-full"></div>
                             
                             {{-- Overlay Lines --}}
@@ -160,7 +160,7 @@
 
                             {{-- Status Text Overlay --}}
                             <div class="absolute top-4 inset-x-0 flex justify-center z-30 pointer-events-none">
-                                <div id="scan-status" class="bg-elevate-dark/80 backdrop-blur-md text-white text-xs py-2 px-5 rounded-xl font-bold border border-white/10 shadow-sm flex items-center gap-2 transition-all">
+                                <div id="scan-status" class="backdrop-blur-md text-xs py-2 px-5 rounded-xl font-bold border border-white/15 shadow-sm flex items-center gap-2 transition-all" style="background-color: rgba(15, 23, 42, 0.9) !important; color: #ffffff !important;">
                                     <i class="ph-bold ph-circle-notch animate-spin text-elevate-accent"></i> Memuat Kamera...
                                 </div>
                             </div>
@@ -183,18 +183,18 @@
                             </button>
 
                             <!-- 1. Tombol Ketik NISN -->
-                            <button onclick="showManualInput()" class="py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-[10px] uppercase tracking-wider hover:bg-elevate-peach-light hover:text-elevate-primary hover:border-elevate-peach/50 transition-all flex items-center justify-center gap-2 shadow-sm bg-white active:scale-95">
+                            <button onclick="showManualInput()" class="py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-[10px] uppercase tracking-wider hover:bg-sky-50 hover:text-sky-600 hover:border-sky-300 transition-all flex items-center justify-center gap-2 shadow-sm bg-white active:scale-95">
                                 <i class="ph-bold ph-keyboard text-lg"></i> Ketik NISN
                             </button>
                             
                             <!-- 2. Tombol Upload Gambar -->
-                            <button onclick="document.getElementById('qr-upload').click()" class="py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-[10px] uppercase tracking-wider hover:bg-elevate-peach-light hover:text-elevate-primary hover:border-elevate-peach/50 transition-all flex items-center justify-center gap-2 shadow-sm bg-white active:scale-95">
+                            <button onclick="document.getElementById('qr-upload').click()" class="py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-[10px] uppercase tracking-wider hover:bg-sky-50 hover:text-sky-600 hover:border-sky-300 transition-all flex items-center justify-center gap-2 shadow-sm bg-white active:scale-95">
                                 <i class="ph-bold ph-image text-lg"></i> Baca Gambar
                             </button>
                             <input type="file" id="qr-upload" class="hidden" accept="image/*">
 
                             <!-- 3. Tombol Balik Kamera -->
-                            <button onclick="switchCamera()" class="py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-[10px] uppercase tracking-wider hover:bg-elevate-peach-light hover:text-elevate-primary hover:border-elevate-peach/50 transition-all flex items-center justify-center gap-2 shadow-sm bg-white active:scale-95">
+                            <button onclick="switchCamera()" class="py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-[10px] uppercase tracking-wider hover:bg-sky-50 hover:text-sky-600 hover:border-sky-300 transition-all flex items-center justify-center gap-2 shadow-sm bg-white active:scale-95">
                                 <i class="ph-bold ph-camera-rotate text-lg"></i> Putar Kamera
                             </button>
 
@@ -204,7 +204,7 @@
                             </button>
 
                             <!-- Tombol Auto Mode (Full Width if visible) -->
-                            <button id="btn-reset-auto" class="hidden col-span-2 py-3 rounded-xl border-2 border-dashed border-elevate-accent/50 text-elevate-primary font-bold text-[10px] uppercase tracking-wider hover:bg-elevate-peach-light hover:border-elevate-primary transition-all flex items-center justify-center gap-2 bg-white active:scale-95" onclick="resetAutoMode()">
+                            <button id="btn-reset-auto" class="hidden col-span-2 py-3 rounded-xl border-2 border-dashed border-sky-400 text-sky-600 font-bold text-[10px] uppercase tracking-wider hover:bg-sky-50 hover:border-sky-500 transition-all flex items-center justify-center gap-2 bg-white active:scale-95" onclick="resetAutoMode()">
                                 <i class="ph-bold ph-arrows-clockwise animate-spin-slow"></i> Kembali ke Mode Auto
                             </button>
                         </div>
@@ -216,7 +216,7 @@
                             <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                                 <i class="ph-fill ph-check-circle text-6xl"></i>
                             </div>
-                            <p class="text-[10px] font-bold text-elevate-peach-light uppercase tracking-widest mb-1">Sudah Ambil</p>
+                            <p class="text-[10px] font-bold text-sky-200 uppercase tracking-widest mb-1">Sudah Ambil</p>
                             <h3 class="text-4xl font-black tracking-tight" id="stat-taken">{{ $currentTaken }}</h3>
                         </div>
                         <div class="bg-white p-6 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden group">
@@ -282,15 +282,15 @@
                     <div class="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-100 flex flex-col min-h-[600px] overflow-hidden">
                         
                         {{-- Log Header --}}
-                        <div class="p-6 md:p-8 border-b border-slate-100 bg-elevate-peach-light/30 sticky top-0 z-20 flex justify-between items-center">
+                        <div class="p-6 md:p-8 border-b border-slate-100 bg-sky-50/50 sticky top-0 z-20 flex justify-between items-center">
                             <div>
-                                <h3 class="font-black text-elevate-dark text-xl flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-white text-elevate-primary flex items-center justify-center border border-elevate-peach/50 shadow-sm">
+                                <h3 class="font-black text-slate-800 text-xl flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-white text-sky-600 flex items-center justify-center border border-sky-200 shadow-sm">
                                         <i class="ph-bold ph-list-dashes text-xl"></i>
                                     </div>
                                     Log Aktivitas
                                 </h3>
-                                <p class="text-xs text-elevate-text/60 font-medium mt-1 ml-14">Monitoring kehadiran realtime</p>
+                                <p class="text-xs text-slate-500 font-medium mt-1 ml-14">Monitoring kehadiran realtime</p>
                             </div>
                             <div class="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-lg shadow-sm">
                                 <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
@@ -358,11 +358,11 @@
                                 
                                 {{-- Empty State --}}
                                 <div id="no-log-entry" class="{{ count($recentScans ?? []) > 0 ? 'hidden' : '' }} flex flex-col items-center justify-center py-24 text-center">
-                                    <div class="w-24 h-24 bg-elevate-peach-light rounded-[1.5rem] flex items-center justify-center mb-5 border border-elevate-peach/30 shadow-sm text-elevate-primary">
+                                    <div class="w-24 h-24 bg-sky-50 rounded-[1.5rem] flex items-center justify-center mb-5 border border-sky-100 shadow-sm text-sky-500">
                                         <i class="ph-duotone ph-qr-code text-5xl"></i>
                                     </div>
-                                    <p class="text-elevate-dark font-black text-lg mb-1">Belum ada data scan.</p>
-                                    <p class="text-xs text-elevate-text/60 font-medium">Data kehadiran akan muncul otomatis di sini.</p>
+                                    <p class="text-slate-800 font-black text-lg mb-1">Belum ada data scan.</p>
+                                    <p class="text-xs text-slate-400 font-medium">Data kehadiran akan muncul otomatis di sini.</p>
                                 </div>
                             </div>
                         </div>
@@ -406,7 +406,7 @@
                                     <ul class="py-2 text-sm text-elevate-dark divide-y divide-slate-50">
                                         <template x-for="student in filteredStudents" :key="student.id">
                                             <li>
-                                                <button type="button" @click="selectStudent(student)" class="w-full text-left px-5 py-2.5 hover:bg-elevate-peach-light hover:text-elevate-primary focus:bg-elevate-peach-light transition-colors flex flex-col">
+                                                <button type="button" @click="selectStudent(student)" class="w-full text-left px-5 py-2.5 hover:bg-sky-50 hover:text-sky-600 focus:bg-sky-50 transition-colors flex flex-col">
                                                     <span class="font-bold" x-text="student.name"></span>
                                                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-0.5" x-text="student.nisn + ' • ' + student.class_name"></span>
                                                 </button>
@@ -421,13 +421,13 @@
                         </div>
 
                         <!-- Card Info Siswa Terpilih -->
-                        <div x-show="selectedStudent" class="p-4 bg-elevate-peach-light/50 border border-elevate-peach/30 rounded-xl flex justify-between items-center" style="display: none;">
+                        <div x-show="selectedStudent" class="p-4 bg-sky-50/70 border border-sky-200 rounded-xl flex justify-between items-center" style="display: none;">
                             <div>
-                                <p class="text-[10px] font-bold text-elevate-primary uppercase tracking-wider mb-1">Siswa Terpilih</p>
-                                <p class="font-black text-elevate-dark leading-tight" x-text="selectedStudent?.name"></p>
-                                <p class="text-xs text-elevate-text/70 font-bold mt-0.5" x-text="selectedStudent?.nisn + ' • ' + selectedStudent?.class_name"></p>
+                                <p class="text-[10px] font-bold text-sky-600 uppercase tracking-wider mb-1">Siswa Terpilih</p>
+                                <p class="font-black text-slate-800 leading-tight" x-text="selectedStudent?.name"></p>
+                                <p class="text-xs text-slate-500 font-bold mt-0.5" x-text="selectedStudent?.nisn + ' • ' + selectedStudent?.class_name"></p>
                             </div>
-                            <button type="button" @click="clearStudent()" class="w-10 h-10 rounded-xl bg-white border border-elevate-peach/30 text-elevate-primary flex items-center justify-center hover:bg-elevate-primary hover:text-white transition-colors shrink-0 shadow-sm" title="Ganti Siswa">
+                            <button type="button" @click="clearStudent()" class="w-10 h-10 rounded-xl bg-white border border-sky-200 text-sky-600 flex items-center justify-center hover:bg-sky-600 hover:text-white transition-colors shrink-0 shadow-sm" title="Ganti Siswa">
                                 <i class="ph-bold ph-x text-lg"></i>
                             </button>
                         </div>
@@ -919,7 +919,7 @@
                     dom.scanStatus.innerHTML = `<i class="ph-bold ph-qr-code text-elevate-accent"></i> Siap Scan`;
                 })
                 .catch(err => {
-                    dom.scanStatus.innerHTML = `<span class="text-rose-500"><i class="ph-bold ph-warning"></i> Kamera Ditolak / Error</span>`;
+                    dom.scanStatus.innerHTML = `<span class="text-rose-400 flex items-center gap-1.5"><i class="ph-bold ph-warning"></i> Kamera Ditolak / Error</span>`;
                     console.warn(err);
                 });
 

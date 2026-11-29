@@ -12,8 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('students', function (Blueprint $table) {
-            $table->json('face_descriptor')->nullable()->after('photo_path');
-            $table->timestamp('face_registered_at')->nullable()->after('face_descriptor');
+            if (!Schema::hasColumn('students', 'face_descriptor')) {
+                $table->json('face_descriptor')->nullable()->after('photo_path');
+            }
+            if (!Schema::hasColumn('students', 'face_registered_at')) {
+                $table->timestamp('face_registered_at')->nullable()->after('face_descriptor');
+            }
         });
     }
 
@@ -23,7 +27,12 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('students', function (Blueprint $table) {
-            $table->dropColumn(['face_descriptor', 'face_registered_at']);
+            if (Schema::hasColumn('students', 'face_registered_at')) {
+                $table->dropColumn('face_registered_at');
+            }
+            if (Schema::hasColumn('students', 'face_descriptor')) {
+                $table->dropColumn('face_descriptor');
+            }
         });
     }
 };

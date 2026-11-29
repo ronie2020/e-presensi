@@ -54,6 +54,54 @@
         }
         
         .digital-clock { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
+
+        /* Light Mode Contrast Refinement for Permit Page */
+        html:not(.dark) .permit-main-content .text-sky-300,
+        html:not(.dark) .permit-main-content .text-sky-200 {
+            color: #0284c7 !important;
+        }
+        html:not(.dark) .permit-main-content .text-emerald-300,
+        html:not(.dark) .permit-main-content .text-emerald-200 {
+            color: #059669 !important;
+        }
+        html:not(.dark) .permit-main-content .text-amber-300,
+        html:not(.dark) .permit-main-content .text-amber-200 {
+            color: #b45309 !important;
+        }
+        html:not(.dark) .permit-main-content .text-rose-300,
+        html:not(.dark) .permit-main-content .text-rose-200 {
+            color: #e11d48 !important;
+        }
+        html:not(.dark) .permit-main-content .text-blue-300 {
+            color: #2563eb !important;
+        }
+        html:not(.dark) .permit-main-content .text-slate-300:not(.bg-gradient-to-r *):not(.bg-sky-600 *) {
+            color: #334155 !important;
+        }
+        html:not(.dark) .permit-main-content .text-slate-400 {
+            color: #475569 !important;
+        }
+        html:not(.dark) .permit-main-content input,
+        html:not(.dark) .permit-main-content select,
+        html:not(.dark) .permit-main-content textarea {
+            background-color: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        html:not(.dark) .permit-main-content input::placeholder,
+        html:not(.dark) .permit-main-content textarea::placeholder {
+            color: #94a3b8 !important;
+        }
+        html:not(.dark) .permit-main-content button.bg-white\/10 {
+            background-color: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #1e293b !important;
+        }
+        html:not(.dark) .permit-main-content button.bg-white\/10:hover {
+            background-color: #e0f2fe !important;
+            border-color: #7dd3fc !important;
+            color: #0369a1 !important;
+        }
     </style>
     @endpush
 
@@ -146,27 +194,27 @@
                         <div class="absolute w-56 h-56 rounded-full border border-sky-300/30 shadow-[0_0_40px_rgba(86,187,241,0.2)] pointer-events-none"></div>
 
                         {{-- Floating Micro Bubbles (Ref 1) --}}
-                        <div class="absolute -top-3 -right-2 z-20 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-sky-300 text-[10px] font-bold shadow-lg flex items-center gap-1.5">
+                        <div class="absolute -top-3 -right-2 z-20 px-3 py-1 rounded-full backdrop-blur-md border !text-sky-300 text-[10px] font-bold shadow-lg flex items-center gap-1.5" style="background-color: rgba(3, 29, 61, 0.85) !important; border-color: rgba(255, 255, 255, 0.2) !important;">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            Live Scanner
+                            <span class="!text-sky-300">Live Scanner</span>
                         </div>
-                        <div class="absolute -bottom-2 -left-3 z-20 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-slate-300 text-[10px] font-bold shadow-lg flex items-center gap-1.5">
-                            <i class="ph-bold ph-barcode text-sky-400"></i>
-                            RFID Ready
+                        <div class="absolute -bottom-2 -left-3 z-20 px-3 py-1 rounded-full backdrop-blur-md border !text-slate-200 text-[10px] font-bold shadow-lg flex items-center gap-1.5" style="background-color: rgba(3, 29, 61, 0.85) !important; border-color: rgba(255, 255, 255, 0.2) !important;">
+                            <i class="ph-bold ph-barcode !text-sky-400"></i>
+                            <span class="!text-slate-200">RFID Ready</span>
                         </div>
 
                         {{-- Core Clock Card --}}
-                        <div class="relative z-10 bg-[#031d3d]/90 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-[2.5rem] shadow-2xl flex items-center justify-between gap-6 min-w-[280px] group-hover:border-sky-400/40 transition-all">
+                        <div class="relative z-10 backdrop-blur-xl border p-6 sm:p-7 rounded-[2.5rem] shadow-2xl flex items-center justify-between gap-6 min-w-[280px] group-hover:border-sky-400/40 transition-all" style="background-color: rgba(3, 29, 61, 0.88) !important; border-color: rgba(255, 255, 255, 0.2) !important;">
                             <div>
-                                <h3 class="text-xs font-bold text-slate-300 uppercase tracking-widest mb-1 flex items-center gap-2">
-                                    <i class="ph-bold ph-calendar-blank text-sky-400"></i> Waktu Sekarang
+                                <h3 class="text-xs font-bold !text-slate-300 uppercase tracking-widest mb-1 flex items-center gap-2">
+                                    <i class="ph-bold ph-calendar-blank !text-sky-400"></i> Waktu Sekarang
                                 </h3>
-                                <div id="clockDate" class="text-white text-sm font-bold">...</div>
+                                <div id="clockDate" class="!text-white text-sm font-bold" style="color: #ffffff !important;">...</div>
                             </div>
 
-                            <div class="text-right bg-[#021124]/90 px-5 py-3.5 rounded-2xl border border-white/15 shrink-0 shadow-sm">
-                                <div id="clockTime" class="text-3xl sm:text-4xl font-black text-white digital-clock tracking-tight leading-none">00:00:00</div>
-                                <div class="text-[10px] font-black text-sky-400 mt-1.5 uppercase tracking-widest text-right">WIB / GMT+7</div>
+                            <div class="text-right px-5 py-3.5 rounded-2xl border shrink-0 shadow-sm" style="background-color: rgba(2, 17, 36, 0.9) !important; border-color: rgba(255, 255, 255, 0.15) !important;">
+                                <div id="clockTime" class="text-3xl sm:text-4xl font-black !text-white digital-clock tracking-tight leading-none" style="color: #ffffff !important;">00:00:00</div>
+                                <div class="text-[10px] font-black !text-sky-400 mt-1.5 uppercase tracking-widest text-right">WIB / GMT+7</div>
                             </div>
                         </div>
                     </div>
@@ -203,7 +251,7 @@
                     };
                     this.modalEditInvalOpen = true;
                 }
-            }" class="space-y-6 md:space-y-8">
+            }" class="permit-main-content space-y-6 md:space-y-8">
                 
                 {{-- FLASH NOTIFICATIONS --}}
                 @if(session('success'))
@@ -319,21 +367,21 @@
                             </h3>
                             
                             {{-- SWITCH MODE --}}
-                            <div class="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-xl border border-white/10 shadow-inner" title="Auto Focus RFID">
+                            <div class="flex items-center gap-2 bg-slate-100 dark:bg-white/5 px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 shadow-inner" title="Auto Focus RFID">
                                 <label class="flex items-center cursor-pointer relative">
                                     <input type="checkbox" id="kioskModeToggle" class="sr-only peer" checked>
-                                    <div class="w-8 h-4.5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-500 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-sky-500 shadow-inner"></div>
-                                    <span class="ml-3 text-[10px] font-black text-slate-300 uppercase tracking-widest">RFID Mode</span>
+                                    <div class="w-8 h-4.5 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-500 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-sky-500 shadow-inner"></div>
+                                    <span class="ml-3 text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest">RFID Mode</span>
                                 </label>
                             </div>
                         </div>
 
                         {{-- SCANNER AREA --}}
                         <div class="space-y-5">
-                            <div id="cameraContainer" class="hidden mb-4 relative bg-slate-900 rounded-2xl overflow-hidden shadow-inner border-4 border-slate-900 ring-1 ring-white/20">
+                            <div id="cameraContainer" class="hidden mb-4 relative rounded-2xl overflow-hidden shadow-inner border-4 border-slate-200 dark:border-slate-900 ring-1 ring-white/20" style="background-color: #0f172a !important;">
                                 <div id="reader" class="w-full bg-black"></div>
                                 <div class="absolute bottom-4 left-0 right-0 text-center pointer-events-none z-10">
-                                    <span class="bg-[#021124]/90 text-white text-xs px-4 py-2 rounded-xl backdrop-blur-md border border-white/10 font-bold shadow-sm inline-block">
+                                    <span class="text-xs px-4 py-2 rounded-xl backdrop-blur-md border border-white/10 font-bold shadow-sm inline-block" style="background-color: rgba(2, 17, 36, 0.9) !important; color: #ffffff !important;">
                                         Arahkan QR Code ke Kamera
                                     </span>
                                 </div>

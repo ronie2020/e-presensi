@@ -580,22 +580,22 @@ class LmsMaterialController extends Controller
 
                 if ($totalItems === 0) {
                     $status = 'Belum Ada Konten';
-                    $badgeClass = 'bg-slate-500/10 text-slate-400 border-slate-500/20';
+                    $badgeClass = 'bg-slate-100 dark:bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-500/20';
                 } elseif ($progressPercent >= 100) {
                     $completedStudentsCount++;
                     $status = 'Selesai Total';
-                    $badgeClass = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+                    $badgeClass = 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20';
                 } elseif ($progressPercent >= 50) {
                     $status = 'Progres Baik';
-                    $badgeClass = 'bg-sky-500/10 text-sky-400 border-sky-500/20';
+                    $badgeClass = 'bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-500/20';
                 } elseif ($progressPercent > 0) {
                     $status = 'Belum Tuntas';
                     $warningStudentsCount++;
-                    $badgeClass = 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+                    $badgeClass = 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/20';
                 } else {
                     $status = 'Belum Mulai';
                     $warningStudentsCount++;
-                    $badgeClass = 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+                    $badgeClass = 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/20';
                 }
 
                 $studentsData->push([

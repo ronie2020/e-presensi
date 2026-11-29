@@ -16,9 +16,9 @@
         }
 
         /* ==========================================================
-           ELEVATE DARK GLASSMORPHISM DESIGN
+           ELEVATE DUAL THEME (LIGHT PUTIH BERSIH & DARK GLASS)
            ========================================================== */
-        .fluent-card {
+        html.dark .fluent-card {
             background: rgba(3, 29, 61, 0.8) !important;
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
@@ -27,16 +27,34 @@
             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
             color: #ffffff !important;
         }
-        .fluent-card:hover {
+        html.dark .fluent-card:hover {
             box-shadow: 0 15px 40px -10px rgba(86, 187, 241, 0.25) !important;
             transform: translateY(-3px);
             border-color: rgba(86, 187, 241, 0.35) !important;
         }
-        .fluent-modal {
+        html:not(.dark) .fluent-card {
+            background: #ffffff !important;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
+            border: 1px solid #e2e8f0 !important;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            color: #0f172a !important;
+        }
+        html:not(.dark) .fluent-card:hover {
+            box-shadow: 0 12px 30px -4px rgba(13, 82, 161, 0.12) !important;
+            transform: translateY(-3px);
+            border-color: #cbd5e1 !important;
+        }
+        html.dark .fluent-modal {
             background: #031d3d !important;
             color: #ffffff !important;
             box-shadow: 0 25px 60px 0 rgba(0, 0, 0, 0.8) !important;
             border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        }
+        html:not(.dark) .fluent-modal {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            box-shadow: 0 25px 60px 0 rgba(15, 23, 42, 0.15) !important;
+            border: 1px solid #e2e8f0 !important;
         }
 
         /* Utility */
@@ -98,7 +116,7 @@
                     });
                 }, 100);
             }
-        }" class="relative space-y-6 md:space-y-8 min-h-screen pb-10 font-sans text-white">
+        }" class="relative space-y-6 md:space-y-8 min-h-screen pb-10 font-sans text-slate-800 dark:text-white">
         
         {{-- HEADER CETAK --}}
         <div class="print-header">
@@ -239,21 +257,21 @@
         <div class="animate-enter mb-8 no-print" style="animation-delay: 50ms">
             @if($countOut > 0)
                 {{-- STATUS WARNING --}}
-                <div class="bg-amber-500/10 rounded-[2rem] border border-amber-500/30 p-6 relative overflow-hidden backdrop-blur-xl shadow-xl shadow-black/20">
+                <div class="bg-amber-50 dark:bg-amber-500/10 rounded-[2rem] border border-amber-200 dark:border-amber-500/30 p-6 relative overflow-hidden backdrop-blur-xl shadow-sm dark:shadow-xl dark:shadow-black/20">
                     <div class="absolute top-0 right-0 p-4 opacity-10">
-                        <i class="ph-duotone ph-door-open text-8xl text-amber-400"></i>
+                        <i class="ph-duotone ph-door-open text-8xl text-amber-500 dark:text-amber-400"></i>
                     </div>
                     
                     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
                         <div>
                             <div class="flex items-center gap-3 mb-2">
                                 <span class="relative flex h-3 w-3">
-                                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                  <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-400"></span>
+                                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 dark:bg-amber-400 opacity-75"></span>
+                                  <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500 dark:bg-amber-400"></span>
                                 </span>
-                                <h3 class="text-lg font-black text-amber-300">Peringatan: Siswa Sedang Di Luar</h3>
+                                <h3 class="text-lg font-black text-amber-800 dark:text-amber-300">Peringatan: Siswa Sedang Di Luar</h3>
                             </div>
-                            <p class="text-sm text-amber-200/90 font-medium">Terdapat <span class="font-black bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded border border-amber-400/30">{{ $countOut }} siswa</span> yang belum kembali ke kelas saat ini.</p>
+                            <p class="text-sm text-amber-700 dark:text-amber-200/90 font-medium">Terdapat <span class="font-black bg-amber-100 dark:bg-amber-400/20 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded border border-amber-300 dark:border-amber-400/30">{{ $countOut }} siswa</span> yang belum kembali ke kelas saat ini.</p>
                         </div>
                         
                         <a href="{{ route('permit.index') }}" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white text-sm font-black uppercase tracking-widest rounded-xl shadow-lg shadow-amber-500/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
@@ -281,14 +299,14 @@
                 </div>
             @else
                 {{-- STATUS AMAN --}}
-                <div class="bg-emerald-500/10 rounded-[2rem] border border-emerald-500/30 p-6 md:p-8 relative overflow-hidden backdrop-blur-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl shadow-black/20">
+                <div class="bg-emerald-50 dark:bg-emerald-500/10 rounded-[2rem] border border-emerald-200 dark:border-emerald-500/30 p-6 md:p-8 relative overflow-hidden backdrop-blur-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm dark:shadow-xl dark:shadow-black/20">
                     <div class="flex items-center gap-5 relative z-10">
-                        <div class="w-14 h-14 bg-emerald-500/20 rounded-2xl flex items-center justify-center text-emerald-400 text-3xl shadow-md border border-emerald-500/30">
+                        <div class="w-14 h-14 bg-emerald-100 dark:bg-emerald-500/20 rounded-2xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-3xl shadow-sm dark:shadow-md border border-emerald-200 dark:border-emerald-500/30">
                             <i class="ph-fill ph-shield-check"></i>
                         </div>
                         <div>
-                            <h3 class="text-xl font-black text-emerald-300 mb-1">Status Monitoring: Aman</h3>
-                            <p class="text-sm text-emerald-200/80 font-medium">Semua siswa berada di dalam kelas. Tidak ada izin keluar aktif.</p>
+                            <h3 class="text-xl font-black text-emerald-800 dark:text-emerald-300 mb-1">Status Monitoring: Aman</h3>
+                            <p class="text-sm text-emerald-700 dark:text-emerald-200/80 font-medium">Semua siswa berada di dalam kelas. Tidak ada izin keluar aktif.</p>
                         </div>
                     </div>
                     <a href="{{ route('permit.index') }}" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black uppercase tracking-widest rounded-xl shadow-lg shadow-emerald-600/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
@@ -842,21 +860,22 @@
                 </div>
             ` : '';
 
+            const isDark = document.documentElement.classList.contains('dark');
             Swal.fire({
                 title: `<span style="color: ${colorHex}; font-weight: 900; font-size: 1.5rem;">${title}</span>`,
                 html: `
                     <div class="mt-4 mb-4">
-                        <span class="text-6xl font-black text-white tracking-tighter">${value}</span>
-                        <span class="text-sm font-black text-slate-400 uppercase tracking-widest ml-1">Siswa</span>
+                        <span class="text-6xl font-black ${isDark ? 'text-white' : 'text-slate-900'} tracking-tighter">${value}</span>
+                        <span class="text-sm font-black ${isDark ? 'text-slate-400' : 'text-slate-500'} uppercase tracking-widest ml-1">Siswa</span>
                     </div>
-                    <p class="text-sm text-slate-300 leading-relaxed font-medium">
+                    <p class="text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'} leading-relaxed font-medium">
                         Rekapitulasi berdasarkan data kehadiran terkini. Klik tombol di bawah untuk melihat rincian daftar siswa.
                     </p>
                     ${actionBtnHtml}
                 `,
                 icon: 'info',
-                background: '#031d3d',
-                color: '#ffffff',
+                background: isDark ? '#031d3d' : '#ffffff',
+                color: isDark ? '#ffffff' : '#0f172a',
                 showConfirmButton: false,
                 showCloseButton: true,
                 showClass: {
@@ -866,7 +885,7 @@
                     popup: 'animate__animated animate__fadeOutDown animate__faster'
                 },
                 customClass: {
-                    popup: 'fluent-modal rounded-[2.5rem] p-6 border border-white/15 backdrop-blur-2xl'
+                    popup: 'fluent-modal rounded-[2.5rem] p-6 border border-slate-200 dark:border-white/15 backdrop-blur-2xl'
                 }
             });
         }
@@ -894,7 +913,13 @@
             const rawAbsent = @json($weeklyAbsentData ?? []);
             const labels = @json($chartLabels ?? []);
             
-            // Bar Chart (Warna Elevate Dark)
+            // Theme check for charts
+            const isDarkTheme = document.documentElement.classList.contains('dark');
+            const chartGridColor = isDarkTheme ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.06)';
+            const chartTextColor = isDarkTheme ? '#94a3b8' : '#64748b';
+            const donutBorderColor = isDarkTheme ? '#031d3d' : '#ffffff';
+
+            // Bar Chart (Warna Elevate Dual Theme)
             const ctxBar = document.getElementById('weeklyChart');
             if(ctxBar) {
                 const hasData = rawPresent.some(x => x > 0) || rawLate.some(x => x > 0) || rawAbsent.some(x => x > 0);
@@ -915,8 +940,8 @@
                             plugins: { 
                                 legend: { display: false },
                                 tooltip: {
-                                    backgroundColor: 'rgba(3, 29, 61, 0.95)',
-                                    borderColor: 'rgba(255, 255, 255, 0.15)',
+                                    backgroundColor: isDarkTheme ? 'rgba(3, 29, 61, 0.95)' : 'rgba(15, 23, 42, 0.95)',
+                                    borderColor: isDarkTheme ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.2)',
                                     borderWidth: 1,
                                     titleFont: { size: 13, weight: 'bold' },
                                     bodyFont: { size: 12, weight: 'bold' },
@@ -933,18 +958,18 @@
                                 }
                             },
                             scales: {
-                                y: { grid: { color: 'rgba(255, 255, 255, 0.08)', borderDash: [4, 4] }, border: { display: false }, beginAtZero: true },
-                                x: { grid: { display: false }, ticks: { font: { weight: 'bold' }, color: '#94a3b8' } }
+                                y: { grid: { color: chartGridColor, borderDash: [4, 4] }, border: { display: false }, beginAtZero: true },
+                                x: { grid: { display: false }, ticks: { font: { weight: 'bold' }, color: chartTextColor } }
                             },
                             animation: { duration: 1500, easing: 'easeOutQuart' }
                         }
                     });
                 } else {
-                    ctxBar.parentElement.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-slate-400"><div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-4 border border-white/10"><i class="ph-duotone ph-chart-bar text-4xl text-sky-400"></i></div><p class="text-xs font-bold uppercase tracking-widest">Belum ada data grafik</p></div>`;
+                    ctxBar.parentElement.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-slate-400"><div class="w-16 h-16 bg-slate-100 dark:bg-white/5 rounded-full flex items-center justify-center mb-4 border border-slate-200 dark:border-white/10"><i class="ph-duotone ph-chart-bar text-4xl text-sky-400"></i></div><p class="text-xs font-bold uppercase tracking-widest">Belum ada data grafik</p></div>`;
                 }
             }
 
-            // Donut Chart (Elevate Dark)
+            // Donut Chart (Elevate Dual Theme)
             const ctxDonut = document.getElementById('dailyDonutChart');
             if(ctxDonut) {
                 new Chart(ctxDonut.getContext('2d'), {
@@ -959,10 +984,10 @@
                                 {{ $sickPermitCount ?? 0 }},
                                 {{ $notYetScannedCount ?? 0 }}
                             ], 
-                            backgroundColor: ['#0d52a1', '#f59e0b', '#f43f5e', '#56bbf1', '#334155'],
-                            hoverBackgroundColor: ['#1e6dc4', '#fbbf24', '#fb7185', '#7dd3fc', '#475569'],
+                            backgroundColor: ['#0d52a1', '#f59e0b', '#f43f5e', '#56bbf1', isDarkTheme ? '#334155' : '#cbd5e1'],
+                            hoverBackgroundColor: ['#1e6dc4', '#fbbf24', '#fb7185', '#7dd3fc', isDarkTheme ? '#475569' : '#94a3b8'],
                             borderWidth: 3,
-                            borderColor: '#031d3d',
+                            borderColor: donutBorderColor,
                             hoverOffset: 10
                         }]
                     },

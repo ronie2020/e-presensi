@@ -46,25 +46,45 @@ html:not(.dark) .bg-\[\#031d3d\]\/70,
 html:not(.dark) .bg-\[\#031d3d\]\/60,
 html:not(.dark) .bg-\[\#031d3d\]\/50,
 html:not(.dark) .bg-slate-950,
+html:not(.dark) .bg-slate-950\/95,
+html:not(.dark) .bg-slate-950\/90,
+html:not(.dark) .bg-slate-950\/80,
+html:not(.dark) .bg-slate-950\/70,
+html:not(.dark) .bg-slate-950\/60,
 html:not(.dark) .bg-slate-950\/50,
+html:not(.dark) .bg-slate-950\/40,
 html:not(.dark) .bg-slate-900,
+html:not(.dark) .bg-slate-900\/95,
 html:not(.dark) .bg-slate-900\/90,
 html:not(.dark) .bg-slate-900\/80,
 html:not(.dark) .bg-slate-900\/70,
 html:not(.dark) .bg-slate-900\/60,
 html:not(.dark) .bg-slate-900\/50,
+html:not(.dark) .bg-slate-900\/40,
+html:not(.dark) .bg-slate-900\/30,
 html:not(.dark) .bg-slate-800,
 html:not(.dark) .bg-slate-800\/90,
 html:not(.dark) .bg-slate-800\/80,
 html:not(.dark) .bg-slate-800\/70,
 html:not(.dark) .bg-slate-800\/60,
-html:not(.dark) .bg-slate-800\/50 {
+html:not(.dark) .bg-slate-800\/50,
+html:not(.dark) .bg-slate-800\/40,
+html:not(.dark) .bg-slate-800\/30 {
     background-color: #ffffff !important;
     border-color: #e2e8f0 !important;
     color: #0f172a !important;
 }
 
-/* Kartu transparan glass di Landing & Portal -> Putih Bersih saat Light Mode */
+/* Gradient kartu & header form di Light Mode -> Putih Bersih */
+html:not(.dark) [class*="from-[#031d3d]"][class*="to-[#020b18]"],
+html:not(.dark) [class*="from-[#031d3d]"][class*="via-[#021124]"],
+html:not(.dark) [class*="from-[#021124]"][class*="to-[#020b18]"] {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+/* Kartu transparan glass di Landing, Portal & Admin -> Putih Bersih saat Light Mode */
 html:not(.dark) .glass,
 html:not(.dark) .glass-dark,
 html:not(.dark) .book-glass,
@@ -74,39 +94,140 @@ html:not(.dark) main .bg-white\/15,
 html:not(.dark) main .bg-white\/20,
 html:not(.dark) main .bg-white\/\[0\.03\],
 html:not(.dark) main .bg-white\/\[0\.02\],
-html:not(.dark) main .bg-white\/\[0\.04\] {
-    background-color: rgba(255, 255, 255, 0.92) !important;
-    border-color: rgba(15, 23, 42, 0.08) !important;
-    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.1) !important;
+html:not(.dark) main .bg-white\/\[0\.04\],
+html:not(.dark) .bg-white\/5,
+html:not(.dark) .bg-white\/10,
+html:not(.dark) .bg-white\/15,
+html:not(.dark) .bg-white\/20 {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05) !important;
     color: #0f172a !important;
 }
 
+/* Surface & Background card */
 html:not(.dark) main .bg-elevate-gradient-card {
     background: #ffffff !important;
     border-color: #e2e8f0 !important;
     color: #0f172a !important;
 }
 
-/* Teks putih/terang di atas kartu yang sudah diubah jadi putih -> jadi gelap kontras */
-html:not(.dark) main .text-white:not(a.bg-gradient-to-r):not(button.bg-gradient-to-r):not(.bg-elevate-primary):not(.bg-elevate-dark):not([class*="bg-sky-5"]):not([class*="bg-sky-6"]):not([class*="bg-emerald-5"]):not([class*="bg-emerald-6"]):not([class*="bg-rose-5"]):not([class*="bg-rose-6"]):not([class*="bg-amber-5"]):not([class*="bg-blue-6"]):not([class*="bg-indigo-6"]),
-html:not(.dark) main .text-slate-100,
-html:not(.dark) main .text-slate-200,
+/* Pertahankan kontras teks putih pada Hero Banner Berwarna (Gradients & Solid Colors) */
+html:not(.dark) [class*="from-[#0d52a1]"],
+html:not(.dark) [class*="from-[#0d52a1]"] h1,
+html:not(.dark) [class*="from-[#0d52a1]"] h2,
+html:not(.dark) [class*="from-[#0d52a1]"] h3,
+html:not(.dark) [class*="from-[#0d52a1]"] p:not([class*="text-slate-900"]),
+html:not(.dark) [class*="from-[#0d52a1]"] span.text-white,
+html:not(.dark) [class*="from-[#0d52a1]"] span.text-slate-100,
+html:not(.dark) [class*="from-[#0d52a1]"] span.text-slate-200,
+html:not(.dark) [class*="from-[#0d52a1]"] .text-slate-200,
+html:not(.dark) [class*="from-[#0d52a1]"] .text-slate-300,
+html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-300,
+html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-200,
+html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-100,
+html:not(.dark) .bg-elevate-gradient-main,
+html:not(.dark) .bg-elevate-gradient-main h1,
+html:not(.dark) .bg-elevate-gradient-main h2,
+html:not(.dark) .bg-elevate-gradient-main h3,
+html:not(.dark) .bg-elevate-gradient-main p {
+    color: #ffffff !important;
+}
+
+html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-300,
+html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-200,
+html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-100 {
+    color: #7dd3fc !important;
+}
+
+html:not(.dark) [class*="from-[#0d52a1]"] .text-slate-300,
+html:not(.dark) [class*="from-[#0d52a1]"] .text-slate-200 {
+    color: #e2e8f0 !important;
+}
+
+html:not(.dark) main [class*="from-[#0d52a1]"] .bg-white\/10,
+html:not(.dark) main [class*="from-[#0d52a1]"] .bg-white\/5,
+html:not(.dark) main [class*="from-[#0d52a1]"] .bg-white\/15,
+html:not(.dark) main [class*="from-[#0d52a1]"] .bg-white\/20,
+html:not(.dark) [class*="from-[#0d52a1]"] .bg-white\/10,
+html:not(.dark) [class*="from-[#0d52a1]"] .bg-white\/5,
+html:not(.dark) [class*="from-[#0d52a1]"] .bg-white\/15,
+html:not(.dark) [class*="from-[#0d52a1]"] .bg-white\/20 {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+}
+
+/* Pertahankan kartu showcase gelap transparan di dalam Hero Banner saat Light Mode */
+html:not(.dark) main [class*="from-[#0d52a1]"] .bg-\[\#031d3d\]\/90,
+html:not(.dark) main [class*="from-[#0d52a1]"] .bg-\[\#021124\]\/90,
+html:not(.dark) main [class*="from-[#0d52a1]"] .bg-slate-900\/80,
+html:not(.dark) main [class*="from-[#0d52a1]"] .bg-slate-800\/80,
+html:not(.dark) [class*="from-[#0d52a1]"] .bg-\[\#031d3d\]\/90,
+html:not(.dark) [class*="from-[#0d52a1]"] .bg-\[\#021124\]\/90,
+html:not(.dark) [class*="from-[#0d52a1]"] .bg-slate-900\/80,
+html:not(.dark) [class*="from-[#0d52a1]"] .bg-slate-800\/80 {
+    background-color: rgba(3, 29, 61, 0.85) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+}
+
+/* Teks putih/terang di atas kartu/konten putih -> ubah menjadi gelap berbobot */
+html:not(.dark) main :not([class*="from-[#0d52a1]"]):not([class*="bg-gradient-to"]):not([class*="bg-sky-5"]):not([class*="bg-sky-6"]):not([class*="bg-emerald-5"]):not([class*="bg-emerald-6"]):not([class*="bg-rose-5"]):not([class*="bg-rose-6"]):not([class*="bg-amber-5"]):not([class*="bg-blue-6"]):not([class*="bg-indigo-6"]):not(.bg-elevate-primary):not(.bg-elevate-dark) > .text-white,
+html:not(.dark) main .text-white:not([class*="from-[#0d52a1]"] *):not(a.bg-gradient-to-r):not(button.bg-gradient-to-r):not(.bg-elevate-primary):not(.bg-elevate-dark):not([class*="bg-sky-5"]):not([class*="bg-sky-6"]):not([class*="bg-emerald-5"]):not([class*="bg-emerald-6"]):not([class*="bg-rose-5"]):not([class*="bg-rose-6"]):not([class*="bg-amber-5"]):not([class*="bg-blue-6"]):not([class*="bg-indigo-6"]),
+html:not(.dark) main .text-slate-100:not([class*="from-[#0d52a1]"] *),
+html:not(.dark) main .text-slate-200:not([class*="from-[#0d52a1]"] *),
 html:not(.dark) nav .text-white:not(a.bg-gradient-to-r):not(button.bg-gradient-to-r):not(.bg-elevate-primary):not(.bg-elevate-dark),
 html:not(.dark) nav .text-slate-100,
 html:not(.dark) nav .text-slate-200 {
     color: #0f172a !important;
 }
 
-html:not(.dark) main .text-slate-300,
-html:not(.dark) main .text-sky-200,
-html:not(.dark) main .text-white\/70,
-html:not(.dark) main .text-white\/80,
+html:not(.dark) main .text-slate-300:not([class*="from-[#0d52a1]"] *),
+html:not(.dark) main .text-sky-200:not([class*="from-[#0d52a1]"] *),
+html:not(.dark) main .text-white\/70:not([class*="from-[#0d52a1]"] *),
+html:not(.dark) main .text-white\/80:not([class*="from-[#0d52a1]"] *),
 html:not(.dark) nav .text-slate-300,
 html:not(.dark) nav .text-white\/70 {
     color: #475569 !important;
 }
 
-/* Pastikan tombol/badge berwarna & gradient tetap memiliki teks putih di Light Mode (hanya class aktif, bukan hover:bg-gradient-to-*) */
+/* Pastikan label/keterangan slate-400 tetap terbaca jelas (rasio kontras WCAG AA) */
+html:not(.dark) main .text-slate-400:not([class*="from-[#0d52a1]"] *) {
+    color: #64748b !important;
+}
+
+/* Pastikan teks pastel (-200/-300) di atas kartu putih Light Mode tetap tajam & terbaca */
+html:not(.dark) main .text-sky-300:not([class*="from-[#0d52a1]"] *):not([class*="bg-sky-6"] *):not([class*="bg-gradient-to"] *),
+html:not(.dark) main .text-sky-200:not([class*="from-[#0d52a1]"] *):not([class*="bg-sky-6"] *):not([class*="bg-gradient-to"] *) {
+    color: #0284c7 !important;
+}
+html:not(.dark) main .text-emerald-300:not([class*="from-[#0d52a1]"] *):not([class*="bg-emerald-6"] *):not([class*="bg-gradient-to"] *),
+html:not(.dark) main .text-emerald-200:not([class*="from-[#0d52a1]"] *):not([class*="bg-emerald-6"] *):not([class*="bg-gradient-to"] *) {
+    color: #059669 !important;
+}
+html:not(.dark) main .text-amber-300:not([class*="from-[#0d52a1]"] *):not([class*="bg-amber-5"] *):not([class*="bg-gradient-to"] *),
+html:not(.dark) main .text-amber-200:not([class*="from-[#0d52a1]"] *):not([class*="bg-amber-5"] *):not([class*="bg-gradient-to"] *) {
+    color: #b45309 !important;
+}
+html:not(.dark) main .text-rose-300:not([class*="from-[#0d52a1]"] *):not([class*="bg-rose-6"] *):not([class*="bg-gradient-to"] *),
+html:not(.dark) main .text-rose-200:not([class*="from-[#0d52a1]"] *):not([class*="bg-rose-6"] *):not([class*="bg-gradient-to"] *) {
+    color: #e11d48 !important;
+}
+html:not(.dark) main .text-blue-300:not([class*="from-[#0d52a1]"] *):not([class*="bg-blue-6"] *):not([class*="bg-gradient-to"] *),
+html:not(.dark) main .text-blue-200:not([class*="from-[#0d52a1]"] *):not([class*="bg-blue-6"] *):not([class*="bg-gradient-to"] *) {
+    color: #2563eb !important;
+}
+html:not(.dark) main .text-indigo-300:not([class*="from-[#0d52a1]"] *),
+html:not(.dark) main .text-purple-300:not([class*="from-[#0d52a1]"] *) {
+    color: #6d28d9 !important;
+}
+html:not(.dark) main .text-teal-300:not([class*="from-[#0d52a1]"] *),
+html:not(.dark) main .text-cyan-300:not([class*="from-[#0d52a1]"] *) {
+    color: #0d9488 !important;
+}
+
+/* Pastikan teks tombol/badge berwarna & gradient tetap memiliki teks putih di Light Mode */
 html:not(.dark) a[class^="bg-gradient-to-"],
 html:not(.dark) a[class*=" bg-gradient-to-"],
 html:not(.dark) a[class^="bg-gradient-to-"] *,
@@ -130,14 +251,14 @@ html:not(.dark) .bg-rose-600 * {
     color: #ffffff !important;
 }
 
-/* Kembalikan warna teks gelap pada gradient hero banner admin di Light Mode? Tidak, hero banner memang gradient biru */
 html:not(.dark) .bg-clip-text {
     -webkit-background-clip: text !important;
     background-clip: text !important;
     color: transparent !important;
 }
 
-/* Border putih transparan di Light Mode menjadi slate lembut */
+/* Border putih transparan di Light Mode menjadi border slate lembut */
+html:not(.dark) main .border-white\/5,
 html:not(.dark) main .border-white\/10,
 html:not(.dark) main .border-white\/15,
 html:not(.dark) main .border-white\/20,
@@ -149,7 +270,10 @@ html:not(.dark) nav .border-white\/15 {
 /* Input, Select, Textarea di Light Mode */
 html:not(.dark) main input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
 html:not(.dark) main select,
-html:not(.dark) main textarea {
+html:not(.dark) main textarea,
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html:not(.dark) select,
+html:not(.dark) textarea {
     background-color: #ffffff !important;
     border-color: #cbd5e1 !important;
     color: #0f172a !important;
@@ -157,6 +281,24 @@ html:not(.dark) main textarea {
 
 html:not(.dark) select {
     color-scheme: light;
+}
+
+html:not(.dark) select option {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+/* Table Header di Light Mode */
+html:not(.dark) main table thead,
+html:not(.dark) main table thead th {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+}
+
+html:not(.dark) main table tbody tr:hover,
+html:not(.dark) main table tbody tr:hover td {
+    background-color: #f8fafc !important;
 }
 
 /* SweetAlert2 Light Mode */

@@ -1,7 +1,7 @@
 <x-app-layout>
     {{-- CUSTOM STYLES --}}
     <style>
-        .fluent-card {
+        html.dark .fluent-card {
             background: rgba(3, 29, 61, 0.75) !important;
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
@@ -9,8 +9,34 @@
             border: 1px solid rgba(255, 255, 255, 0.1) !important;
             color: #ffffff !important;
         }
-        .fluent-card:hover {
+        html.dark .fluent-card:hover {
             border-color: rgba(86, 187, 241, 0.35) !important;
+        }
+        html:not(.dark) .fluent-card {
+            background: #ffffff !important;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06) !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #0f172a !important;
+        }
+        html:not(.dark) .fluent-card:hover {
+            border-color: #cbd5e1 !important;
+        }
+        html:not(.dark) .fluent-card h1,
+        html:not(.dark) .fluent-card h2,
+        html:not(.dark) .fluent-card h3,
+        html:not(.dark) .fluent-card strong {
+            color: #0f172a !important;
+        }
+        html:not(.dark) .fluent-card p,
+        html:not(.dark) .fluent-card span.text-slate-300,
+        html:not(.dark) .fluent-card span.text-slate-400 {
+            color: #64748b !important;
+        }
+        html:not(.dark) .fluent-card .text-white {
+            color: #0f172a !important;
+        }
+        html:not(.dark) .border-white\/10 {
+            border-color: #f1f5f9 !important;
         }
     </style>
 
@@ -41,23 +67,23 @@
 
                 <!-- FILTER PERIODE & CETAK -->
                 <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                    <div class="inline-flex p-1 rounded-2xl bg-[#021124] border border-white/10 text-xs">
+                    <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-[#021124] border border-slate-200 dark:border-white/10 text-xs">
                         <a href="{{ route('system-analytics.index', ['period' => 'today']) }}"
-                           class="px-3 py-1.5 rounded-xl font-bold transition-all {{ $period === 'today' ? 'bg-gradient-to-r from-elevate-accent to-elevate-primary text-white shadow-sm' : 'text-slate-400 hover:text-white' }}">
+                           class="px-3 py-1.5 rounded-xl font-bold transition-all {{ $period === 'today' ? 'bg-gradient-to-r from-elevate-accent to-elevate-primary text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
                             Hari Ini
                         </a>
                         <a href="{{ route('system-analytics.index', ['period' => 'this_week']) }}"
-                           class="px-3 py-1.5 rounded-xl font-bold transition-all {{ $period === 'this_week' ? 'bg-gradient-to-r from-elevate-accent to-elevate-primary text-white shadow-sm' : 'text-slate-400 hover:text-white' }}">
+                           class="px-3 py-1.5 rounded-xl font-bold transition-all {{ $period === 'this_week' ? 'bg-gradient-to-r from-elevate-accent to-elevate-primary text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
                             Minggu Ini
                         </a>
                         <a href="{{ route('system-analytics.index', ['period' => 'this_month']) }}"
-                           class="px-3 py-1.5 rounded-xl font-bold transition-all {{ $period === 'this_month' ? 'bg-gradient-to-r from-elevate-accent to-elevate-primary text-white shadow-sm' : 'text-slate-400 hover:text-white' }}">
+                           class="px-3 py-1.5 rounded-xl font-bold transition-all {{ $period === 'this_month' ? 'bg-gradient-to-r from-elevate-accent to-elevate-primary text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
                             Bulan Ini
                         </a>
                     </div>
 
                     <a href="{{ route('system-analytics.print', ['period' => $period]) }}" target="_blank"
-                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition-all hover:border-elevate-accent/50 shadow-sm">
+                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 border border-slate-200 dark:border-white/15 text-slate-700 dark:text-white text-xs font-bold transition-all hover:border-elevate-accent/50 shadow-sm">
                         <i class="ph-bold ph-printer text-base text-elevate-accent"></i>
                         Cetak Laporan
                     </a>
@@ -414,7 +440,7 @@
 
             <!-- PAGINATION -->
             @if($auditLogs->hasPages())
-                <div class="p-4 border-t border-white/10 bg-[#021124]/50">
+                <div class="p-4 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#021124]/50">
                     {{ $auditLogs->links() }}
                 </div>
             @endif

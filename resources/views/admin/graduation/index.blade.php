@@ -110,22 +110,22 @@
                         <div class="absolute w-48 h-48 rounded-full border border-sky-300/30 shadow-[0_0_40px_rgba(86,187,241,0.2)] pointer-events-none"></div>
 
                         {{-- Floating Micro Bubbles (Ref 1) --}}
-                        <div class="absolute -top-2 -right-1 z-20 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-emerald-300 text-[10px] font-bold shadow-lg flex items-center gap-1.5">
+                        <div class="absolute -top-2 -right-1 z-20 px-3 py-1 rounded-full backdrop-blur-md border text-emerald-300 text-[10px] font-bold shadow-lg flex items-center gap-1.5" style="background: rgba(3, 29, 61, 0.85); border-color: rgba(255, 255, 255, 0.2);">
                             <i class="ph-bold ph-certificate text-emerald-400"></i>
-                            SKL Valid
+                            <span class="!text-emerald-300">SKL Valid</span>
                         </div>
-                        <div class="absolute -bottom-2 -left-2 z-20 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-sky-300 text-[10px] font-bold shadow-lg flex items-center gap-1.5">
+                        <div class="absolute -bottom-2 -left-2 z-20 px-3 py-1 rounded-full backdrop-blur-md border text-sky-300 text-[10px] font-bold shadow-lg flex items-center gap-1.5" style="background: rgba(3, 29, 61, 0.85); border-color: rgba(255, 255, 255, 0.2);">
                             <i class="ph-bold ph-seal-check text-sky-400"></i>
-                            Tingkat Akhir
+                            <span class="!text-sky-300">Tingkat Akhir</span>
                         </div>
 
                         {{-- Core Showcase Card --}}
-                        <div class="relative z-10 bg-[#031d3d]/90 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-[2.5rem] shadow-2xl flex flex-col items-center justify-center text-center min-w-[240px] group-hover:border-sky-400/40 transition-all">
-                            <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-3xl text-sky-400 shadow-inner mb-3">
+                        <div class="relative z-10 backdrop-blur-xl border p-6 sm:p-7 rounded-[2.5rem] shadow-2xl flex flex-col items-center justify-center text-center min-w-[240px] group-hover:border-sky-400/40 transition-all" style="background: rgba(3, 29, 61, 0.88); border-color: rgba(255, 255, 255, 0.2);">
+                            <div class="w-16 h-16 rounded-2xl border flex items-center justify-center text-3xl !text-sky-400 shadow-inner mb-3" style="background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.3);">
                                 <i class="ph-duotone ph-graduation-cap"></i>
                             </div>
-                            <div class="text-3xl font-black text-white leading-none mb-1">{{ $students->total() }}</div>
-                            <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Total Siswa Kelas 9</div>
+                            <div class="text-3xl font-black !text-white leading-none mb-1">{{ $students->total() }}</div>
+                            <div class="text-[10px] uppercase font-bold !text-slate-300 tracking-wider">Total Siswa Kelas 9</div>
                         </div>
                     </div>
                 </div>

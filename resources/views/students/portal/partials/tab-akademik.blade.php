@@ -64,6 +64,7 @@
                 <option value="2" {{ (isset($selectedSemester) && $selectedSemester == '2') ? 'selected' : '' }}>Smt Genap</option>
             </select>
         </form>
+        </div>
     </div>
 
     @if($academic_record)
