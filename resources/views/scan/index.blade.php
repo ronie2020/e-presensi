@@ -177,7 +177,7 @@
                                     <i id="engine-icon" class="ph-bold ph-qr-code text-lg text-sky-600"></i>
                                     <span id="engine-label">Metode: <strong>Scan QR Kartu</strong></span>
                                 </span>
-                                <span class="text-[10px] bg-white border border-sky-300 text-sky-700 px-2.5 py-1 rounded-lg uppercase tracking-wider font-extrabold flex items-center gap-1.5 shadow-xs">
+                                <span id="engine-switch-badge" class="text-[10px] bg-white border border-sky-300 text-sky-700 px-2.5 py-1 rounded-lg uppercase tracking-wider font-extrabold flex items-center gap-1.5 shadow-xs">
                                     <i class="ph-bold ph-arrows-left-right"></i> Ganti ke Wajah Siswa
                                 </span>
                             </button>
@@ -672,9 +672,13 @@
 
                 const labels = { Harian: 'Absen Harian', Makan: 'Makan Siang', Dhuha: 'Sholat Dhuha', Dhuhur: 'Sholat Dhuhur', Ekstrakurikuler: 'Ekstrakurikuler' };
                 dom.modeText.innerText = isAuto ? `Auto: ${labels[mode]}` : labels[mode];
-                dom.scanStatus.innerHTML = mode === 'Ekstrakurikuler' 
-                    ? `<i class="ph-bold ph-warning text-amber-500"></i> Pilih Kegiatan Dulu` 
-                    : `<i class="ph-bold ph-qr-code text-elevate-accent"></i> Siap Scan ${labels[mode]}`;
+                if (mode === 'Ekstrakurikuler' && !state.extraId) {
+                    dom.scanStatus.innerHTML = `<i class="ph-bold ph-warning text-amber-500"></i> Pilih Kegiatan Dulu`;
+                } else if (typeof isFaceEngineActive !== 'undefined' && isFaceEngineActive) {
+                    dom.scanStatus.innerHTML = `<i class="ph-bold ph-user-focus text-emerald-500"></i> Arahkan Kamera ke Wajah (${labels[mode]})`;
+                } else {
+                    dom.scanStatus.innerHTML = `<i class="ph-bold ph-qr-code text-elevate-accent"></i> Siap Scan ${labels[mode]}`;
+                }
                 
                 filterLogTable(mode);
             };
@@ -791,6 +795,7 @@
             };
 
             const onScanSuccess = async (decodedText) => {
+                if (isFaceEngineActive) return;
                 await processAttendanceData(decodedText);
             };
 
@@ -990,36 +995,66 @@
             // LOGIKA DUAL ENGINE: QR CODE & FACE RECOGNITION MOBILE
             // ==============================================================
             let isFaceEngineActive = false;
+            let isFaceEngineLoading = false;
             let mobileFaceMatcher = null;
+            let mobileFaceCount = 0;
             let isMobileFaceModelsLoaded = false;
             let faceCheckInterval = null;
+            const FACE_DISTANCE_THRESHOLD = 0.52;
 
-            window.toggleScanEngine = async () => {
-                initAudio();
-                isFaceEngineActive = !isFaceEngineActive;
+            function setToggleButtonUi(active) {
                 const btn = document.getElementById('btn-toggle-engine');
                 const icon = document.getElementById('engine-icon');
                 const label = document.getElementById('engine-label');
+                const switchBadge = document.getElementById('engine-switch-badge');
 
-                if (isFaceEngineActive) {
+                if (active) {
                     btn.className = "col-span-2 py-3 px-4 rounded-xl border border-emerald-300 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 font-bold text-xs flex items-center justify-between gap-2 shadow-sm transition-all active:scale-95";
                     icon.className = "ph-bold ph-user-focus text-lg text-emerald-600 animate-pulse";
                     label.innerHTML = "Metode: <strong>Scan Wajah Siswa (AI)</strong>";
-                    dom.scanStatus.innerHTML = `<i class="ph-bold ph-circle-notch animate-spin text-emerald-500"></i> Menyiapkan AI Wajah...`;
-
-                    await initMobileFaceRecognition();
+                    if (switchBadge) {
+                        switchBadge.className = "text-[10px] bg-white border border-emerald-300 text-emerald-700 px-2.5 py-1 rounded-lg uppercase tracking-wider font-extrabold flex items-center gap-1.5 shadow-xs";
+                        switchBadge.innerHTML = `<i class="ph-bold ph-arrows-left-right"></i> Ganti ke QR Kartu`;
+                    }
                 } else {
                     btn.className = "col-span-2 py-3 px-4 rounded-xl border border-sky-300 text-sky-800 bg-sky-50/80 hover:bg-sky-100 font-bold text-xs flex items-center justify-between gap-2 shadow-sm transition-all active:scale-95";
                     icon.className = "ph-bold ph-qr-code text-lg text-sky-600";
                     label.innerHTML = "Metode: <strong>Scan QR Kartu</strong>";
-                    dom.scanStatus.innerHTML = `<i class="ph-bold ph-qr-code text-elevate-accent"></i> Siap Scan QR`;
+                    if (switchBadge) {
+                        switchBadge.className = "text-[10px] bg-white border border-sky-300 text-sky-700 px-2.5 py-1 rounded-lg uppercase tracking-wider font-extrabold flex items-center gap-1.5 shadow-xs";
+                        switchBadge.innerHTML = `<i class="ph-bold ph-arrows-left-right"></i> Ganti ke Wajah Siswa`;
+                    }
+                }
+            }
 
-                    if (faceCheckInterval) clearInterval(faceCheckInterval);
+            window.toggleScanEngine = async () => {
+                initAudio();
+                if (isFaceEngineLoading) return;
+
+                isFaceEngineActive = !isFaceEngineActive;
+                setToggleButtonUi(isFaceEngineActive);
+
+                if (isFaceEngineActive) {
+                    dom.scanStatus.innerHTML = `<i class="ph-bold ph-circle-notch animate-spin text-emerald-500"></i> Menyiapkan AI Wajah...`;
+                    await initMobileFaceRecognition();
+                } else {
+                    if (faceCheckInterval) {
+                        clearInterval(faceCheckInterval);
+                        faceCheckInterval = null;
+                    }
+                    dom.scanStatus.innerHTML = `<i class="ph-bold ph-qr-code text-elevate-accent"></i> Siap Scan QR`;
                 }
             };
 
             async function initMobileFaceRecognition() {
-                if (!isMobileFaceModelsLoaded && window.faceapi) {
+                if (!window.faceapi) {
+                    console.error('Library face-api.js belum dimuat.');
+                    dom.scanStatus.innerHTML = `<span class="text-rose-400 flex items-center gap-1.5"><i class="ph-bold ph-warning"></i> Library AI Wajah gagal dimuat</span>`;
+                    return;
+                }
+
+                if (!isMobileFaceModelsLoaded || !mobileFaceMatcher) {
+                    isFaceEngineLoading = true;
                     try {
                         const MODEL_URL = '{{ asset("models") }}';
                         await Promise.all([
@@ -1028,50 +1063,89 @@
                             faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
                         ]);
 
-                        const res = await fetch('{{ route("kiosk.face-descriptors") }}');
+                        const res = await fetch('{{ route("kiosk.face-descriptors") }}', { cache: 'no-store' });
                         const json = await res.json();
-                        if (json.status === 'success' && json.data && json.data.length > 0) {
-                            const labeled = json.data.map(item => {
-                                const desc = new Float32Array(item.descriptor);
-                                return new faceapi.LabeledFaceDescriptors(String(item.student_id), [desc]);
-                            });
-                            mobileFaceMatcher = new faceapi.FaceMatcher(labeled, 0.45);
+
+                        const labeled = [];
+                        if (json.status === 'success' && Array.isArray(json.data)) {
+                            for (const item of json.data) {
+                                try {
+                                    let rawDesc = item.descriptor;
+                                    if (typeof rawDesc === 'string') {
+                                        rawDesc = JSON.parse(rawDesc);
+                                    }
+                                    if (!Array.isArray(rawDesc) || rawDesc.length !== 128) continue;
+
+                                    const desc = new Float32Array(rawDesc);
+                                    labeled.push(new faceapi.LabeledFaceDescriptors(String(item.student_id), [desc]));
+                                } catch (parseErr) {
+                                    console.warn('Descriptor wajah tidak valid untuk siswa:', item.student_id, parseErr);
+                                }
+                            }
                         }
+
+                        if (labeled.length === 0) {
+                            mobileFaceMatcher = null;
+                            mobileFaceCount = 0;
+                            isMobileFaceModelsLoaded = false;
+                            dom.scanStatus.innerHTML = `<span class="text-amber-400 flex items-center gap-1.5"><i class="ph-bold ph-warning"></i> Belum ada data wajah siswa terdaftar</span>`;
+                            return;
+                        }
+
+                        mobileFaceCount = labeled.length;
+                        mobileFaceMatcher = new faceapi.FaceMatcher(labeled, FACE_DISTANCE_THRESHOLD);
                         isMobileFaceModelsLoaded = true;
-                    } catch(e) {
-                        console.error('Gagal memuat AI wajah di HP:', e);
-                        dom.scanStatus.innerHTML = `<span class="text-rose-500">Gagal memuat model AI wajah</span>`;
+                    } catch (e) {
+                        console.error('Gagal memuat AI wajah:', e);
+                        dom.scanStatus.innerHTML = `<span class="text-rose-400 flex items-center gap-1.5"><i class="ph-bold ph-warning"></i> Gagal memuat model AI wajah</span>`;
                         return;
+                    } finally {
+                        isFaceEngineLoading = false;
                     }
                 }
 
-                dom.scanStatus.innerHTML = `<i class="ph-bold ph-user-focus text-emerald-500"></i> Arahkan Kamera ke Wajah Siswa`;
+                if (!isFaceEngineActive) return;
 
-            let isMobileFaceDetecting = false;
+                const readyStatusHtml = `<i class="ph-bold ph-user-focus text-emerald-500"></i> Arahkan Kamera ke Wajah (${mobileFaceCount} data)`;
+                dom.scanStatus.innerHTML = readyStatusHtml;
+
+                let isMobileFaceDetecting = false;
 
                 if (faceCheckInterval) clearInterval(faceCheckInterval);
-                isMobileFaceDetecting = false;
                 faceCheckInterval = setInterval(async () => {
                     if (isMobileFaceDetecting || !isFaceEngineActive || state.isProcessing || !mobileFaceMatcher || !window.faceapi) return;
 
                     const videoEl = document.querySelector('#qr-reader video');
-                    if (!videoEl || videoEl.paused || videoEl.ended || videoEl.videoWidth === 0) return;
+                    if (!videoEl || videoEl.paused || videoEl.ended || videoEl.videoWidth === 0) {
+                        dom.scanStatus.innerHTML = `<span class="text-amber-400 flex items-center gap-1.5"><i class="ph-bold ph-video-camera-slash"></i> Kamera belum aktif / izinkan akses kamera</span>`;
+                        return;
+                    }
 
                     isMobileFaceDetecting = true;
                     try {
-                        const detection = await faceapi.detectSingleFace(videoEl, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.5 }))
+                        const detection = await faceapi.detectSingleFace(
+                            videoEl,
+                            new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.45 })
+                        )
                             .withFaceLandmarks()
                             .withFaceDescriptor();
 
+                        if (!isFaceEngineActive || state.isProcessing) return;
+
                         if (detection) {
                             const bestMatch = mobileFaceMatcher.findBestMatch(detection.descriptor);
-                            if (bestMatch && bestMatch.label !== 'unknown' && bestMatch.distance < 0.45) {
+                            if (bestMatch && bestMatch.label !== 'unknown' && bestMatch.distance < FACE_DISTANCE_THRESHOLD) {
                                 const confidence = Math.max(0, Math.min(100, Math.round((1 - bestMatch.distance) * 100)));
                                 dom.scanStatus.innerHTML = `<i class="ph-bold ph-check text-emerald-500"></i> Wajah Terverifikasi (${confidence}%)`;
                                 processAttendanceData(bestMatch.label, 'face', confidence);
+                            } else {
+                                dom.scanStatus.innerHTML = `<i class="ph-bold ph-user-focus text-amber-400"></i> Wajah terdeteksi — belum cocok`;
                             }
+                        } else {
+                            dom.scanStatus.innerHTML = readyStatusHtml;
                         }
-                    } catch(e) {
+                    } catch (e) {
+                        console.error('Face detection loop error:', e);
                     } finally {
                         isMobileFaceDetecting = false;
                     }
