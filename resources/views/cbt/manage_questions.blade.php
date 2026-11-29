@@ -589,10 +589,10 @@
                                                     <span class="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 rounded-md">Multi-Jawaban (Akumulasi Poin)</span>
                                                 </div>
                                                 @foreach(['A','B','C','D','E'] as $opt)
-                                                <div class="flex gap-3 items-start group">
+                                                <div class="flex gap-3 items-start group p-2 rounded-xl transition-all" :class="createComplexSelected.includes('{{ $opt }}') ? 'bg-amber-500/10 ring-1 ring-amber-400/50' : ''">
                                                     <label class="cursor-pointer shrink-0 mt-1 flex flex-col items-center gap-1" title="Centang jika merupakan jawaban benar">
-                                                        <input type="checkbox" name="complex_answers[]" value="{{ $opt }}" x-model="createComplexSelected" class="rounded bg-slate-800 border-white/20 text-amber-500 focus:ring-amber-400 h-5 w-5">
-                                                        <span class="text-[10px] font-bold text-slate-300">{{ $opt }}</span>
+                                                        <input type="checkbox" name="complex_answers[]" value="{{ $opt }}" x-model="createComplexSelected" class="rounded border-slate-300 dark:border-white/20 text-amber-500 accent-amber-500 focus:ring-amber-400 h-5 w-5 cursor-pointer">
+                                                        <span class="text-[10px] font-black" :class="createComplexSelected.includes('{{ $opt }}') ? 'text-amber-600 dark:text-amber-300' : 'text-slate-500 dark:text-slate-300'">{{ $opt }}</span>
                                                     </label>
                                                     <div class="flex-1 space-y-2 min-w-0" x-data="{ optPreview: null }">
                                                         <div class="flex gap-2 min-w-0">
@@ -850,7 +850,7 @@
                                     
                                     {{-- CHECKBOX ITEM --}}
                                     <div class="absolute top-8 left-[4.5rem] z-10">
-                                        <input type="checkbox" value="{{ $q->id }}" x-model="selectedQuestions" class="question-checkbox w-5 h-5 rounded border-white/20 bg-slate-900 text-sky-500 focus:ring-sky-400 cursor-pointer shadow-sm">
+                                        <input type="checkbox" value="{{ $q->id }}" x-model="selectedQuestions" class="question-checkbox w-5 h-5 rounded border-slate-300 dark:border-white/20 text-sky-500 accent-sky-500 focus:ring-sky-400 cursor-pointer shadow-sm">
                                     </div>
 
                                     <div class="pl-20 sm:pl-24">
@@ -1298,10 +1298,10 @@
                                                 <span class="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 rounded-md">Multi-Jawaban (Akumulasi Poin)</span>
                                             </div>
                                             @foreach(['A','B','C','D','E'] as $opt)
-                                            <div class="flex gap-3 items-start">
+                                            <div class="flex gap-3 items-start p-2 rounded-xl transition-all" :class="Array.isArray(editState.complex_answers) && editState.complex_answers.includes('{{ $opt }}') ? 'bg-amber-500/10 ring-1 ring-amber-400/50' : ''">
                                                 <label class="cursor-pointer shrink-0 mt-2 flex flex-col items-center gap-1" title="Centang jika benar">
-                                                    <input type="checkbox" name="complex_answers[]" value="{{ $opt }}" x-model="editState.complex_answers" class="rounded bg-slate-800 border-white/20 text-amber-500 focus:ring-amber-400 h-5 w-5">
-                                                    <span class="text-[10px] font-bold text-slate-300">{{ $opt }}</span>
+                                                    <input type="checkbox" name="complex_answers[]" value="{{ $opt }}" x-model="editState.complex_answers" class="rounded border-slate-300 dark:border-white/20 text-amber-500 accent-amber-500 focus:ring-amber-400 h-5 w-5 cursor-pointer">
+                                                    <span class="text-[10px] font-black" :class="Array.isArray(editState.complex_answers) && editState.complex_answers.includes('{{ $opt }}') ? 'text-amber-600 dark:text-amber-300' : 'text-slate-500 dark:text-slate-300'">{{ $opt }}</span>
                                                 </label>
                                                 <div class="flex-1 space-y-2 min-w-0" x-data="{ optPreviewEdit: null, deleteOptImage: false }">
                                                     <div class="flex gap-2 min-w-0">
@@ -1408,11 +1408,13 @@
                                                     <div class="flex gap-4">
                                                         <label class="flex-1 cursor-pointer">
                                                             <input type="radio" name="correct_answer" value="A" x-model="editState.correct_answer" class="peer sr-only">
-                                                            <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-slate-300 text-center peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 transition">Benar</div>
+                                                            <div class="p-3 rounded-xl border text-center font-bold transition"
+                                                                 :class="editState.correct_answer === 'A' ? 'bg-emerald-500 border-emerald-500 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'">Benar</div>
                                                         </label>
                                                         <label class="flex-1 cursor-pointer">
                                                             <input type="radio" name="correct_answer" value="B" x-model="editState.correct_answer" class="peer sr-only">
-                                                            <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-slate-300 text-center peer-checked:bg-rose-500/20 peer-checked:border-rose-500 peer-checked:text-rose-300 transition">Salah</div>
+                                                            <div class="p-3 rounded-xl border text-center font-bold transition"
+                                                                 :class="editState.correct_answer === 'B' ? 'bg-rose-500 border-rose-500 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'">Salah</div>
                                                         </label>
                                                     </div>
                                                 </div>

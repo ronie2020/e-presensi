@@ -291,6 +291,16 @@ html:not(.dark) textarea {
     color: #0f172a !important;
 }
 
+/* Pastikan checkbox yang dicentang tetap jelas di Light Mode */
+html:not(.dark) input[type="checkbox"]:checked.text-amber-500 {
+    background-color: #f59e0b !important;
+    border-color: #d97706 !important;
+}
+html:not(.dark) input[type="checkbox"]:checked.text-sky-500 {
+    background-color: #0ea5e9 !important;
+    border-color: #0284c7 !important;
+}
+
 html:not(.dark) select {
     color-scheme: light;
 }
