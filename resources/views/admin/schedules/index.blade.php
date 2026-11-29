@@ -465,11 +465,28 @@
                                                             </button>
                                                         </form>
                                                     </td>
-                                                    <td class="px-4 py-3.5 text-right">
+                                                    <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                                                        <button type="button"
+                                                                @click="$dispatch('open-edit-session-modal', {
+                                                                    id: {{ $sess->id }},
+                                                                    session_name: @js($sess->session_name),
+                                                                    schedule_type: @js($sess->schedule_type),
+                                                                    day_name: @js($sess->day_name ?? 'Semua'),
+                                                                    special_date: @js($sess->special_date ? $sess->special_date->format('Y-m-d') : ''),
+                                                                    target_type: @js($sess->target_type),
+                                                                    target_value: @js((string) $sess->target_value),
+                                                                    start_in: @js(\Carbon\Carbon::parse($sess->start_in)->format('H:i')),
+                                                                    end_in: @js(\Carbon\Carbon::parse($sess->end_in)->format('H:i')),
+                                                                    start_out: @js(\Carbon\Carbon::parse($sess->start_out)->format('H:i')),
+                                                                    end_out: @js(\Carbon\Carbon::parse($sess->end_out)->format('H:i'))
+                                                                })"
+                                                                class="p-2 rounded-lg bg-slate-800 hover:bg-sky-600 text-sky-400 hover:text-white border border-white/10 transition mr-1" title="Edit Sesi">
+                                                            <i class="ph-bold ph-pencil-simple"></i>
+                                                        </button>
                                                         <form action="{{ route('schedules.sessions.destroy', $sess->id) }}" method="POST" onsubmit="return confirm('Hapus jadwal sesi ini?')" class="inline">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button type="submit" class="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/20 transition">
+                                                            <button type="submit" class="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/20 transition" title="Hapus Sesi">
                                                                 <i class="ph-bold ph-trash"></i>
                                                             </button>
                                                         </form>
@@ -525,6 +542,37 @@
                                 </label>
                             </form>
                         </div>
+
+                        {{-- Sub-Tab Switcher: Bel Harian vs Bel Ujian --}}
+                        <div x-data="{ bellSubTab: localStorage.getItem('bellSubTab') || 'regular' }"
+                             x-init="$watch('bellSubTab', v => localStorage.setItem('bellSubTab', v))"
+                             class="space-y-6">
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 p-2 rounded-2xl border border-white/10">
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" @click="bellSubTab = 'regular'"
+                                            :class="bellSubTab === 'regular' ? 'bg-[#0d52a1] text-white shadow-md border-sky-400/40' : 'text-slate-300 hover:bg-white/5 border-transparent'"
+                                            class="px-4 py-2.5 rounded-xl border text-xs font-black uppercase tracking-wider transition flex items-center gap-2">
+                                        <i class="ph-bold ph-bell"></i>
+                                        <span>Bel Harian (Reguler)</span>
+                                    </button>
+                                    <button type="button" @click="bellSubTab = 'exam'"
+                                            :class="bellSubTab === 'exam' ? 'bg-amber-600 text-white shadow-md border-amber-400/40' : 'text-slate-300 hover:bg-white/5 border-transparent'"
+                                            class="px-4 py-2.5 rounded-xl border text-xs font-black uppercase tracking-wider transition flex items-center gap-2">
+                                        <i class="ph-bold ph-exam"></i>
+                                        <span>Bel Ujian (Tanggal Khusus)</span>
+                                        @if(isset($examBells) && $examBells->where('is_active', true)->count() > 0)
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-white/20 text-white">{{ $examBells->where('is_active', true)->count() }}</span>
+                                        @endif
+                                    </button>
+                                </div>
+                                <span class="text-[11px] font-semibold text-slate-400 px-2">
+                                    Bel Ujian otomatis menggantikan Bel Harian di tanggal tersebut tanpa menghapus Bel Harian.
+                                </span>
+                            </div>
+
+                            {{-- SUB-TAB A: BEL HARIAN (REGULER) --}}
+                            <div x-show="bellSubTab === 'regular'" class="space-y-6">
 
                         {{-- Form Input Bel (Dengan Pilihan Hari) --}}
                         <form action="{{ route('schedules.learning.store') }}" method="POST" enctype="multipart/form-data" class="bg-slate-900/70 p-6 rounded-[2rem] border border-white/10 shadow-lg">
@@ -703,16 +751,153 @@
                                 </table>
                             </div>
                         </div>
+                            </div> {{-- End Sub-Tab Regular --}}
+
+                            {{-- SUB-TAB B: BEL UJIAN (BERDASARKAN TANGGAL KHUSUS) --}}
+                            <div x-show="bellSubTab === 'exam'" x-cloak class="space-y-6">
+                                <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/25 text-xs text-amber-200 font-semibold flex items-start gap-3">
+                                    <i class="ph-fill ph-info text-lg text-amber-400 shrink-0 mt-0.5"></i>
+                                    <span>Jadwal <strong>Bel Ujian</strong> diatur per tanggal tertentu. Pada tanggal yang memiliki Bel Ujian berstatus <strong>Aktif</strong>, Kiosk & Display otomatis memutar Bel Ujian dan menahan Bel Harian tanpa menghapus jadwal Bel Harian Anda.</span>
+                                </div>
+
+                                {{-- Form Tambah Bel Ujian --}}
+                                <form action="{{ route('schedules.learning.store') }}" method="POST" enctype="multipart/form-data" class="bg-slate-900/70 p-6 rounded-[2rem] border border-white/10 shadow-lg">
+                                    @csrf
+                                    <input type="hidden" name="bell_category" value="exam">
+                                    <div class="bg-slate-900 p-4 rounded-xl border border-white/10 shadow-sm space-y-4">
+                                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                                            <div class="sm:col-span-3">
+                                                <label class="block text-[10px] font-bold text-amber-300 uppercase mb-1.5 ml-1">Tanggal Ujian</label>
+                                                <input type="date" name="special_date" value="{{ old('special_date') }}" required
+                                                       class="w-full text-xs font-bold rounded-lg border-white/10 bg-slate-950 text-white focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 py-2.5 px-3">
+                                            </div>
+                                            <div class="sm:col-span-5">
+                                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1">Nama Sesi / Kegiatan Bel Ujian</label>
+                                                <input type="text" name="activity_name" placeholder="Cth: Bel Masuk Ruang Ujian, Mulai Sesi 1..." required
+                                                       class="w-full text-sm font-bold rounded-lg border-white/10 bg-slate-950 text-white placeholder-slate-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 py-2.5 px-3">
+                                            </div>
+                                            <div class="sm:col-span-2">
+                                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1">Jam Bunyi</label>
+                                                <input type="time" name="trigger_time" required
+                                                       class="w-full text-sm font-mono font-bold rounded-lg border-white/10 bg-slate-950 text-white focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 py-2.5 px-3">
+                                            </div>
+                                            <div class="sm:col-span-2">
+                                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1">Ulangi</label>
+                                                <select name="repeat_count" class="w-full text-xs font-bold rounded-lg border-white/10 bg-slate-950 text-white py-2.5 px-2.5 cursor-pointer">
+                                                    <option value="1">1x</option>
+                                                    <option value="2">2x</option>
+                                                    <option value="3">3x</option>
+                                                    <option value="4">4x</option>
+                                                    <option value="5">5x</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+                                            <div class="flex-1">
+                                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1">Audio Bel Ujian (MP3/WAV, Opsional)</label>
+                                                <input type="file" name="audio_file" accept=".mp3,.wav"
+                                                       class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30 bg-slate-950 rounded-lg border border-white/10">
+                                            </div>
+                                            <button type="submit" class="px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition flex items-center justify-center gap-2 shrink-0" style="color: #ffffff !important;">
+                                                <i class="ph-bold ph-plus-circle text-base"></i> Tambah Bel Ujian
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+
+                                {{-- Daftar Bel Ujian --}}
+                                <div class="bg-slate-900/70 rounded-[2rem] border border-white/10 overflow-hidden shadow-lg">
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full text-left border-collapse">
+                                            <thead>
+                                                <tr class="bg-slate-950/60 border-b border-white/10 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                                    <th class="px-5 py-4">Hari & Tanggal</th>
+                                                    <th class="px-5 py-4">Kegiatan Bel Ujian</th>
+                                                    <th class="px-5 py-4">Jam & Ulang</th>
+                                                    <th class="px-5 py-4 text-center">Audio</th>
+                                                    <th class="px-5 py-4 text-center">Status</th>
+                                                    <th class="px-5 py-4 text-right">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-white/10 text-xs font-bold text-slate-200">
+                                                @forelse($examBells ?? [] as $eb)
+                                                    <tr class="hover:bg-white/5 transition-colors">
+                                                        <td class="px-5 py-3.5 whitespace-nowrap">
+                                                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30 font-bold">
+                                                                {{ $eb->special_date ? \Carbon\Carbon::parse($eb->special_date)->translatedFormat('l, d M Y') : ($eb->day_type ?? '-') }}
+                                                            </span>
+                                                        </td>
+                                                        <td class="px-5 py-3.5 text-white">{{ $eb->activity_name }}</td>
+                                                        <td class="px-5 py-3.5 font-mono text-sky-300">
+                                                            {{ \Carbon\Carbon::parse($eb->trigger_time)->format('H:i') }} WIB
+                                                            <span class="ml-1 text-[10px] text-slate-400">({{ $eb->repeat_count ?? 1 }}x)</span>
+                                                        </td>
+                                                        <td class="px-5 py-3.5 text-center">
+                                                            @if($eb->audio_file)
+                                                                <audio controls class="h-7 w-40 mx-auto">
+                                                                    <source src="{{ asset('storage/' . $eb->audio_file) }}">
+                                                                </audio>
+                                                            @else
+                                                                <span class="text-slate-500 text-[11px]">Bawaan Sistem</span>
+                                                            @endif
+                                                        </td>
+                                                        <td class="px-5 py-3.5 text-center">
+                                                            <form action="{{ route('schedules.learning.toggle', $eb->id) }}" method="POST" class="inline">
+                                                                @csrf
+                                                                <button type="submit" class="px-2.5 py-1 rounded-full text-[10px] font-black border transition {{ ($eb->is_active ?? true) ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30 hover:bg-emerald-500/30' : 'bg-slate-700/50 text-slate-400 border-white/10 hover:bg-slate-700' }}">
+                                                                    {{ ($eb->is_active ?? true) ? 'Aktif' : 'Nonaktif' }}
+                                                                </button>
+                                                            </form>
+                                                        </td>
+                                                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                                            <button type="button"
+                                                                    @click="$dispatch('open-edit-bel-modal', {
+                                                                        id: {{ $eb->id }},
+                                                                        bell_category: 'exam',
+                                                                        special_date: @js($eb->special_date ?? ''),
+                                                                        day_type: @js($eb->day_type ?? 'Senin'),
+                                                                        activity_name: @js($eb->activity_name),
+                                                                        trigger_time: @js($eb->trigger_time),
+                                                                        repeat_count: {{ $eb->repeat_count ?? 1 }}
+                                                                    })"
+                                                                    class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-slate-800 text-sky-400 hover:bg-sky-600 hover:text-white transition-all border border-white/10 mr-1" title="Edit Bel Ujian">
+                                                                <i class="ph-bold ph-pencil-simple"></i>
+                                                            </button>
+                                                            <form action="{{ route('schedules.learning.destroy', $eb->id) }}" method="POST" id="delete-exambel-{{ $eb->id }}" class="inline">
+                                                                @csrf @method('DELETE')
+                                                                <button type="button" onclick="confirmDelete('delete-exambel-{{ $eb->id }}', 'Yakin ingin menghapus bel ujian ini?')" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-slate-800 text-rose-400 hover:bg-rose-500 hover:text-white transition-all border border-white/10" title="Hapus Bel Ujian">
+                                                                    <i class="ph-bold ph-trash"></i>
+                                                                </button>
+                                                            </form>
+                                                        </td>
+                                                    </tr>
+                                                @empty
+                                                    <tr>
+                                                        <td colspan="6" class="px-5 py-10 text-center text-slate-400 font-semibold text-sm">
+                                                            Belum ada jadwal Bel Ujian. Tambahkan tanggal ujian di form atas — Bel Harian Anda tetap aman tersimpan.
+                                                        </td>
+                                                    </tr>
+                                                @endforelse
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div> {{-- End Sub-Tab Exam --}}
+
+                        </div> {{-- End bellSubTab Wrapper --}}
 
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- Alpine Component: Edit Bel Modal --}}
+        {{-- Alpine Component: Edit Bel Modal (Reguler & Ujian) --}}
         <div x-data="{
                 showModal: false,
                 editId: '',
+                editCategory: 'regular',
+                editSpecialDate: '',
                 editDay: 'Senin',
                 editName: '',
                 editTime: '',
@@ -722,6 +907,8 @@
             @open-edit-bel-modal.window="
                 showModal = true;
                 editId = $event.detail.id;
+                editCategory = $event.detail.bell_category ?? 'regular';
+                editSpecialDate = $event.detail.special_date ?? '';
                 editDay = $event.detail.day_type ?? 'Senin';
                 editName = $event.detail.activity_name;
                 editTime = $event.detail.trigger_time.substring(0, 5);
@@ -741,7 +928,7 @@
                          x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                          class="inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-[#021124] text-white shadow-2xl rounded-[2rem] border border-white/10">
                         <div class="flex items-center justify-between mb-5">
-                            <h3 class="text-lg font-black text-white">Edit Jadwal Bel</h3>
+                            <h3 class="text-lg font-black text-white" x-text="editCategory === 'exam' ? 'Edit Jadwal Bel Ujian' : 'Edit Jadwal Bel'"></h3>
                             <button @click="showModal = false" class="text-slate-400 hover:text-white transition-colors">
                                 <i class="ph-bold ph-x text-xl"></i>
                             </button>
@@ -749,10 +936,15 @@
                         <form :action="formAction" method="POST" enctype="multipart/form-data">
                             @csrf
                             @method('PUT')
+                            <input type="hidden" name="bell_category" :value="editCategory">
                             <div class="space-y-4">
-                                <div>
+                                <div x-show="editCategory === 'exam'">
+                                    <label class="block text-[10px] font-bold text-amber-300 uppercase mb-2 ml-1">Tanggal Ujian</label>
+                                    <input type="date" name="special_date" x-model="editSpecialDate" :required="editCategory === 'exam'" :disabled="editCategory !== 'exam'" class="w-full text-sm font-bold rounded-lg border-white/10 focus:border-amber-400 py-2.5 bg-slate-900 text-white [color-scheme:dark]">
+                                </div>
+                                <div x-show="editCategory !== 'exam'">
                                     <label class="block text-[10px] font-bold text-sky-300 uppercase mb-2 ml-1">Hari</label>
-                                    <select name="day_type" x-model="editDay" required class="w-full text-sm font-bold rounded-lg border-white/10 focus:border-sky-400 py-2.5 bg-slate-900 text-white [color-scheme:dark]">
+                                    <select name="day_type" x-model="editDay" :required="editCategory !== 'exam'" :disabled="editCategory === 'exam'" class="w-full text-sm font-bold rounded-lg border-white/10 focus:border-sky-400 py-2.5 bg-slate-900 text-white [color-scheme:dark]">
                                         <option value="Senin" class="bg-slate-900 text-white">Senin</option>
                                         <option value="Selasa" class="bg-slate-900 text-white">Selasa</option>
                                         <option value="Rabu" class="bg-slate-900 text-white">Rabu</option>
@@ -797,6 +989,135 @@
             </div>
         </div>
         {{-- End Edit Bel Modal --}}
+
+        {{-- Alpine Component: Edit Sesi Modal --}}
+        <div x-data="{
+                showSessModal: false,
+                sessId: '',
+                sessName: '',
+                sessSchedType: 'regular',
+                sessDayName: 'Semua',
+                sessSpecialDate: '',
+                sessTargetType: 'grade',
+                sessTargetValue: '7',
+                sessStartIn: '',
+                sessEndIn: '',
+                sessStartOut: '',
+                sessEndOut: '',
+                sessAction: ''
+            }"
+            @open-edit-session-modal.window="
+                showSessModal = true;
+                sessId = $event.detail.id;
+                sessName = $event.detail.session_name;
+                sessSchedType = $event.detail.schedule_type;
+                sessDayName = $event.detail.day_name || 'Semua';
+                sessSpecialDate = $event.detail.special_date || '';
+                sessTargetType = $event.detail.target_type;
+                sessTargetValue = String($event.detail.target_value);
+                sessStartIn = $event.detail.start_in;
+                sessEndIn = $event.detail.end_in;
+                sessStartOut = $event.detail.start_out;
+                sessEndOut = $event.detail.end_out;
+                sessAction = '{{ url('schedules/sessions') }}/' + sessId;
+            "
+        >
+            <div x-show="showSessModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto">
+                <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+                    <div x-show="showSessModal" @click="showSessModal = false" class="fixed inset-0 transition-opacity bg-slate-950/80 backdrop-blur-md"></div>
+
+                    <div x-show="showSessModal" class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-[#021124] text-white shadow-2xl rounded-[2rem] border border-white/10 relative z-10">
+                        <div class="flex items-center justify-between mb-5">
+                            <h3 class="text-lg font-black text-white">Edit Jadwal Sesi / Shift</h3>
+                            <button type="button" @click="showSessModal = false" class="text-slate-400 hover:text-white transition-colors">
+                                <i class="ph-bold ph-x text-xl"></i>
+                            </button>
+                        </div>
+                        <form :action="sessAction" method="POST" class="space-y-4">
+                            @csrf
+                            @method('PUT')
+                            <div>
+                                <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1.5 ml-1">Nama Sesi</label>
+                                <input type="text" name="session_name" x-model="sessName" required class="w-full text-sm font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3.5">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1.5 ml-1">Jenis Jadwal</label>
+                                    <select name="schedule_type" x-model="sessSchedType" class="w-full text-xs font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3">
+                                        <option value="regular">Reguler (Berulang)</option>
+                                        <option value="special">Khusus (Tanggal)</option>
+                                    </select>
+                                </div>
+                                <div x-show="sessSchedType === 'regular'">
+                                    <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1.5 ml-1">Berlaku Hari</label>
+                                    <select name="day_name" x-model="sessDayName" :disabled="sessSchedType !== 'regular'" class="w-full text-xs font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3">
+                                        <option value="Semua">Semua Hari</option>
+                                        <option value="Senin">Senin</option>
+                                        <option value="Selasa-Kamis">Selasa - Kamis</option>
+                                        <option value="Jumat">Jumat</option>
+                                    </select>
+                                </div>
+                                <div x-show="sessSchedType === 'special'">
+                                    <label class="block text-[10px] font-bold text-amber-300 uppercase mb-1.5 ml-1">Tanggal Khusus</label>
+                                    <input type="date" name="special_date" x-model="sessSpecialDate" :disabled="sessSchedType !== 'special'" class="w-full text-xs font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3 [color-scheme:dark]">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1.5 ml-1">Target Siswa</label>
+                                    <select name="target_type" x-model="sessTargetType" class="w-full text-xs font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3">
+                                        <option value="grade">Per Tingkat (7/8/9)</option>
+                                        <option value="class">Per Kelas Spesifik</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1.5 ml-1">Pilih Tingkat / Kelas</label>
+                                    <select x-show="sessTargetType === 'grade'" :disabled="sessTargetType !== 'grade'" name="target_value" x-model="sessTargetValue" class="w-full text-xs font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3">
+                                        <option value="7">Semua Kelas 7</option>
+                                        <option value="8">Semua Kelas 8</option>
+                                        <option value="9">Semua Kelas 9</option>
+                                    </select>
+                                    <select x-show="sessTargetType === 'class'" :disabled="sessTargetType !== 'class'" name="target_value" x-model="sessTargetValue" class="w-full text-xs font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3">
+                                        @foreach($classes ?? [] as $cls)
+                                            <option value="{{ $cls->id }}">{{ $cls->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-emerald-300 uppercase mb-1 ml-1">Buka Masuk</label>
+                                    <input type="time" name="start_in" x-model="sessStartIn" required class="w-full text-xs font-mono font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3 [color-scheme:dark]">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-amber-300 uppercase mb-1 ml-1">Batas Tepat Waktu</label>
+                                    <input type="time" name="end_in" x-model="sessEndIn" required class="w-full text-xs font-mono font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3 [color-scheme:dark]">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1 ml-1">Mulai Pulang</label>
+                                    <input type="time" name="start_out" x-model="sessStartOut" required class="w-full text-xs font-mono font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3 [color-scheme:dark]">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-rose-300 uppercase mb-1 ml-1">Tutup Pulang</label>
+                                    <input type="time" name="end_out" x-model="sessEndOut" required class="w-full text-xs font-mono font-bold rounded-xl border-white/15 bg-slate-900 text-white py-2.5 px-3 [color-scheme:dark]">
+                                </div>
+                            </div>
+
+                            <div class="mt-6 flex justify-end gap-3 pt-2">
+                                <button type="button" @click="showSessModal = false" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl transition-all text-sm border border-white/10">Batal</button>
+                                <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-[#0d52a1] to-sky-600 hover:from-sky-600 hover:to-[#0d52a1] text-white font-bold rounded-xl transition-all shadow-md text-sm inline-flex items-center gap-2 border border-sky-400/30" style="color: #ffffff !important;">
+                                    <i class="ph-bold ph-floppy-disk"></i> Simpan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {{-- End Edit Sesi Modal --}}
 
     </div>
 

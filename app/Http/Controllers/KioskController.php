@@ -28,13 +28,10 @@ class KioskController extends Controller
         $isHoliday = (bool) ($todaySpecial->is_holiday ?? false);
         $holidayReason = $todaySpecial->description ?? null;
 
-        // --- Tarik data jadwal bel dari database, HANYA untuk hari ini & kalau bukan hari libur ---
+        // --- Tarik data jadwal bel dari database (Prioritaskan Bel Ujian tanggal hari ini jika ada) ---
         $learningSchedules = collect();
         if (!$isHoliday) {
-            $learningSchedules = DB::table('learning_schedules')
-                ->where('day_type', $todayName)
-                ->orderBy('trigger_time', 'asc')
-                ->get();
+            $learningSchedules = ScheduleController::getBellsForDate($today);
         }
         
         // Kirimkan variabel ke halaman view (Kiosk)

@@ -491,6 +491,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/schedules/special', [ScheduleController::class, 'storeSpecial'])->name('schedules.special.store');
     Route::delete('/schedules/special/{schedule}', [ScheduleController::class, 'destroySpecial'])->name('schedules.special.destroy');
     Route::post('/schedules/sessions', [ScheduleController::class, 'storeSession'])->name('schedules.sessions.store');
+    Route::put('/schedules/sessions/{id}', [ScheduleController::class, 'updateSession'])->name('schedules.sessions.update');
     Route::post('/schedules/sessions/{id}/toggle', [ScheduleController::class, 'toggleSession'])->name('schedules.sessions.toggle');
     Route::delete('/schedules/sessions/{id}', [ScheduleController::class, 'destroySession'])->name('schedules.sessions.destroy');
 
@@ -502,6 +503,7 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/schedules/learning/{id}', [ScheduleController::class, 'destroyLearning'])->name('schedules.learning.destroy');
     Route::post('/schedules/learning/settings', [ScheduleController::class, 'updateSettings'])->name('schedules.learning.settings');
+    Route::post('/schedules/learning/{id}/toggle', [ScheduleController::class, 'toggleLearning'])->name('schedules.learning.toggle');
     Route::put('/schedules/learning/{id}', [ScheduleController::class, 'updateLearning'])->name('schedules.learning.update');
 
     // =========================================================================

@@ -38,13 +38,10 @@ class DisplayController extends Controller
         $isHoliday = (bool) ($todaySpecial->is_holiday ?? false);
         $holidayReason = $todaySpecial->description ?? null;
 
-        // 2. Jadwal Bel & Jam Pembelajaran
+        // 2. Jadwal Bel & Jam Pembelajaran (Prioritaskan Bel Ujian tanggal hari ini jika ada)
         $schedules = collect();
         if (!$isHoliday) {
-            $schedules = DB::table('learning_schedules')
-                ->where('day_type', $todayName)
-                ->orderBy('trigger_time', 'asc')
-                ->get();
+            $schedules = ScheduleController::getBellsForDate($today);
         }
 
         // 3. Guru Piket Hari Ini
