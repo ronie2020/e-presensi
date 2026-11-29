@@ -35,7 +35,8 @@ class LmsAssignmentController extends Controller
             ->with(['subject', 'schoolClass'])
             ->withCount('submissions')
             ->latest()
-            ->paginate(10);
+            ->paginate(12)
+            ->withQueryString();
 
         // 3. Tambahkan info bulk & label akurat
         foreach ($assignments as $assignment) {

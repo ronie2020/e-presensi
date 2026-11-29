@@ -112,30 +112,30 @@
 
                                 {{-- Top Badges Overlay --}}
                                 <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
-                                    <span class="px-2.5 py-1 rounded-lg bg-[#021124]/85 backdrop-blur-md text-sky-300 border border-white/20 text-[10px] font-black uppercase tracking-wider shadow-md truncate max-w-[170px]">
-                                        <i class="ph-fill ph-book-bookmark text-sky-400 mr-1"></i>{{ $task->subject->name ?? 'Mata Pelajaran' }}
+                                    <span class="px-2.5 py-1 rounded-lg backdrop-blur-md border text-[10px] font-black uppercase tracking-wider shadow-md truncate max-w-[170px]" style="background-color: rgba(2, 17, 36, 0.88) !important; color: #7dd3fc !important; border-color: rgba(255, 255, 255, 0.2) !important;">
+                                        <i class="ph-fill ph-book-bookmark mr-1" style="color: #38bdf8 !important;"></i>{{ $task->subject->name ?? 'Mata Pelajaran' }}
                                     </span>
-                                    <span class="px-2.5 py-1 rounded-lg bg-slate-900/85 backdrop-blur-md border border-white/20 text-slate-200 text-[10px] font-bold shadow-md flex items-center gap-1.5 shrink-0">
-                                        <i class="ph-bold {{ $iconType }} text-sky-400"></i>
-                                        {{ $labelType }}
+                                    <span class="px-2.5 py-1 rounded-lg backdrop-blur-md border text-[10px] font-bold shadow-md flex items-center gap-1.5 shrink-0" style="background-color: rgba(15, 23, 42, 0.88) !important; color: #f8fafc !important; border-color: rgba(255, 255, 255, 0.22) !important;">
+                                        <i class="ph-bold {{ $iconType }}" style="color: #38bdf8 !important;"></i>
+                                        <span style="color: #f8fafc !important;">{{ $labelType }}</span>
                                     </span>
                                 </div>
 
                                 {{-- Bottom Badges Overlay --}}
                                 <div class="absolute bottom-2.5 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-slate-300 text-[10px] font-semibold border border-white/10 truncate max-w-[180px]" title="{{ $task->classes_list ?? '' }}">
-                                        <i class="ph-fill ph-users text-sky-400 shrink-0"></i>
-                                        <span class="truncate">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md backdrop-blur-md text-[10px] font-semibold border truncate max-w-[180px]" style="background-color: rgba(2, 17, 36, 0.82) !important; color: #e2e8f0 !important; border-color: rgba(255, 255, 255, 0.16) !important;" title="{{ $task->classes_list ?? '' }}">
+                                        <i class="ph-fill ph-users shrink-0" style="color: #38bdf8 !important;"></i>
+                                        <span class="truncate" style="color: #e2e8f0 !important;">
                                             {{ $task->target_badge_label ?? ($task->schoolClass->name ?? 'Semua') }}
                                         </span>
                                     </span>
 
                                     @if($isExpired)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/80 backdrop-blur-md border border-slate-400/20 text-slate-300 text-[9px] font-black shadow-sm shrink-0">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md backdrop-blur-md border text-[9px] font-black shadow-sm shrink-0" style="background-color: rgba(15, 23, 42, 0.88) !important; color: #cbd5e1 !important; border-color: rgba(148, 163, 184, 0.3) !important;">
                                             <i class="ph-bold ph-lock-key"></i> Ditutup
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-900/80 backdrop-blur-md border border-emerald-400/30 text-emerald-300 text-[9px] font-black animate-pulse shadow-sm shrink-0">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md backdrop-blur-md border text-[9px] font-black animate-pulse shadow-sm shrink-0" style="background-color: rgba(6, 78, 59, 0.9) !important; color: #6ee7b7 !important; border-color: rgba(52, 211, 153, 0.35) !important;">
                                             <i class="ph-bold ph-clock"></i> Aktif
                                         </span>
                                     @endif
@@ -222,9 +222,16 @@
                 </div>
 
                 {{-- Pagination --}}
-                <div class="mt-10 animate-enter flex justify-center" style="animation-delay: 500ms">
-                    {{ $assignments->links() }}
-                </div>
+                @if($assignments->total() > 0)
+                    <div class="mt-8 animate-enter px-4 py-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4" style="animation-delay: 500ms">
+                        <p class="text-xs font-semibold text-slate-400">
+                            Menampilkan <span class="font-bold text-white">{{ $assignments->firstItem() ?? 0 }}</span>–<span class="font-bold text-white">{{ $assignments->lastItem() ?? 0 }}</span> dari <span class="font-bold text-white">{{ $assignments->total() }}</span> tugas
+                        </p>
+                        <div>
+                            {{ $assignments->links() }}
+                        </div>
+                    </div>
+                @endif
             @else
                 {{-- Empty State --}}
                 <div class="animate-enter bg-gradient-to-b from-[#031d3d]/60 via-[#021124]/70 to-[#020b18] rounded-[2.5rem] border-2 border-dashed border-white/15 p-16 flex flex-col items-center justify-center text-center group hover:border-sky-400/40 transition-colors" style="animation-delay: 200ms">

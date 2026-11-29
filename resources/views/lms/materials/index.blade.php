@@ -151,18 +151,13 @@
                                             default => ['bg' => 'from-sky-600 via-indigo-800 to-[#021124]', 'icon' => 'ph-book-open-text']
                                         };
                                     @endphp
-                                    <div class="w-full h-full bg-gradient-to-br {{ $gradientTheme['bg'] }} p-4 flex flex-col justify-between relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
+                                    <div class="w-full h-full bg-gradient-to-br {{ $gradientTheme['bg'] }} p-4 pt-12 flex flex-col justify-end relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
                                         <div class="absolute -right-6 -bottom-6 text-white/10 text-8xl pointer-events-none">
                                             <i class="ph-duotone {{ $gradientTheme['icon'] }}"></i>
                                         </div>
-                                        <div class="flex items-center justify-between relative z-10">
-                                            <span class="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-base text-white">
-                                                <i class="ph-bold {{ $gradientTheme['icon'] }}"></i>
-                                            </span>
-                                            <span class="text-[9px] font-black tracking-widest text-white/70 uppercase">MODUL DIGITAL</span>
-                                        </div>
-                                        <div class="relative z-10">
-                                            <p class="text-[11px] font-black text-white/90 uppercase tracking-widest">{{ $material->subject->name ?? 'Mata Pelajaran' }}</p>
+                                        <div class="relative z-10 flex items-center justify-between gap-2">
+                                            <p class="text-[11px] font-black uppercase tracking-widest truncate" style="color: rgba(255, 255, 255, 0.92) !important;">{{ $material->subject->name ?? 'Mata Pelajaran' }}</p>
+                                            <span class="text-[9px] font-black tracking-widest uppercase shrink-0" style="color: rgba(255, 255, 255, 0.72) !important;">MODUL DIGITAL</span>
                                         </div>
                                         <div class="absolute inset-0 bg-gradient-to-t from-[#021124] via-transparent to-transparent"></div>
                                     </div>
@@ -170,16 +165,16 @@
 
                                 {{-- Badges Overlay di atas Cover --}}
                                 <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
-                                    <span class="px-2.5 py-1 rounded-lg bg-[#021124]/85 backdrop-blur-md text-sky-300 border border-white/20 text-[10px] font-black uppercase tracking-wider shadow-md truncate max-w-[170px]">
-                                        <i class="ph-fill ph-book-bookmark text-sky-400 mr-1"></i>{{ $material->subject->name ?? 'Mapel Umum' }}
+                                    <span class="px-2.5 py-1 rounded-lg backdrop-blur-md border text-[10px] font-black uppercase tracking-wider shadow-md truncate max-w-[170px]" style="background-color: rgba(2, 17, 36, 0.88) !important; color: #7dd3fc !important; border-color: rgba(255, 255, 255, 0.2) !important;">
+                                        <i class="ph-fill ph-book-bookmark mr-1" style="color: #38bdf8 !important;"></i>{{ $material->subject->name ?? 'Mapel Umum' }}
                                     </span>
                                     <div class="flex items-center gap-1 shrink-0">
-                                        <span class="px-2.5 py-1 rounded-lg bg-slate-900/85 backdrop-blur-md border border-white/20 text-slate-200 text-[10px] font-bold shadow-md flex items-center gap-1">
-                                            <i class="ph-bold {{ $typeConfig['icon'] }} text-sky-400"></i>
-                                            {{ $typeConfig['label'] }}
+                                        <span class="px-2.5 py-1 rounded-lg backdrop-blur-md border text-[10px] font-bold shadow-md flex items-center gap-1" style="background-color: rgba(15, 23, 42, 0.88) !important; color: #f8fafc !important; border-color: rgba(255, 255, 255, 0.22) !important;">
+                                            <i class="ph-bold {{ $typeConfig['icon'] }}" style="color: #38bdf8 !important;"></i>
+                                            <span style="color: #f8fafc !important;">{{ $typeConfig['label'] }}</span>
                                         </span>
                                         @if($material->attachments->count() > 1)
-                                            <span class="px-1.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 text-[9px] font-bold text-slate-300 shadow-md">
+                                            <span class="px-1.5 py-1 rounded-lg backdrop-blur-md border text-[9px] font-bold shadow-md" style="background-color: rgba(2, 17, 36, 0.88) !important; color: #e2e8f0 !important; border-color: rgba(255, 255, 255, 0.2) !important;">
                                                 +{{ $material->attachments->count() - 1 }}
                                             </span>
                                         @endif
@@ -274,9 +269,16 @@
                 </div>
 
                 {{-- Pagination --}}
-                <div class="mt-10 animate-enter px-4 flex justify-center" style="animation-delay: 500ms">
-                    {{ $materials->links() }}
-                </div>
+                @if($materials->total() > 0)
+                    <div class="mt-8 animate-enter px-4 py-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4" style="animation-delay: 500ms">
+                        <p class="text-xs font-semibold text-slate-400">
+                            Menampilkan <span class="font-bold text-white">{{ $materials->firstItem() ?? 0 }}</span>–<span class="font-bold text-white">{{ $materials->lastItem() ?? 0 }}</span> dari <span class="font-bold text-white">{{ $materials->total() }}</span> materi
+                        </p>
+                        <div>
+                            {{ $materials->links() }}
+                        </div>
+                    </div>
+                @endif
             @else
                 {{-- Empty State --}}
                 <div class="animate-enter bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] rounded-[2.5rem] border-2 border-dashed border-white/10 p-16 flex flex-col items-center justify-center text-center group hover:border-sky-400/50 transition-colors backdrop-blur-xl" style="animation-delay: 200ms">

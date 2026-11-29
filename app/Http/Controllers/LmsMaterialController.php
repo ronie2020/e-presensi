@@ -41,7 +41,7 @@ class LmsMaterialController extends Controller
             ->with(['subject', 'schoolClass', 'attachments']) 
             ->withCount('discussions')
             ->latest()
-            ->paginate(10)
+            ->paginate(12)
             ->withQueryString(); 
 
         foreach ($materials as $material) {
