@@ -30,12 +30,15 @@
 
             <div class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] rounded-[2.5rem] shadow-2xl border border-white/10 overflow-hidden relative">
                 
-                <div class="bg-gradient-to-r from-[#031d3d] via-[#021124] to-[#020b18] p-8 text-white relative overflow-hidden border-b border-white/10">
+                <div class="bg-gradient-to-br from-[#0d52a1]/85 via-[#031d3d]/90 to-[#021124]/95 p-8 !text-white relative overflow-hidden border-b border-white/20">
                     <div class="absolute -right-6 -top-6 text-white/5 text-9xl pointer-events-none mix-blend-overlay">
                         <i class="ph-fill ph-pencil-circle"></i>
                     </div>
-                    <h2 class="text-3xl font-black relative z-10">Edit Data Buku</h2>
-                    <p class="text-slate-300 text-sm font-semibold relative z-10 mt-2">Perbarui informasi detail buku dan inventaris.</p>
+                    <div class="relative z-10 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 !text-sky-300 text-[10px] font-bold uppercase tracking-widest mb-3 backdrop-blur-md">
+                        <i class="ph-fill ph-pencil-simple"></i> Edit Katalog
+                    </div>
+                    <h2 class="text-3xl font-black relative z-10 !text-white">Edit Data Buku</h2>
+                    <p class="!text-slate-200 text-sm font-semibold relative z-10 mt-2">Perbarui informasi detail buku dan inventaris.</p>
                 </div>
 
                 <div class="p-8">

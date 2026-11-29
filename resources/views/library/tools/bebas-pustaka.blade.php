@@ -13,17 +13,17 @@
 
             <div class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] rounded-[2.5rem] shadow-2xl border border-white/10 overflow-hidden relative backdrop-blur-xl">
                 
-                <div class="bg-gradient-to-r from-sky-900/40 via-blue-900/20 to-slate-900/40 p-8 text-white relative overflow-hidden border-b border-white/10">
-                    <div class="absolute -right-6 -top-6 text-white/5 text-9xl pointer-events-none">
+                <div class="bg-gradient-to-br from-[#0d52a1]/85 via-[#031d3d]/90 to-[#021124]/95 p-8 !text-white relative overflow-hidden border-b border-white/20">
+                    <div class="absolute -right-6 -top-6 text-white/10 text-9xl pointer-events-none">
                         <i class="ph-fill ph-certificate"></i>
                     </div>
                     <div class="relative z-10 flex items-center gap-3 mb-2">
-                        <span class="px-3 py-1 bg-sky-500/20 text-sky-300 rounded-lg text-[10px] font-black uppercase tracking-widest border border-sky-500/30 backdrop-blur-md shadow-sm">
+                        <span class="px-3 py-1 bg-white/10 !text-sky-300 rounded-lg text-[10px] font-black uppercase tracking-widest border border-white/20 backdrop-blur-md shadow-sm">
                             Administrasi Kelulusan
                         </span>
                     </div>
-                    <h2 class="text-3xl font-black relative z-10 tracking-tight text-white">Cek Bebas Pustaka</h2>
-                    <p class="text-slate-300 text-sm font-semibold relative z-10 mt-2 max-w-xl leading-relaxed">
+                    <h2 class="text-3xl font-black relative z-10 tracking-tight !text-white">Cek Bebas Pustaka</h2>
+                    <p class="!text-slate-200 text-sm font-semibold relative z-10 mt-2 max-w-xl leading-relaxed">
                         Periksa status pinjaman siswa sebelum menerbitkan Surat Keterangan Bebas Perpustakaan.
                     </p>
                 </div>

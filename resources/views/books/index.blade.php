@@ -5,7 +5,7 @@
 
         {{-- HERO SECTION --}}
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10 relative z-10">                
-            <div class="relative rounded-[2.5rem] bg-gradient-to-r from-[#031d3d] to-[#021124] p-8 sm:p-10 text-white shadow-2xl overflow-hidden border border-white/10 group">
+            <div class="relative rounded-[2.5rem] bg-gradient-to-br from-[#0d52a1]/85 via-[#031d3d]/90 to-[#021124]/95 p-8 sm:p-10 text-white shadow-2xl overflow-hidden border border-white/20 group">
                 
                 {{-- Background Decorations --}}
                 <div class="absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] pointer-events-none mix-blend-overlay"></div>
@@ -25,10 +25,10 @@
                         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-sky-400 text-[10px] font-bold uppercase tracking-widest mb-4 backdrop-blur-sm shadow-sm">
                             <i class="ph-fill ph-books"></i> Katalog Perpustakaan
                         </div>
-                        <h1 class="text-3xl md:text-4xl font-black tracking-tight mb-3 flex items-center gap-3 text-white leading-tight">
+                        <h1 class="text-3xl md:text-4xl font-black tracking-tight mb-3 flex items-center gap-3 !text-white leading-tight">
                             Koleksi Buku
                         </h1>
-                        <p class="text-slate-300 text-sm md:text-base font-semibold leading-relaxed max-w-lg">
+                        <p class="!text-slate-200 text-sm md:text-base font-semibold leading-relaxed max-w-lg">
                             Kelola inventaris buku perpustakaan, pantau ketersediaan stok, dan baca koleksi E-Book digital.
                         </p>
                     </div>
@@ -36,11 +36,11 @@
                     {{-- Stats Cards --}}
                     <div class="flex flex-row md:flex-col lg:flex-row gap-4 w-full md:w-auto">
                         <div class="bg-slate-900/80 backdrop-blur-md px-6 py-5 rounded-2xl border border-white/10 shadow-sm flex-1 md:flex-none min-w-[140px] text-center md:text-left hover:bg-slate-900 transition-colors">
-                            <div class="flex items-center justify-center md:justify-start gap-2 mb-1 text-sky-400">
+                            <div class="flex items-center justify-center md:justify-start gap-2 mb-1 !text-sky-300">
                                 <i class="ph-duotone ph-book-open-text text-lg"></i>
-                                <span class="text-[10px] font-bold uppercase tracking-wider">Total Judul</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider !text-sky-300">Total Judul</span>
                             </div>
-                            <span class="block text-3xl font-black text-white tracking-tight">{{ $books->total() }}</span>
+                            <span class="block text-3xl font-black !text-white tracking-tight">{{ $books->total() }}</span>
                         </div>
                     </div>
 

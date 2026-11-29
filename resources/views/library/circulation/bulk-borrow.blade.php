@@ -109,17 +109,17 @@
 
             <div class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] rounded-[2.5rem] shadow-2xl border border-white/10 overflow-hidden relative">
                 
-                <div class="bg-gradient-to-r from-[#031d3d] to-[#021124] p-8 text-white relative overflow-hidden border-b border-white/10">
+                <div class="bg-gradient-to-br from-[#0d52a1]/85 via-[#031d3d]/90 to-[#021124]/95 p-8 !text-white relative overflow-hidden border-b border-white/10">
                     <div class="absolute -right-6 -top-6 text-white/5 text-9xl pointer-events-none">
                         <i class="ph-fill ph-barcode"></i>
                     </div>
                     <div class="relative z-10 flex items-center gap-3 mb-2">
-                        <span class="px-3 py-1 bg-sky-500/20 rounded-lg text-[10px] font-black uppercase tracking-widest border border-sky-500/30 text-sky-400">
+                        <span class="px-3 py-1 bg-sky-500/20 rounded-lg text-[10px] font-black uppercase tracking-widest border border-sky-500/30 !text-sky-300">
                             Mode Pindai Eksemplar
                         </span>
                     </div>
-                    <h2 class="text-3xl font-black relative z-10 tracking-tight text-white">Distribusi Buku Paket</h2>
-                    <p class="text-slate-300 text-sm font-semibold relative z-10 mt-2 max-w-xl leading-relaxed">
+                    <h2 class="text-3xl font-black relative z-10 tracking-tight !text-white">Distribusi Buku Paket</h2>
+                    <p class="!text-slate-200 text-sm font-semibold relative z-10 mt-2 max-w-xl leading-relaxed">
                         Pindai barcode unik dari stiker masing-masing fisik buku dan pasangkan dengan nama siswa. Ini mencegah siswa menukar buku saat pengembalian.
                     </p>
                 </div>

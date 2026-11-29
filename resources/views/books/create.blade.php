@@ -30,12 +30,15 @@
             @endif
 
             {{-- HEADER HALAMAN (ELEVATED THEME) --}}
-            <div class="bg-gradient-to-r from-[#031d3d] via-[#021124] to-[#020b18] rounded-[2.5rem] p-8 mb-8 text-white shadow-2xl relative overflow-hidden border border-white/10">
+            <div class="bg-gradient-to-br from-[#0d52a1]/85 via-[#031d3d]/90 to-[#021124]/95 rounded-[2.5rem] p-8 mb-8 !text-white shadow-2xl relative overflow-hidden border border-white/20">
                 <div class="absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] pointer-events-none mix-blend-overlay"></div>
-                <div class="absolute top-0 right-0 w-64 h-64 bg-sky-500/10 rounded-full blur-[60px] translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+                <div class="absolute top-0 right-0 w-64 h-64 bg-sky-500/20 rounded-full blur-[60px] translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
                 <div class="relative z-10">
-                    <h1 class="text-3xl font-black tracking-tight mb-2">Tambah Buku Baru</h1>
-                    <p class="text-slate-300 text-sm max-w-xl leading-relaxed font-semibold">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 !text-sky-300 text-[10px] font-bold uppercase tracking-widest mb-3 backdrop-blur-md">
+                        <i class="ph-fill ph-book-bookmark"></i> Input Katalog
+                    </div>
+                    <h1 class="text-3xl font-black tracking-tight mb-2 !text-white">Tambah Buku Baru</h1>
+                    <p class="!text-slate-200 text-sm max-w-xl leading-relaxed font-semibold">
                         Masukkan identitas buku induk. Sistem akan otomatis memproduksi barcode untuk masing-masing fisik buku sesuai jumlah yang Anda tentukan.
                     </p>
                 </div>
