@@ -250,8 +250,11 @@
                                 class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-elevate-dark focus:ring-elevate-primary focus:border-elevate-primary transition-all placeholder:text-slate-400 placeholder:font-medium">
                         </div>
 
-                         <div class="flex gap-2 w-full md:w-auto shrink-0">
-                             <span class="px-4 py-2.5 rounded-xl bg-elevate-soft border border-elevate-accent/30 text-elevate-primary text-[10px] font-black uppercase tracking-wider flex-1 text-center whitespace-nowrap shadow-sm">
+                         <div class="flex flex-wrap gap-2 w-full md:w-auto shrink-0">
+                             <button type="button" onclick="selectUngradedHabits()" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm">
+                                <i class="ph-bold ph-checks"></i> Pilih Belum Dinilai
+                             </button>
+                             <span class="px-4 py-2.5 rounded-xl bg-elevate-soft border border-elevate-accent/30 text-elevate-primary text-[10px] font-black uppercase tracking-wider text-center whitespace-nowrap shadow-sm">
                                 Kelas: {{ $classes->find($classId)->name ?? '-' }}
                              </span>
                          </div>
@@ -262,7 +265,10 @@
                     <table class="w-full text-left" id="studentsTable">
                         <thead class="bg-slate-50 text-slate-400 uppercase text-[10px] font-black tracking-widest border-b border-slate-100">
                             <tr>
-                                <th class="px-6 md:px-8 py-5">Profil Siswa</th>
+                                <th class="pl-6 pr-2 py-5 w-10 text-center">
+                                    <input type="checkbox" id="checkAllTableHabits" onchange="toggleAllVisibleHabits(this.checked)" class="rounded border-slate-300 text-elevate-primary focus:ring-elevate-primary w-4 h-4 cursor-pointer" title="Pilih semua yang tampil">
+                                </th>
+                                <th class="px-4 md:px-6 py-5">Profil Siswa</th>
                                 <th class="px-6 py-5 text-center">Status Jurnal</th>
                                 <th class="px-6 py-5 text-center">Waktu Masuk</th>
                                 <th class="px-6 py-5 text-center">Makan (MBG)</th>
@@ -280,7 +286,17 @@
                                 @endphp
 
                                 <tr class="hover:bg-slate-50/80 transition-colors group student-row" data-status="{{ $rowStatus }}">
-                                    <td class="px-6 md:px-8 py-4">
+                                    <td class="pl-6 pr-2 py-4 text-center">
+                                        @if($student->habit_data)
+                                            <input type="checkbox" value="{{ $student->habit_data->id }}"
+                                                   data-graded="{{ !empty($student->habit_data->teacher_feedback) ? '1' : '0' }}"
+                                                   onchange="updateBulkHabitSelection()"
+                                                   class="habit-bulk-checkbox rounded border-slate-300 text-elevate-primary focus:ring-elevate-primary w-4 h-4 cursor-pointer">
+                                        @else
+                                            <span class="text-slate-300">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 md:px-6 py-4">
                                         <div class="flex items-center gap-4">
                                             <div class="w-12 h-12 rounded-xl bg-elevate-soft border border-elevate-accent/30 flex items-center justify-center text-elevate-primary font-black text-lg group-hover:bg-elevate-primary group-hover:text-white transition-all duration-300 shadow-sm">
                                                 {{ substr($student->name, 0, 1) }}
@@ -402,6 +418,16 @@
                            class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 {{ request('status') == 'graded' ? 'bg-emerald-50 text-emerald-600 shadow-sm border border-emerald-200' : 'text-slate-500 hover:text-elevate-dark hover:bg-slate-50' }}">
                             <i class="ph-bold ph-check-circle"></i> Sudah Dinilai
                         </a>
+
+                        @if($latestSubmissions->count() > 0)
+                            <div class="h-5 w-px bg-slate-200 mx-1 hidden sm:block"></div>
+                            <button type="button" onclick="toggleAllVisibleHabits(true)" class="px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-all flex items-center gap-1">
+                                <i class="ph-bold ph-check-square"></i> Pilih Semua
+                            </button>
+                            <button type="button" onclick="selectUngradedHabits()" class="px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-all flex items-center gap-1">
+                                <i class="ph-bold ph-checks"></i> Belum Dinilai
+                            </button>
+                        @endif
                     </div>
                 </div>
 
@@ -411,6 +437,14 @@
                         @foreach($latestSubmissions as $submission)
                         <div class="group bg-white rounded-2xl p-6 fluent-card hover:border-elevate-primary transition-all duration-300 relative overflow-hidden">
                             
+                            {{-- Checkbox Pilih Massal --}}
+                            <label class="absolute top-4 right-4 z-20 inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white/90 border border-slate-200 shadow-sm cursor-pointer hover:border-elevate-primary transition-all" title="Pilih untuk feedback massal">
+                                <input type="checkbox" value="{{ $submission->id }}"
+                                       data-graded="{{ !empty($submission->teacher_feedback) ? '1' : '0' }}"
+                                       onchange="updateBulkHabitSelection()"
+                                       class="habit-bulk-checkbox rounded border-slate-300 text-elevate-primary focus:ring-elevate-primary w-4 h-4 cursor-pointer">
+                            </label>
+
                             {{-- Dekorasi Background --}}
                             <div class="absolute top-0 right-0 w-32 h-32 bg-elevate-soft rounded-bl-[4rem] -mr-6 -mt-6 transition-transform group-hover:scale-110 opacity-50"></div>
 
@@ -502,6 +536,70 @@
             </div>
         @endif
 
+    </div>
+
+    {{-- FLOATING ACTION BAR FEEDBACK MASSAL --}}
+    <div id="bulkFeedbackBar" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[9990] bg-[#021124] text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-white/20 flex items-center gap-4 w-max max-w-[92vw]" style="background-color: #021124 !important; color: #ffffff !important;">
+        <div class="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl text-xs font-black tracking-wide">
+            <span id="bulkSelectedCount" class="px-2 py-0.5 rounded-lg bg-sky-400 text-[#021124] font-black">0</span>
+            <span>Siswa Terpilih</span>
+        </div>
+        <button type="button" onclick="openBulkFeedbackModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-black uppercase tracking-wider shadow-md flex items-center gap-2 transition-all active:scale-95" style="color: #ffffff !important;">
+            <i class="ph-bold ph-chat-centered-text text-sm"></i> Beri Feedback Massal
+        </button>
+        <button type="button" onclick="clearBulkHabitSelection()" class="p-2 rounded-xl bg-white/10 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition-colors" title="Batal Pilih">
+            <i class="ph-bold ph-x text-base"></i>
+        </button>
+    </div>
+
+    {{-- MODAL FEEDBACK MASSAL --}}
+    <div id="bulkFeedbackModal" class="fixed inset-0 z-[9999] hidden overflow-y-auto">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeBulkFeedbackModal()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4 relative z-10">
+            <div class="bg-white rounded-[2rem] w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden">
+                <div class="h-2 bg-elevate-gradient-main"></div>
+                <form id="bulkFeedbackForm" onsubmit="submitBulkFeedbackAjax(event)" class="p-6 md:p-8 space-y-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="text-[10px] font-black text-sky-600 uppercase tracking-widest">Koreksi Massal</span>
+                            <h3 class="text-xl font-black text-elevate-dark mt-0.5">Beri Feedback untuk <span id="bulkModalCount" class="text-sky-600">0</span> Siswa</h3>
+                        </div>
+                        <button type="button" onclick="closeBulkFeedbackModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-500 transition-colors">
+                            <i class="ph-bold ph-x text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1">
+                            <i class="ph-bold ph-lightning"></i> Balasan Cepat
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="setBulkQuickFeedback('👍 Masya Allah, pertahankan kebiasaan baikmu Nak!')" class="px-3 py-1.5 bg-sky-50 border border-sky-200 rounded-xl text-[11px] font-bold text-sky-700 hover:bg-sky-600 hover:text-white transition-all">👍 Pertahankan</button>
+                            <button type="button" onclick="setBulkQuickFeedback('📖 Bagus sekali. Jangan lupa tingkatkan lagi tilawah dan hafalannya ya.')" class="px-3 py-1.5 bg-sky-50 border border-sky-200 rounded-xl text-[11px] font-bold text-sky-700 hover:bg-sky-600 hover:text-white transition-all">📖 Tilawah</button>
+                            <button type="button" onclick="setBulkQuickFeedback('📚 Hebat! Bapak/Ibu lihat kamu juga sedang rajin baca buku. Teruskan semangat literasinya!')" class="px-3 py-1.5 bg-sky-50 border border-sky-200 rounded-xl text-[11px] font-bold text-sky-700 hover:bg-sky-600 hover:text-white transition-all">📚 Pujian Literasi</button>
+                            <button type="button" onclick="setBulkQuickFeedback('⭐ Jurnal yang sangat lengkap. Bapak/Ibu guru bangga padamu!')" class="px-3 py-1.5 bg-sky-50 border border-sky-200 rounded-xl text-[11px] font-bold text-sky-700 hover:bg-sky-600 hover:text-white transition-all">⭐ Sangat Lengkap</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Catatan / Apresiasi Guru</label>
+                        <textarea id="bulkFeedbackText" rows="3" required class="w-full rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-sky-500 focus:border-sky-500 text-sm font-medium text-elevate-dark resize-none" placeholder="Tulis pesan motivasi yang akan dikirim ke semua siswa terpilih..."></textarea>
+                    </div>
+
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+                        <input type="checkbox" id="bulkOnlyUngraded" checked class="rounded border-amber-300 text-amber-600 focus:ring-amber-500 w-4 h-4">
+                        <span class="text-xs font-bold text-amber-800">Hanya isi siswa yang belum dinilai (jangan timpa feedback yang sudah ada)</span>
+                    </label>
+
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeBulkFeedbackModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">Batal</button>
+                        <button type="submit" id="btnSubmitBulkFeedback" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black uppercase tracking-wider shadow-md flex items-center gap-2" style="color: #ffffff !important;">
+                            <i class="ph-bold ph-paper-plane-right"></i> Kirim Feedback Massal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 
     {{-- MODAL DETAIL (FLUENT MODAL) --}}
@@ -616,10 +714,14 @@ Terima kasih. 🙏
             // FIX: Pindahkan elemen modal langsung ke dalam <body> agar terlepas dari Stacking Context layout utama
             const detailModal = document.getElementById('detailModal');
             const recapModal = document.getElementById('recapModal');
+            const bulkFeedbackModal = document.getElementById('bulkFeedbackModal');
+            const bulkFeedbackBar = document.getElementById('bulkFeedbackBar');
             
             // "Teleport" modal ke paling akhir dokumen HTML
             if (detailModal) document.body.appendChild(detailModal);
             if (recapModal) document.body.appendChild(recapModal);
+            if (bulkFeedbackModal) document.body.appendChild(bulkFeedbackModal);
+            if (bulkFeedbackBar) document.body.appendChild(bulkFeedbackBar);
 
             // Jalankan fungsi agar tipe input tanggal sesuai saat pertama kali diload
             changePeriodInput();
@@ -843,6 +945,144 @@ Terima kasih. 🙏
             .finally(() => {
                 btnSubmit.disabled = false;
                 btnSubmit.classList.remove('opacity-70');
+            });
+        }
+
+        // ==========================================
+        // 7. FUNGSI FEEDBACK MASSAL (BULK FEEDBACK)
+        // ==========================================
+        function getSelectedHabitIds() {
+            return Array.from(document.querySelectorAll('.habit-bulk-checkbox:checked')).map(cb => cb.value);
+        }
+
+        function updateBulkHabitSelection() {
+            const ids = getSelectedHabitIds();
+            const bar = document.getElementById('bulkFeedbackBar');
+            const countEl = document.getElementById('bulkSelectedCount');
+            if (!bar || !countEl) return;
+
+            countEl.textContent = ids.length;
+            if (ids.length > 0) {
+                bar.classList.remove('hidden');
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        function toggleAllVisibleHabits(checked) {
+            document.querySelectorAll('.habit-bulk-checkbox').forEach(cb => {
+                const row = cb.closest('tr.student-row');
+                if (!row || row.style.display !== 'none') {
+                    cb.checked = checked;
+                }
+            });
+            const master = document.getElementById('checkAllTableHabits');
+            if (master) master.checked = checked;
+            updateBulkHabitSelection();
+        }
+
+        function selectUngradedHabits() {
+            document.querySelectorAll('.habit-bulk-checkbox').forEach(cb => {
+                const row = cb.closest('tr.student-row');
+                const isVisible = !row || row.style.display !== 'none';
+                cb.checked = isVisible && cb.dataset.graded === '0';
+            });
+            updateBulkHabitSelection();
+            const count = getSelectedHabitIds().length;
+            if (count === 0) {
+                Swal.fire({ icon: 'info', title: 'Semua Sudah Dinilai', text: 'Tidak ada laporan yang menunggu penilaian di daftar ini.', toast: true, position: 'top-end', showConfirmButton: false, timer: 2500 });
+            }
+        }
+
+        function clearBulkHabitSelection() {
+            toggleAllVisibleHabits(false);
+        }
+
+        function openBulkFeedbackModal() {
+            const ids = getSelectedHabitIds();
+            if (ids.length === 0) return;
+            document.getElementById('bulkModalCount').textContent = ids.length;
+            document.getElementById('bulkFeedbackModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('bulkFeedbackText').focus(), 100);
+        }
+
+        function closeBulkFeedbackModal() {
+            document.getElementById('bulkFeedbackModal').classList.add('hidden');
+        }
+
+        function setBulkQuickFeedback(text) {
+            const ta = document.getElementById('bulkFeedbackText');
+            ta.value = text;
+            ta.focus();
+        }
+
+        function submitBulkFeedbackAjax(event) {
+            event.preventDefault();
+            const ids = getSelectedHabitIds();
+            const feedback = document.getElementById('bulkFeedbackText').value.trim();
+            const onlyUngraded = document.getElementById('bulkOnlyUngraded').checked;
+            const btn = document.getElementById('btnSubmitBulkFeedback');
+
+            if (ids.length === 0 || !feedback) return;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Mengirim...';
+
+            fetch("{{ route('teacher.habits.bulk_feedback') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    habit_ids: ids,
+                    feedback: feedback,
+                    only_ungraded: onlyUngraded
+                })
+            })
+            .then(async res => {
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Gagal menyimpan feedback massal.');
+                return data;
+            })
+            .then(data => {
+                (data.updated_ids || []).forEach(hid => {
+                    const badgeElement = document.getElementById('badge-feedback-' + hid);
+                    if (badgeElement) {
+                        badgeElement.innerHTML = `
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-600 text-[10px] font-black uppercase tracking-wider shadow-sm">
+                                <i class="ph-fill ph-check-circle"></i> Dinilai
+                            </span>
+                        `;
+                        const tableRow = badgeElement.closest('tr.student-row');
+                        if (tableRow) tableRow.setAttribute('data-status', 'graded');
+                    }
+                    const cb = document.querySelector(`.habit-bulk-checkbox[value="${hid}"]`);
+                    if (cb) cb.dataset.graded = '1';
+                });
+
+                clearBulkHabitSelection();
+                closeBulkFeedbackModal();
+                document.getElementById('bulkFeedbackText').value = '';
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Tersimpan!',
+                    text: data.message,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+            })
+            .catch(err => {
+                Swal.fire({ icon: 'error', title: 'Gagal', text: err.message || 'Terjadi kesalahan sistem.' });
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ph-bold ph-paper-plane-right"></i> Kirim Feedback Massal';
             });
         }
     </script>

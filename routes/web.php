@@ -1003,6 +1003,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/teacher/habits/print', [TeacherHabitController::class, 'print'])->name('teacher.habits.print'); 
     Route::get('/teacher/habits/detail/{id}', [TeacherHabitController::class, 'show'])->name('teacher.habits.show');
     Route::post('/teacher/habits/feedback/{id}', [TeacherHabitController::class, 'feedback'])->name('teacher.habits.feedback');
+    Route::post('/teacher/habits/bulk-feedback', [TeacherHabitController::class, 'bulkFeedback'])->name('teacher.habits.bulk_feedback');
 
   // RAMADHAN ADMIN (Rekap Guru)
    Route::prefix('admin/ramadan')->name('admin.ramadan.')->group(function() {

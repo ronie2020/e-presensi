@@ -264,59 +264,52 @@
     {{-- ================= END INTEGRASI ======================= --}}
 
 
-    {{-- Feedback Form Guru (Light Fluent Card) --}}
-    <div class="pt-6 border-t border-slate-100">
-        <form action="{{ route('teacher.habits.feedback', $habit->id) }}" method="POST" id="form-feedback-{{ $habit->id }}" onsubmit="submitFeedbackAjax(event, this, {{ $habit->id }})" class="bg-[#F3F9FD] p-6 rounded-[2rem] border border-[#D0E7F8] shadow-sm relative overflow-hidden">
+    {{-- Feedback Form Guru (Sticky di Bawah Modal agar Langsung Tampil Tanpa Scroll) --}}
+    <div class="sticky -bottom-6 md:-bottom-10 z-30 -mx-6 md:-mx-10 px-6 md:px-10 py-4 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-8px_25px_-5px_rgba(15,23,42,0.08)]">
+        <form action="{{ route('teacher.habits.feedback', $habit->id) }}" method="POST" id="form-feedback-{{ $habit->id }}" onsubmit="submitFeedbackAjax(event, this, {{ $habit->id }})" class="bg-[#F3F9FD] p-4 rounded-2xl border border-[#D0E7F8] shadow-sm relative overflow-hidden">
             @csrf
-            <div class="absolute top-0 right-0 p-4 opacity-[0.03]"><i class="ph-fill ph-chat-centered-text text-[6rem] text-[#2A3B52]"></i></div>
-            
-            <div class="flex items-center justify-between mb-4 relative z-10">
-                <label class="text-[10px] font-black text-[#5295FF] uppercase tracking-[0.2em] block">
-                    Berikan Apresiasi / Catatan
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 relative z-10">
+                <label class="text-[10px] font-black text-[#5295FF] uppercase tracking-[0.18em] flex items-center gap-1.5">
+                    <i class="ph-bold ph-chat-centered-text text-sm"></i> Berikan Apresiasi / Feedback Guru
                 </label>
                 {{-- Indikator jika sudah ada feedback --}}
                 @if($habit->teacher_feedback)
-                    <span class="text-[9px] bg-[#DFF6DD] text-[#107C10] px-2 py-1 rounded-md border border-[#B7DFB9] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm">
+                    <span class="text-[9px] bg-[#DFF6DD] text-[#107C10] px-2 py-0.5 rounded-md border border-[#B7DFB9] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm">
                         <i class="ph-bold ph-check-circle"></i> Sudah dinilai
                     </span>
                 @endif
             </div>
 
-            {{-- FITUR BARU: TOMBOL BALASAN CEPAT --}}
-            <div class="mb-3 relative z-10">
-                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1">
-                    <i class="ph-bold ph-lightning"></i> Balasan Cepat
-                </p>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" 
-                        onclick="const ta = this.closest('form').querySelector('textarea[name=feedback]'); ta.value = '👍 Masya Allah, pertahankan kebiasaan baikmu Nak!'; ta.focus();" 
-                        class="px-3 py-1.5 bg-white border border-[#D0E7F8] rounded-xl text-[10px] font-bold text-[#5295FF] hover:bg-[#5295FF] hover:text-white transition-all shadow-sm active:scale-95">
-                        👍 Pertahankan
-                    </button>
-                    <button type="button" 
-                        onclick="const ta = this.closest('form').querySelector('textarea[name=feedback]'); ta.value = '📖 Bagus sekali. Jangan lupa tingkatkan lagi tilawah dan hafalannya ya.'; ta.focus();" 
-                        class="px-3 py-1.5 bg-white border border-[#D0E7F8] rounded-xl text-[10px] font-bold text-[#5295FF] hover:bg-[#5295FF] hover:text-white transition-all shadow-sm active:scale-95">
-                        📖 Tilawah
-                    </button>
-                    <button type="button" 
-                        onclick="const ta = this.closest('form').querySelector('textarea[name=feedback]'); ta.value = '📚 Hebat! Bapak/Ibu lihat kamu juga sedang rajin baca buku. Teruskan semangat literasinya!'; ta.focus();" 
-                        class="px-3 py-1.5 bg-white border border-[#D0E7F8] rounded-xl text-[10px] font-bold text-[#5295FF] hover:bg-[#5295FF] hover:text-white transition-all shadow-sm active:scale-95">
-                        📚 Pujian Literasi
-                    </button>
-                    <button type="button" 
-                        onclick="const ta = this.closest('form').querySelector('textarea[name=feedback]'); ta.value = '⭐ Jurnal yang sangat lengkap. Bapak/Ibu guru bangga padamu!'; ta.focus();" 
-                        class="px-3 py-1.5 bg-white border border-[#D0E7F8] rounded-xl text-[10px] font-bold text-[#5295FF] hover:bg-[#5295FF] hover:text-white transition-all shadow-sm active:scale-95">
-                        ⭐ Sangat Lengkap
-                    </button>
-                </div>
+            {{-- TOMBOL BALASAN CEPAT --}}
+            <div class="mb-2.5 relative z-10 flex flex-wrap gap-1.5">
+                <button type="button" 
+                    onclick="const ta = this.closest('form').querySelector('textarea[name=feedback]'); ta.value = '👍 Masya Allah, pertahankan kebiasaan baikmu Nak!'; ta.focus();" 
+                    class="px-2.5 py-1 bg-white border border-[#D0E7F8] rounded-lg text-[10px] font-bold text-[#5295FF] hover:bg-[#5295FF] hover:text-white transition-all shadow-xs active:scale-95">
+                    👍 Pertahankan
+                </button>
+                <button type="button" 
+                    onclick="const ta = this.closest('form').querySelector('textarea[name=feedback]'); ta.value = '📖 Bagus sekali. Jangan lupa tingkatkan lagi tilawah dan hafalannya ya.'; ta.focus();" 
+                    class="px-2.5 py-1 bg-white border border-[#D0E7F8] rounded-lg text-[10px] font-bold text-[#5295FF] hover:bg-[#5295FF] hover:text-white transition-all shadow-xs active:scale-95">
+                    📖 Tilawah
+                </button>
+                <button type="button" 
+                    onclick="const ta = this.closest('form').querySelector('textarea[name=feedback]'); ta.value = '📚 Hebat! Bapak/Ibu lihat kamu juga sedang rajin baca buku. Teruskan semangat literasinya!'; ta.focus();" 
+                    class="px-2.5 py-1 bg-white border border-[#D0E7F8] rounded-lg text-[10px] font-bold text-[#5295FF] hover:bg-[#5295FF] hover:text-white transition-all shadow-xs active:scale-95">
+                    📚 Pujian Literasi
+                </button>
+                <button type="button" 
+                    onclick="const ta = this.closest('form').querySelector('textarea[name=feedback]'); ta.value = '⭐ Jurnal yang sangat lengkap. Bapak/Ibu guru bangga padamu!'; ta.focus();" 
+                    class="px-2.5 py-1 bg-white border border-[#D0E7F8] rounded-lg text-[10px] font-bold text-[#5295FF] hover:bg-[#5295FF] hover:text-white transition-all shadow-xs active:scale-95">
+                    ⭐ Sangat Lengkap
+                </button>
             </div>
 
-            <textarea name="feedback" rows="3" class="w-full bg-white border-slate-200 rounded-xl text-[#2A3B52] text-sm font-medium focus:ring-[#5295FF] focus:border-[#5295FF] placeholder-slate-400 relative z-10 shadow-sm resize-none" placeholder="Tulis pesan motivasi atau apresiasi untuk siswa...">{{ $habit->teacher_feedback }}</textarea>
-            
-            <div class="flex justify-end mt-4 relative z-10">
-                <button type="submit" id="btn-submit-feedback" class="bg-[#5295FF] hover:bg-[#3b7ee6] text-white font-black text-[10px] uppercase tracking-widest px-8 py-3 rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2">
+            <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end relative z-10">
+                <textarea name="feedback" rows="2" class="flex-1 w-full bg-white border-slate-200 rounded-xl text-[#2A3B52] text-xs sm:text-sm font-medium focus:ring-[#5295FF] focus:border-[#5295FF] placeholder-slate-400 shadow-sm resize-none" placeholder="Tulis pesan motivasi atau apresiasi untuk siswa...">{{ $habit->teacher_feedback }}</textarea>
+                
+                <button type="submit" id="btn-submit-feedback" class="bg-[#5295FF] hover:bg-[#3b7ee6] text-white font-black text-[10px] uppercase tracking-widest px-5 py-3 rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 shrink-0 whitespace-nowrap" style="color: #ffffff !important;">
                     <i class="ph-bold ph-paper-plane-right text-sm"></i> 
-                    {{ $habit->teacher_feedback ? 'Perbarui Feedback' : 'Kirim Feedback' }}
+                    <span>{{ $habit->teacher_feedback ? 'Perbarui' : 'Kirim' }}</span>
                 </button>
             </div>
         </form>

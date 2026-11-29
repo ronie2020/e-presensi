@@ -177,6 +177,45 @@ class TeacherHabitController extends Controller
     }
 
     /**
+     * Simpan Feedback Guru Secara Massal (Banyak Siswa Sekaligus)
+     */
+    public function bulkFeedback(Request $request)
+    {
+        $request->validate([
+            'habit_ids'     => 'required|array|min:1',
+            'habit_ids.*'   => 'exists:student_habits,id',
+            'feedback'      => 'required|string|max:1000',
+            'only_ungraded' => 'nullable|boolean',
+        ], [
+            'habit_ids.required' => 'Pilih minimal satu laporan siswa.',
+            'feedback.required'  => 'Pesan feedback tidak boleh kosong.',
+        ]);
+
+        $query = StudentHabit::whereIn('id', $request->habit_ids);
+        if ($request->boolean('only_ungraded')) {
+            $query->where(function ($q) {
+                $q->whereNull('teacher_feedback')->orWhere('teacher_feedback', '');
+            });
+        }
+
+        $updatedIds = (clone $query)->pluck('id')->toArray();
+        $updatedCount = $query->update([
+            'teacher_feedback' => $request->feedback,
+            'teacher_id'       => auth()->id(),
+            'validated_at'     => now(),
+        ]);
+
+        return response()->json([
+            'success'       => true,
+            'updated_count' => $updatedCount,
+            'updated_ids'   => $updatedIds,
+            'message'       => $updatedCount > 0
+                ? "Berhasil menyimpan feedback untuk {$updatedCount} siswa."
+                : 'Semua siswa yang dipilih sudah memiliki feedback sebelumnya.',
+        ], 200);
+    }
+
+    /**
      * Cetak Laporan PDF/Print
      */
      public function print(Request $request)
