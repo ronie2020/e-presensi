@@ -105,13 +105,13 @@
                                            data-url="{{ route('cbt.toggle_status', $exam->id) }}" 
                                            data-id="{{ $exam->id }}"
                                            onchange="toggleStatus(this)">
-                                    <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500 shadow-inner border border-white/10"></div>
+                                    <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500 shadow-inner border border-slate-300 dark:border-white/10"></div>
                                 </label>
                             </div>
 
                             <div class="mb-4 pr-16">
                                 <div class="flex flex-wrap items-center gap-2 mb-3">
-                                    <span class="inline-block px-3 py-1 bg-sky-500/20 text-sky-300 border border-sky-400/30 rounded-lg text-[10px] font-black uppercase tracking-wide">
+                                    <span class="inline-block px-3 py-1 bg-sky-100 text-sky-800 border border-sky-200 rounded-lg text-[10px] font-black uppercase tracking-wide">
                                         {{ $exam->subject_name }}
                                     </span>
                                     @if(isset($exam->exam_type) && $exam->exam_type == 'google_form')
