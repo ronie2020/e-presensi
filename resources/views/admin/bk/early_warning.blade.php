@@ -11,21 +11,29 @@
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             
-            {{-- Header Radar --}}
-            <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/20 text-xs font-bold uppercase tracking-widest text-rose-300 border border-rose-500/30 mb-3 shadow-sm backdrop-blur-md">
-                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.8)]"></span> Live Radar Sistem
+            {{-- HERO SECTION UNIFIED ELEVATE DARK GLASS --}}
+            <div class="mb-8 relative rounded-[2.5rem] bg-gradient-to-br from-[#0d52a1]/90 via-[#031d3d]/95 to-[#021124] p-8 md:p-10 text-white shadow-2xl shadow-[#0d52a1]/25 border border-white/20 backdrop-blur-2xl overflow-hidden">
+                <div class="absolute inset-0 rounded-[2.5rem] pointer-events-none border-t border-l border-white/30"></div>
+                <div class="absolute -top-16 -right-16 w-72 h-72 bg-[#56bbf1]/20 rounded-full blur-[90px] pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-64 h-64 bg-[#0d52a1]/30 rounded-full blur-[80px] pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-3 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/20 text-xs font-bold uppercase tracking-widest border border-rose-400/40 shadow-sm backdrop-blur-md" style="color: #fda4af !important;">
+                            <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.8)]"></span> Live Radar Sistem
+                        </div>
+                        <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight flex items-center gap-3">
+                            <i class="ph-fill ph-radar text-[#56bbf1]"></i>
+                            <span>Early Warning <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#56bbf1] via-sky-200 to-[#38bdf8]">System</span></span>
+                        </h1>
+                        <p class="text-slate-300 text-sm md:text-base font-medium leading-relaxed">Daftar kasus siswa yang ditangkap otomatis oleh sistem berdasarkan akumulasi absen dan poin kedisiplinan. Segera tindak lanjuti.</p>
                     </div>
-                    <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight flex items-center gap-3">
-                        <i class="ph-fill ph-radar text-[#56bbf1]"></i> Early Warning System
-                    </h1>
-                    <p class="text-slate-400 text-sm mt-2 max-w-2xl font-medium">Daftar kasus siswa yang ditangkap otomatis oleh sistem berdasarkan akumulasi absen dan poin kedisiplinan. Segera tindak lanjuti.</p>
-                </div>
-                <div>
-                    <a href="{{ route('admin.bk.index') }}" class="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold rounded-xl border border-white/15 transition-all flex items-center gap-2 shadow-lg backdrop-blur-md active:scale-95">
-                        <i class="ph-bold ph-list-dashes text-[#56bbf1]"></i> Lihat Semua Antrean BK
-                    </a>
+                    <div class="shrink-0">
+                        <a href="{{ route('admin.bk.index') }}" class="px-5 py-3 bg-white/10 hover:bg-white/20 text-white text-sm font-bold rounded-2xl border border-white/20 transition-all flex items-center gap-2 shadow-lg backdrop-blur-md active:scale-95" style="color: #ffffff !important;">
+                            <i class="ph-bold ph-list-dashes text-sky-300"></i>
+                            <span style="color: #ffffff !important;">Lihat Semua Antrean BK</span>
+                        </a>
+                    </div>
                 </div>
             </div>
 

@@ -79,17 +79,19 @@
 
        {{-- HERO SECTION ELEVATE DARK GLASS THEME --}}
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 print:hidden">
-            <div class="relative rounded-[2.5rem] bg-gradient-to-r from-[#031d3d] via-[#021124] to-[#031d3d] p-8 sm:p-10 text-white shadow-2xl overflow-hidden border border-white/10 group">
-                <div class="absolute -top-10 -left-10 w-48 h-48 bg-[#56bbf1]/10 rounded-3xl rotate-12 pointer-events-none backdrop-blur-3xl"></div>
-                <div class="absolute -bottom-20 -right-10 w-64 h-64 bg-[#56bbf1]/5 rounded-[3rem] -rotate-12 pointer-events-none backdrop-blur-2xl"></div>
+            <div class="relative rounded-[2.5rem] bg-gradient-to-br from-[#0d52a1]/90 via-[#031d3d]/95 to-[#021124] p-8 sm:p-10 text-white shadow-2xl shadow-[#0d52a1]/25 overflow-hidden border border-white/20 backdrop-blur-2xl group">
+                <div class="absolute inset-0 rounded-[2.5rem] pointer-events-none border-t border-l border-white/30"></div>
+                <div class="absolute -top-16 -right-16 w-72 h-72 bg-[#56bbf1]/20 rounded-full blur-[90px] pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-64 h-64 bg-[#0d52a1]/30 rounded-full blur-[80px] pointer-events-none"></div>
                 
                 <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
-                    <div class="space-y-2 max-w-2xl">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-[#56bbf1] text-[10px] font-bold uppercase tracking-widest backdrop-blur-sm shadow-sm">
-                            <i class="ph-fill ph-hand-heart text-[#56bbf1]"></i> Student Care Center
+                    <div class="space-y-3 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-sky-300 text-[11px] font-bold uppercase tracking-widest backdrop-blur-md shadow-sm">
+                            <i class="ph-fill ph-hand-heart text-sky-300"></i> Student Care Center
                         </div>
                         <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight text-white">
-                            E-Counseling & Bimbingan
+                            <span class="text-slate-100">E-Counseling &</span>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#56bbf1] via-sky-200 to-[#38bdf8]">Bimbingan</span>
                         </h1>
                         <p class="text-slate-300 text-sm sm:text-base font-medium leading-relaxed">
                             Kelola antrian konseling, jadwalkan pertemuan, dan pantau perkembangan siswa secara real-time.
@@ -98,13 +100,13 @@
 
                     {{-- Quick Action --}}
                     <div class="hidden md:block">
-                        <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
-                            <div class="p-3 bg-[#56bbf1]/20 rounded-xl text-[#56bbf1] shadow-inner">
+                        <div class="bg-[#031d3d]/90 backdrop-blur-md border border-white/20 rounded-2xl p-4 flex items-center gap-4 shadow-xl" style="background-color: rgba(3, 29, 61, 0.85) !important;">
+                            <div class="p-3 bg-sky-500/20 rounded-xl text-sky-300 shadow-inner border border-sky-400/25">
                                 <i class="ph-duotone ph-calendar-check text-2xl"></i>
                             </div>
                             <div>
-                                <div class="text-xs text-[#56bbf1] font-bold uppercase tracking-wider">Hari Ini</div>
-                                <div class="text-lg font-black text-white">{{ now()->translatedFormat('l, d F Y') }}</div>
+                                <div class="text-xs text-sky-300 font-bold uppercase tracking-wider" style="color: #7dd3fc !important;">Hari Ini</div>
+                                <div class="text-lg font-black text-white" style="color: #ffffff !important;">{{ now()->translatedFormat('l, d F Y') }}</div>
                             </div>
                         </div>
                     </div>
@@ -118,10 +120,10 @@
                 <!-- Pending -->
                 <a href="{{ route('admin.bk.index', ['status' => 'pending']) }}" class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] p-5 rounded-[1.5rem] shadow-xl border border-white/10 hover:border-amber-500/50 hover:-translate-y-1 transition-all group">
                     <div class="flex justify-between items-start mb-2">
-                        <div class="p-2 bg-amber-500/10 rounded-xl text-amber-400 group-hover:bg-amber-500/20 transition-colors shadow-sm border border-amber-500/20">
+                        <div class="p-2 bg-amber-500/15 rounded-xl text-amber-600 dark:text-amber-400 group-hover:bg-amber-500/25 transition-colors shadow-sm border border-amber-500/30">
                             <i class="ph-bold ph-hourglass text-xl"></i>
                         </div>
-                        <span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 py-1 px-2 rounded-lg text-[10px] font-bold uppercase">Pending</span>
+                        <span class="bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Pending</span>
                     </div>
                     <div class="text-3xl font-black text-white">{{ $stats['pending'] }}</div>
                     <div class="text-xs font-bold text-slate-400 mt-1">Menunggu Respon</div>
@@ -130,10 +132,10 @@
                 <!-- Approved (Terjadwal) -->
                 <a href="{{ route('admin.bk.index', ['status' => 'approved']) }}" class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] p-5 rounded-[1.5rem] shadow-xl border border-white/10 hover:border-[#56bbf1]/50 hover:-translate-y-1 transition-all group">
                     <div class="flex justify-between items-start mb-2">
-                        <div class="p-2 bg-[#56bbf1]/10 rounded-xl text-[#56bbf1] group-hover:bg-[#56bbf1]/20 transition-colors shadow-sm border border-[#56bbf1]/20">
+                        <div class="p-2 bg-sky-500/15 rounded-xl text-sky-600 dark:text-[#56bbf1] group-hover:bg-sky-500/25 transition-colors shadow-sm border border-sky-500/30">
                             <i class="ph-bold ph-calendar-check text-xl"></i>
                         </div>
-                        <span class="bg-[#56bbf1]/10 text-[#56bbf1] border border-[#56bbf1]/20 py-1 px-2 rounded-lg text-[10px] font-bold uppercase">Terjadwal</span>
+                        <span class="bg-sky-500/15 text-sky-700 dark:text-[#56bbf1] border border-sky-500/30 py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Terjadwal</span>
                     </div>
                     <div class="text-3xl font-black text-white">{{ $stats['approved'] }}</div>
                     <div class="text-xs font-bold text-slate-400 mt-1">Akan Datang</div>
@@ -142,10 +144,10 @@
                 <!-- Finished -->
                 <a href="{{ route('admin.bk.index', ['status' => 'finished']) }}" class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] p-5 rounded-[1.5rem] shadow-xl border border-white/10 hover:border-emerald-500/50 hover:-translate-y-1 transition-all group">
                     <div class="flex justify-between items-start mb-2">
-                        <div class="p-2 bg-emerald-500/10 rounded-xl text-emerald-400 group-hover:bg-emerald-500/20 transition-colors shadow-sm border border-emerald-500/20">
+                        <div class="p-2 bg-emerald-500/15 rounded-xl text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/25 transition-colors shadow-sm border border-emerald-500/30">
                             <i class="ph-bold ph-check-circle text-xl"></i>
                         </div>
-                        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 py-1 px-2 rounded-lg text-[10px] font-bold uppercase">Selesai</span>
+                        <span class="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Selesai</span>
                     </div>
                     <div class="text-3xl font-black text-white">{{ $stats['finished'] }}</div>
                     <div class="text-xs font-bold text-slate-400 mt-1">Bulan Ini</div>
@@ -154,10 +156,10 @@
                 <!-- Rejected -->
                 <a href="{{ route('admin.bk.index', ['status' => 'rejected']) }}" class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] p-5 rounded-[1.5rem] shadow-xl border border-white/10 hover:border-rose-500/50 hover:-translate-y-1 transition-all group">
                     <div class="flex justify-between items-start mb-2">
-                        <div class="p-2 bg-rose-500/10 rounded-xl text-rose-400 group-hover:bg-rose-500/20 transition-colors shadow-sm border border-rose-500/20">
+                        <div class="p-2 bg-rose-500/15 rounded-xl text-rose-600 dark:text-rose-400 group-hover:bg-rose-500/25 transition-colors shadow-sm border border-rose-500/30">
                             <i class="ph-bold ph-x-circle text-xl"></i>
                         </div>
-                        <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 py-1 px-2 rounded-lg text-[10px] font-bold uppercase">Ditolak</span>
+                        <span class="bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Ditolak</span>
                     </div>
                     <div class="text-3xl font-black text-white">{{ $stats['rejected'] }}</div>
                     <div class="text-xs font-bold text-slate-400 mt-1">Bulan Ini</div>
