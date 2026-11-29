@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\ScheduleRegular; 
 use App\Models\ScheduleSpecial; 
+use App\Models\ScheduleSession;
+use App\Models\SchoolClass;
 use Carbon\Carbon; 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache; 
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage; 
 
 class ScheduleController extends Controller
@@ -29,12 +32,90 @@ class ScheduleController extends Controller
         // Mengambil status toggle Master Bel dari Cache (Default: true)
         $bellSettings = (object) ['is_active' => Cache::get('is_bell_active', true)];
 
+        // Data Jadwal Multi-Sesi / Shift per Kelas & Tingkat
+        $scheduleSessions = Schema::hasTable('schedule_sessions')
+            ? ScheduleSession::with('schoolClass')
+                ->orderBy('schedule_type', 'asc')
+                ->orderBy('special_date', 'desc')
+                ->orderBy('day_name', 'asc')
+                ->orderBy('start_in', 'asc')
+                ->get()
+            : collect();
+
+        $classes = SchoolClass::orderBy('name', 'asc')->get();
+
         return view('admin.schedules.index', [
             'regularSchedules' => $regularSchedules,
             'specialSchedules' => $specialSchedules,
             'learningSchedules' => $learningSchedules,
             'bellSettings' => $bellSettings,
+            'scheduleSessions' => $scheduleSessions,
+            'classes' => $classes,
         ]);
+    }
+
+    // ==========================================
+    // JADWAL MULTI-SESI / SHIFT PER TINGKAT & KELAS
+    // ==========================================
+
+    public function storeSession(Request $request)
+    {
+        $request->validate([
+            'session_name'  => 'required|string|max:100',
+            'schedule_type' => 'required|in:regular,special',
+            'day_name'      => 'nullable|string|in:Semua,Senin,Selasa-Kamis,Jumat',
+            'special_date'  => 'nullable|date',
+            'target_type'   => 'required|in:grade,class',
+            'target_value'  => 'required|string|max:50',
+            'start_in'      => 'required',
+            'end_in'        => 'required|after_or_equal:start_in',
+            'start_out'     => 'required|after:end_in',
+            'end_out'       => 'required|after_or_equal:start_out',
+        ], [
+            'end_in.after_or_equal'    => 'Batas tepat waktu tidak boleh lebih awal dari jam buka masuk.',
+            'start_out.after'          => 'Jam mulai pulang harus setelah batas masuk.',
+            'end_out.after_or_equal'   => 'Batas akhir pulang tidak boleh lebih awal dari jam mulai pulang.',
+        ]);
+
+        if ($request->schedule_type === 'regular' && empty($request->day_name)) {
+            return back()->with('error', 'Pilih hari untuk sesi reguler.')->withInput();
+        }
+        if ($request->schedule_type === 'special' && empty($request->special_date)) {
+            return back()->with('error', 'Pilih tanggal untuk sesi khusus.')->withInput();
+        }
+
+        ScheduleSession::create([
+            'session_name'  => $request->session_name,
+            'schedule_type' => $request->schedule_type,
+            'day_name'      => $request->schedule_type === 'regular' ? $request->day_name : null,
+            'special_date'  => $request->schedule_type === 'special' ? $request->special_date : null,
+            'target_type'   => $request->target_type,
+            'target_value'  => $request->target_value,
+            'start_in'      => $request->start_in,
+            'end_in'        => $request->end_in,
+            'start_out'     => $request->start_out,
+            'end_out'       => $request->end_out,
+            'is_active'     => true,
+        ]);
+
+        return redirect()->route('schedules.index')->with('success', "Jadwal {$request->session_name} berhasil ditambahkan!");
+    }
+
+    public function toggleSession($id)
+    {
+        $session = ScheduleSession::findOrFail($id);
+        $session->update(['is_active' => !$session->is_active]);
+
+        $statusText = $session->is_active ? 'diaktifkan' : 'dinonaktifkan';
+        return redirect()->route('schedules.index')->with('success', "Jadwal {$session->session_name} berhasil {$statusText}.");
+    }
+
+    public function destroySession($id)
+    {
+        $session = ScheduleSession::findOrFail($id);
+        $session->delete();
+
+        return redirect()->route('schedules.index')->with('success', 'Jadwal sesi berhasil dihapus.');
     }
 
     // ==========================================

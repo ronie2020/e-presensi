@@ -490,6 +490,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/schedules/regular', [ScheduleController::class, 'storeRegular'])->name('schedules.regular.store');
     Route::post('/schedules/special', [ScheduleController::class, 'storeSpecial'])->name('schedules.special.store');
     Route::delete('/schedules/special/{schedule}', [ScheduleController::class, 'destroySpecial'])->name('schedules.special.destroy');
+    Route::post('/schedules/sessions', [ScheduleController::class, 'storeSession'])->name('schedules.sessions.store');
+    Route::post('/schedules/sessions/{id}/toggle', [ScheduleController::class, 'toggleSession'])->name('schedules.sessions.toggle');
+    Route::delete('/schedules/sessions/{id}', [ScheduleController::class, 'destroySession'])->name('schedules.sessions.destroy');
 
     // ROUTE: Jam Pembelajaran (Bel)
     Route::post('/schedules/learning', [ScheduleController::class, 'storeLearning'])->name('schedules.learning.store');

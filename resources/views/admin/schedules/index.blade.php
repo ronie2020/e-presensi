@@ -64,10 +64,17 @@
                 <div class="absolute top-0 right-0 w-96 h-96 bg-sky-400/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
 
                 {{-- TABS NAVIGATION --}}
-                <div class="flex border-b border-white/10 px-6 sm:px-8 relative z-10 bg-[#021124]/80 backdrop-blur-md">
+                <div class="flex flex-wrap border-b border-white/10 px-6 sm:px-8 relative z-10 bg-[#021124]/80 backdrop-blur-md">
                     <button @click="activeTab = 'jam_sekolah'" :class="{ 'border-sky-400 text-sky-300 bg-sky-500/10': activeTab === 'jam_sekolah', 'border-transparent text-slate-400 hover:text-white hover:bg-white/5': activeTab !== 'jam_sekolah' }" class="px-6 py-5 font-black text-sm uppercase tracking-wider transition-all border-b-2 flex items-center gap-2 focus:outline-none">
                         <i class="ph-bold ph-timer text-lg"></i>
                         Jam Absen & Libur
+                    </button>
+                    <button @click="activeTab = 'jadwal_sesi'" :class="{ 'border-amber-400 text-amber-300 bg-amber-500/10': activeTab === 'jadwal_sesi', 'border-transparent text-slate-400 hover:text-white hover:bg-white/5': activeTab !== 'jadwal_sesi' }" class="px-6 py-5 font-black text-sm uppercase tracking-wider transition-all border-b-2 flex items-center gap-2 focus:outline-none">
+                        <i class="ph-bold ph-stack text-lg"></i>
+                        Jadwal Sesi / Shift
+                        @if(isset($scheduleSessions) && $scheduleSessions->where('is_active', true)->count() > 0)
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/30">{{ $scheduleSessions->where('is_active', true)->count() }}</span>
+                        @endif
                     </button>
                     <button @click="activeTab = 'jam_pembelajaran'" :class="{ 'border-sky-400 text-sky-300 bg-sky-500/10': activeTab === 'jam_pembelajaran', 'border-transparent text-slate-400 hover:text-white hover:bg-white/5': activeTab !== 'jam_pembelajaran' }" class="px-6 py-5 font-black text-sm uppercase tracking-wider transition-all border-b-2 flex items-center gap-2 focus:outline-none">
                         <i class="ph-bold ph-bell-ringing text-lg"></i>
@@ -302,7 +309,189 @@
                     </div>
                 </div>
 
-                {{-- TAB 2: JAM PEMBELAJARAN (BEL) --}}
+                {{-- TAB 2: JADWAL SESI / SHIFT PER TINGKAT & KELAS --}}
+                <div x-show="activeTab === 'jadwal_sesi'" x-cloak class="p-6 sm:p-10 relative z-10 animate-enter">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        {{-- FORM TAMBAH SESI --}}
+                        <div class="lg:col-span-5 space-y-5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-400/30 shadow-sm">
+                                    <i class="ph-duotone ph-stack text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-black text-white">Tambah Sesi / Shift</h3>
+                                    <p class="text-xs font-semibold text-slate-400 mt-0.5">Atur beberapa sesi absen dalam 1 hari per tingkat atau kelas</p>
+                                </div>
+                            </div>
+
+                            <form action="{{ route('schedules.sessions.store') }}" method="POST" class="bg-slate-900/70 p-6 rounded-[2rem] border border-white/10 shadow-lg space-y-4" x-data="{ schedType: '{{ old('schedule_type', 'regular') }}', tgtType: '{{ old('target_type', 'grade') }}' }">
+                                @csrf
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Nama Sesi</label>
+                                    <input type="text" name="session_name" value="{{ old('session_name') }}" required placeholder="Contoh: Sesi 1 (Kelas 9)"
+                                           class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-sm font-bold py-2.5 px-3.5 focus:ring-amber-400 focus:border-amber-400">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Jenis Jadwal</label>
+                                        <select name="schedule_type" x-model="schedType" class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-xs font-bold py-2.5 px-3 cursor-pointer">
+                                            <option value="regular">Reguler (Berulang)</option>
+                                            <option value="special">Khusus (Tanggal)</option>
+                                        </select>
+                                    </div>
+                                    <div x-show="schedType === 'regular'">
+                                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Berlaku Hari</label>
+                                        <select name="day_name" class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-xs font-bold py-2.5 px-3 cursor-pointer">
+                                            <option value="Semua">Semua Hari</option>
+                                            <option value="Senin">Senin</option>
+                                            <option value="Selasa-Kamis">Selasa - Kamis</option>
+                                            <option value="Jumat">Jumat</option>
+                                        </select>
+                                    </div>
+                                    <div x-show="schedType === 'special'" style="display: none;">
+                                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Tanggal Khusus</label>
+                                        <input type="date" name="special_date" value="{{ old('special_date') }}"
+                                               class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-xs font-bold py-2.5 px-3">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Target Siswa</label>
+                                        <select name="target_type" x-model="tgtType" class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-xs font-bold py-2.5 px-3 cursor-pointer">
+                                            <option value="grade">Per Tingkat (7/8/9)</option>
+                                            <option value="class">Per Kelas Spesifik</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Pilih Tingkat / Kelas</label>
+                                        <select x-show="tgtType === 'grade'" :disabled="tgtType !== 'grade'" name="target_value" class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-xs font-bold py-2.5 px-3 cursor-pointer">
+                                            <option value="7">Semua Kelas 7</option>
+                                            <option value="8">Semua Kelas 8</option>
+                                            <option value="9">Semua Kelas 9</option>
+                                        </select>
+                                        <select x-show="tgtType === 'class'" :disabled="tgtType !== 'class'" name="target_value" style="display: none;" class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-xs font-bold py-2.5 px-3 cursor-pointer">
+                                            @foreach($classes ?? [] as $cls)
+                                                <option value="{{ $cls->id }}">{{ $cls->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 pt-1">
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-emerald-300 uppercase tracking-wider mb-1">Buka Absen Masuk</label>
+                                        <input type="time" name="start_in" value="{{ old('start_in', '07:00') }}" required class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-xs font-mono font-bold py-2.5 px-3">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-1">Batas Tepat Waktu</label>
+                                        <input type="time" name="end_in" value="{{ old('end_in', '07:30') }}" required class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-xs font-mono font-bold py-2.5 px-3">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-sky-300 uppercase tracking-wider mb-1">Mulai Absen Pulang</label>
+                                        <input type="time" name="start_out" value="{{ old('start_out', '10:00') }}" required class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-xs font-mono font-bold py-2.5 px-3">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-rose-300 uppercase tracking-wider mb-1">Tutup Absen Pulang</label>
+                                        <input type="time" name="end_out" value="{{ old('end_out', '10:30') }}" required class="w-full rounded-xl border-white/15 bg-slate-900 text-white text-xs font-mono font-bold py-2.5 px-3">
+                                    </div>
+                                </div>
+
+                                <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/20 text-[11px] text-slate-300 leading-relaxed">
+                                    <strong>Contoh 3 Sesi Sehari:</strong><br>
+                                    • Sesi 1 (Kelas 9): Masuk 07:00–07:30, Pulang 10:00–10:30<br>
+                                    • Sesi 2 (Kelas 8): Masuk 10:00–10:30, Pulang 12:30–13:00<br>
+                                    • Sesi 3 (Kelas 7): Masuk 12:30–13:00, Pulang 15:00–15:30
+                                </div>
+
+                                <button type="submit" class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition flex items-center justify-center gap-2" style="color: #ffffff !important;">
+                                    <i class="ph-bold ph-plus-circle text-base"></i> Simpan Jadwal Sesi
+                                </button>
+                            </form>
+                        </div>
+
+                        {{-- DAFTAR SESI TERPASANG --}}
+                        <div class="lg:col-span-7 space-y-5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-xl font-black text-white">Daftar Jadwal Sesi</h3>
+                                    <p class="text-xs font-semibold text-slate-400 mt-0.5">Diprioritaskan di atas Jam Reguler jika berstatus Aktif</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900/70 rounded-[2rem] border border-white/10 shadow-lg overflow-hidden">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left text-xs text-slate-300">
+                                        <thead class="bg-slate-950/60 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-white/10">
+                                            <tr>
+                                                <th class="px-4 py-3.5">Sesi & Target</th>
+                                                <th class="px-4 py-3.5">Hari / Tanggal</th>
+                                                <th class="px-4 py-3.5">Jam Masuk</th>
+                                                <th class="px-4 py-3.5">Jam Pulang</th>
+                                                <th class="px-4 py-3.5 text-center">Status</th>
+                                                <th class="px-4 py-3.5 text-right">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-white/10">
+                                            @forelse($scheduleSessions ?? [] as $sess)
+                                                <tr class="hover:bg-white/5 transition-colors">
+                                                    <td class="px-4 py-3.5">
+                                                        <div class="font-bold text-white">{{ $sess->session_name }}</div>
+                                                        <span class="inline-block mt-1 px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[10px] font-bold">
+                                                            {{ $sess->target_type === 'grade' ? 'Tingkat ' . $sess->target_value : 'Kelas ' . ($sess->schoolClass->name ?? $sess->target_value) }}
+                                                        </span>
+                                                    </td>
+                                                    <td class="px-4 py-3.5 font-semibold">
+                                                        @if($sess->schedule_type === 'special')
+                                                            <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-400/30 text-[10px] font-bold">
+                                                                {{ $sess->special_date ? $sess->special_date->translatedFormat('d M Y') : '-' }}
+                                                            </span>
+                                                        @else
+                                                            <span>{{ $sess->day_name }}</span>
+                                                        @endif
+                                                    </td>
+                                                    <td class="px-4 py-3.5 font-mono font-bold text-emerald-300">
+                                                        {{ \Carbon\Carbon::parse($sess->start_in)->format('H:i') }} - {{ \Carbon\Carbon::parse($sess->end_in)->format('H:i') }}
+                                                    </td>
+                                                    <td class="px-4 py-3.5 font-mono font-bold text-sky-300">
+                                                        {{ \Carbon\Carbon::parse($sess->start_out)->format('H:i') }} - {{ \Carbon\Carbon::parse($sess->end_out)->format('H:i') }}
+                                                    </td>
+                                                    <td class="px-4 py-3.5 text-center">
+                                                        <form action="{{ route('schedules.sessions.toggle', $sess->id) }}" method="POST" class="inline">
+                                                            @csrf
+                                                            <button type="submit" class="px-2.5 py-1 rounded-full text-[10px] font-black border transition {{ $sess->is_active ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30 hover:bg-emerald-500/30' : 'bg-slate-700/50 text-slate-400 border-white/10 hover:bg-slate-700' }}">
+                                                                {{ $sess->is_active ? 'Aktif' : 'Nonaktif' }}
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                    <td class="px-4 py-3.5 text-right">
+                                                        <form action="{{ route('schedules.sessions.destroy', $sess->id) }}" method="POST" onsubmit="return confirm('Hapus jadwal sesi ini?')" class="inline">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/20 transition">
+                                                                <i class="ph-bold ph-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            @empty
+                                                <tr>
+                                                    <td colspan="6" class="px-6 py-12 text-center text-slate-400">
+                                                        <i class="ph-duotone ph-stack text-3xl text-amber-400 mb-2 block"></i>
+                                                        Belum ada jadwal sesi khusus per tingkat/kelas. Sistem menggunakan Jam Reguler/Khusus global.
+                                                    </td>
+                                                </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- TAB 3: JAM PEMBELAJARAN (BEL) --}}
                 <div x-show="activeTab === 'jam_pembelajaran'" x-cloak class="p-6 sm:p-10 relative z-10 animate-enter">
                     <div class="max-w-4xl mx-auto space-y-6">
                         

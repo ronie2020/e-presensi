@@ -10,8 +10,10 @@ use App\Models\ExtracurricularMember;
 use App\Models\ExtracurricularAttendance;
 use App\Models\ScheduleRegular;
 use App\Models\ScheduleSpecial;
+use App\Models\ScheduleSession;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use App\Jobs\SendWaScanNotificationJob;
 
 class AttendanceService
@@ -29,6 +31,62 @@ class AttendanceService
             $schedule = ScheduleRegular::where('day_name', $dayName == 'Jumat' ? 'Jumat' : 'Biasa')->first();
         }
         return $schedule;
+    }
+
+    /**
+     * Mengambil Jadwal Khusus Siswa (Mendukung Multi-Sesi / Shift per Kelas & Tingkat)
+     */
+    public function getScheduleForStudent($student, Carbon $date)
+    {
+        if (Schema::hasTable('schedule_sessions') && $student) {
+            $student->loadMissing('schoolClass');
+            $classId = $student->class_id ? (string) $student->class_id : null;
+            $className = $student->schoolClass->name ?? '';
+            $grade = preg_match('/^(\d+)/', trim($className), $m) ? $m[1] : null;
+
+            $dayNameRaw = $date->locale('id')->translatedFormat('l');
+            if (in_array($dayNameRaw, ['Jumat', "Jum'at"])) {
+                $dayName = 'Jumat';
+            } elseif ($dayNameRaw === 'Senin') {
+                $dayName = 'Senin';
+            } else {
+                $dayName = 'Selasa-Kamis';
+            }
+
+            // 1. Prioritas: Sesi Khusus pada tanggal tersebut (Kelas spesifik -> Tingkat)
+            $specialSessions = ScheduleSession::where('is_active', true)
+                ->where('schedule_type', 'special')
+                ->whereDate('special_date', $date->toDateString())
+                ->get();
+
+            if ($classId) {
+                $matchClass = $specialSessions->first(fn($s) => $s->target_type === 'class' && (string) $s->target_value === $classId);
+                if ($matchClass) return $matchClass;
+            }
+            if ($grade) {
+                $matchGrade = $specialSessions->first(fn($s) => $s->target_type === 'grade' && (string) $s->target_value === (string) $grade);
+                if ($matchGrade) return $matchGrade;
+            }
+
+            // 2. Prioritas: Sesi Reguler pada hari tersebut (Hari spesifik -> Semua; Kelas -> Tingkat)
+            $regularSessions = ScheduleSession::where('is_active', true)
+                ->where('schedule_type', 'regular')
+                ->whereIn('day_name', [$dayName, 'Semua'])
+                ->orderByRaw("CASE WHEN day_name = ? THEN 0 ELSE 1 END", [$dayName])
+                ->get();
+
+            if ($classId) {
+                $matchClass = $regularSessions->first(fn($s) => $s->target_type === 'class' && (string) $s->target_value === $classId);
+                if ($matchClass) return $matchClass;
+            }
+            if ($grade) {
+                $matchGrade = $regularSessions->first(fn($s) => $s->target_type === 'grade' && (string) $s->target_value === (string) $grade);
+                if ($matchGrade) return $matchGrade;
+            }
+        }
+
+        // 3. Fallback ke jadwal global
+        return $this->getTodaySchedule($date);
     }
 
     /**

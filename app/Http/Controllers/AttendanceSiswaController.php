@@ -102,7 +102,7 @@ public function processScan(Request $request, AttendanceService $attendanceServi
 
     // Waktu scan dipastikan mengacu pada lokal WIB (Asia/Jakarta)
     $scanTime = Carbon::now('Asia/Jakarta');
-    $schedule = $attendanceService->getTodaySchedule($scanTime);
+    $schedule = $attendanceService->getScheduleForStudent($student, $scanTime);
 
     try {
         switch ($request->type) {

@@ -80,8 +80,8 @@ class KioskController extends Controller
         if (!$student) return response()->json(['status' => 'error', 'message' => 'Siswa Tidak Ditemukan', 'student_name' => 'N/A'], 404);
         if ($student->status !== 'active') return response()->json(['status' => 'error', 'message' => 'Status siswa tidak aktif!', 'student_name' => $student->name, 'photo_path' => $student->photo_path ?? null], 403);
 
-        // 2. Ambil Jadwal via Service
-        $schedule = $attendanceService->getTodaySchedule($scanTime);
+        // 2. Ambil Jadwal via Service (Mendukung Multi-Sesi / Shift per Kelas & Tingkat)
+        $schedule = $attendanceService->getScheduleForStudent($student, $scanTime);
         if (!$schedule && $scanType == 'Harian') return response()->json(['status' => 'error', 'message' => 'Hari Libur / Tidak Ada Jadwal', 'student_name' => $student->name, 'photo_path' => $student->photo_path ?? null], 400); 
 
         try {
@@ -159,7 +159,7 @@ class KioskController extends Controller
 
                 // FIX TIMEZONE: Konversi ke zona waktu lokal untuk data offline sinkronisasi
                 $scanTime = Carbon::parse($scan['time'])->setTimezone(config('app.timezone', 'Asia/Jakarta'));
-                $schedule = $attendanceService->getTodaySchedule($scanTime);
+                $schedule = $attendanceService->getScheduleForStudent($student, $scanTime);
                 $scanType = $scan['type'] ?? 'Harian';
 
                 // Eksekusi tanpa melempar output agar loop tidak berhenti
