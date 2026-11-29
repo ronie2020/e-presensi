@@ -172,6 +172,31 @@
                 </div>
             @endif
 
+            {{-- TAB SWITCHER: PROSES VS RIWAYAT --}}
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3 bg-[#031d3d]/80 border border-white/15 rounded-2xl p-2 backdrop-blur-xl">
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('promotions.index', ['tab' => 'process', 'from_class_id' => request('from_class_id')]) }}"
+                       class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ $tab === 'process' ? 'bg-gradient-to-r from-[#0d52a1] to-sky-500 text-white shadow-lg' : 'text-slate-300 hover:bg-white/10' }}">
+                        <i class="ph-bold ph-arrows-left-right"></i>
+                        <span>Proses Mutasi & Kenaikan</span>
+                    </a>
+                    <a href="{{ route('promotions.index', ['tab' => 'history']) }}"
+                       class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ $tab === 'history' ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg' : 'text-slate-300 hover:bg-white/10' }}">
+                        <i class="ph-bold ph-clock-counter-clockwise"></i>
+                        <span>Riwayat Mutasi & Kelulusan</span>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-black {{ $tab === 'history' ? 'bg-white/25 text-white' : 'bg-white/10 text-sky-300' }}">{{ $historyTotal }}</span>
+                    </a>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-300 px-3">
+                    @if($tab === 'history')
+                        Menampilkan seluruh riwayat perubahan kelas & kelulusan siswa oleh guru/admin
+                    @else
+                        Pilih kelas asal untuk memproses kenaikan kelas, rolling, atau kelulusan
+                    @endif
+                </span>
+            </div>
+
+            @if($tab === 'process')
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
                 
                 {{-- KOLOM KIRI: FILTER KELAS ASAL --}}
@@ -368,6 +393,139 @@
                 </div>
 
             </div>
+            @else
+                {{-- TAB RIWAYAT MUTASI, KENAIKAN KELAS & KELULUSAN --}}
+                <div class="bg-gradient-to-br from-[#031d3d]/90 via-[#021124]/95 to-[#021124] rounded-[2.5rem] shadow-2xl border border-white/15 overflow-hidden backdrop-blur-xl">
+                    {{-- Filter Bar Riwayat --}}
+                    <form method="GET" action="{{ route('promotions.index') }}" class="p-6 border-b border-white/10 bg-[#021124]/60 flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
+                        <input type="hidden" name="tab" value="history">
+                        <div>
+                            <h3 class="font-black text-white text-lg flex items-center gap-2">
+                                <i class="ph-duotone ph-clock-counter-clockwise text-amber-400"></i>
+                                Riwayat Mutasi, Kenaikan Kelas & Kelulusan
+                            </h3>
+                            <p class="text-xs text-slate-300 font-medium">Rekam jejak seluruh perubahan kelas dan kelulusan siswa.</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <select name="history_year" onchange="this.form.submit()" class="px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#021124]/90 text-xs font-bold text-white cursor-pointer">
+                                <option value="">Semua Tahun Ajaran</option>
+                                @foreach($historyYears as $hy)
+                                    <option value="{{ $hy }}" {{ request('history_year') == $hy ? 'selected' : '' }}>TA {{ $hy }}</option>
+                                @endforeach
+                            </select>
+
+                            <select name="history_action" onchange="this.form.submit()" class="px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#021124]/90 text-xs font-bold text-white cursor-pointer">
+                                <option value="">Semua Aksi</option>
+                                <option value="promote" {{ request('history_action') == 'promote' ? 'selected' : '' }}>Naik / Pindah Kelas</option>
+                                <option value="rolling" {{ request('history_action') == 'rolling' ? 'selected' : '' }}>Rolling / Acak Tingkat</option>
+                                <option value="graduate" {{ request('history_action') == 'graduate' ? 'selected' : '' }}>Lulus / Alumni</option>
+                            </select>
+
+                            <div class="relative">
+                                <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" name="history_search" value="{{ request('history_search') }}" placeholder="Cari siswa / guru..."
+                                       class="pl-9 pr-3 py-2.5 rounded-xl border border-white/15 bg-[#021124]/90 text-xs font-bold text-white placeholder:text-slate-400 w-48">
+                            </div>
+
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+                                Filter
+                            </button>
+
+                            @if(request('history_year') || request('history_action') || request('history_search'))
+                                <a href="{{ route('promotions.index', ['tab' => 'history']) }}" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition">
+                                    Reset
+                                </a>
+                            @endif
+                        </div>
+                    </form>
+
+                    {{-- Tabel Riwayat --}}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-300">
+                            <thead class="text-xs font-bold text-sky-300 uppercase bg-[#031d3d] border-b border-white/10">
+                                <tr>
+                                    <th class="px-5 py-4">Tanggal & Jam</th>
+                                    <th class="px-5 py-4">Siswa</th>
+                                    <th class="px-5 py-4 text-center">Tahun Ajaran</th>
+                                    <th class="px-5 py-4 text-center">Jenis Aksi</th>
+                                    <th class="px-5 py-4">Perubahan Kelas</th>
+                                    <th class="px-5 py-4">Diproses Oleh</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                @forelse($histories as $hist)
+                                    @php
+                                        $actionType = $hist->action_type ?? ($hist->class_id ? 'promote' : 'graduate');
+                                    @endphp
+                                    <tr class="hover:bg-white/5 transition-colors">
+                                        <td class="px-5 py-4 whitespace-nowrap text-xs font-mono text-slate-300">
+                                            {{ $hist->created_at ? $hist->created_at->translatedFormat('d M Y, H:i') : '-' }}
+                                        </td>
+                                        <td class="px-5 py-4">
+                                            <div class="font-bold text-white">{{ $hist->student->name ?? 'Siswa Terhapus' }}</div>
+                                            <div class="text-[11px] font-mono text-slate-400">
+                                                NIS: {{ $hist->student->nis ?? '-' }} • NISN: {{ $hist->student->nisn ?? '-' }}
+                                            </div>
+                                        </td>
+                                        <td class="px-5 py-4 text-center">
+                                            <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-mono font-bold text-sky-300">
+                                                {{ $hist->academic_year }}
+                                            </span>
+                                        </td>
+                                        <td class="px-5 py-4 text-center">
+                                            @if($actionType === 'graduate')
+                                                <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold">
+                                                    Lulus / Alumni
+                                                </span>
+                                            @elseif($actionType === 'rolling')
+                                                <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-[11px] font-bold">
+                                                    Rolling Tingkat
+                                                </span>
+                                            @else
+                                                <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-bold">
+                                                    Naik / Pindah Kelas
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="px-5 py-4 text-xs">
+                                            <div class="flex items-center gap-2 font-bold">
+                                                <span class="px-2 py-0.5 rounded bg-white/10 text-slate-200">{{ $hist->fromClass->name ?? '-' }}</span>
+                                                <i class="ph-bold ph-arrow-right text-sky-400"></i>
+                                                @if($actionType === 'graduate' || !$hist->class_id)
+                                                    <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Alumni</span>
+                                                @else
+                                                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">{{ $hist->schoolClass->name ?? '-' }}</span>
+                                                @endif
+                                            </div>
+                                            @if($hist->notes)
+                                                <p class="text-[11px] text-slate-400 mt-1">{{ $hist->notes }}</p>
+                                            @endif
+                                        </td>
+                                        <td class="px-5 py-4 text-xs">
+                                            <span class="font-bold text-white">{{ $hist->processor->name ?? 'Guru / Admin' }}</span>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-16 text-center text-slate-400">
+                                            <i class="ph-duotone ph-clock-counter-clockwise text-4xl text-sky-400 mb-3 block"></i>
+                                            <p class="font-bold text-white text-sm">Belum ada riwayat mutasi atau kenaikan kelas</p>
+                                            <p class="text-xs text-slate-400 mt-1">Setiap proses naik kelas, rolling tingkat, atau kelulusan siswa akan otomatis tercatat di sini.</p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if($histories->hasPages())
+                        <div class="p-5 border-t border-white/10 bg-[#021124]/60">
+                            {{ $histories->withQueryString()->links() }}
+                        </div>
+                    @endif
+                </div>
+            @endif
         </div>
     </div>
 

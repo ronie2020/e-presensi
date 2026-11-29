@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Student;
 use App\Models\SchoolClass;
+use App\Models\StudentClassHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PromotionController extends Controller
 {
@@ -42,7 +44,36 @@ class PromotionController extends Controller
             $students = $query->orderBy('name', 'asc')->get();
         }
 
-        return view('promotions.index', compact('classes', 'students'));
+        $tab = $request->input('tab', 'process') === 'history' ? 'history' : 'process';
+
+        $historyQuery = StudentClassHistory::with(['student', 'schoolClass', 'fromClass', 'processor']);
+
+        if ($request->filled('history_year')) {
+            $historyQuery->where('academic_year', $request->history_year);
+        }
+
+        if ($request->filled('history_action') && Schema::hasColumn('student_class_histories', 'action_type')) {
+            $historyQuery->where('action_type', $request->history_action);
+        }
+
+        if ($request->filled('history_search')) {
+            $search = $request->history_search;
+            $historyQuery->where(function ($q) use ($search) {
+                $q->whereHas('student', function ($sq) use ($search) {
+                    $sq->where('name', 'like', "%{$search}%")
+                       ->orWhere('nis', 'like', "%{$search}%")
+                       ->orWhere('nisn', 'like', "%{$search}%");
+                })->orWhereHas('processor', function ($uq) use ($search) {
+                    $uq->where('name', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        $histories = $historyQuery->orderByDesc('created_at')->orderByDesc('id')->paginate(15)->appends($request->query());
+        $historyYears = StudentClassHistory::select('academic_year')->distinct()->orderByDesc('academic_year')->pluck('academic_year');
+        $historyTotal = StudentClassHistory::count();
+
+        return view('promotions.index', compact('classes', 'students', 'tab', 'histories', 'historyYears', 'historyTotal'));
     }
 
     /**
@@ -78,11 +109,17 @@ class PromotionController extends Controller
 
         $studentIds = $request->student_ids;
         $count = count($studentIds);
+        $hasAuditColumns = Schema::hasColumn('student_class_histories', 'from_class_id');
 
         // Menggunakan Database Transaction
         DB::beginTransaction();
         try {
-            
+            // Ambil snapshot siswa & kelas asal SEBELUM di-update
+            $selectedStudents = Student::with('schoolClass')->whereIn('id', $studentIds)->get();
+            $now = now()->toDateTimeString();
+            $processorId = auth()->id();
+            $historyData = [];
+
             // ==========================================
             // LOGIKA 1: PROSES KELULUSAN / ALUMNI
             // ==========================================
@@ -94,21 +131,24 @@ class PromotionController extends Controller
                     'graduated_date' => now()
                 ]);
                 
-                $historyData = [];
-                $now = now()->toDateTimeString();
-                // Ambil data siswa untuk mengetahui kelas terakhir mereka
-                $selectedStudents = Student::whereIn('id', $studentIds)->get();
-                
                 foreach ($selectedStudents as $student) {
-                    $historyData[] = [
+                    $row = [
                         'student_id'    => $student->id,
-                        'class_id'      => $student->class_id, // Kelas asal
+                        'class_id'      => null, // Alumni tidak punya kelas aktif lagi
                         'academic_year' => $request->academic_year,
                         'created_at'    => $now,
                         'updated_at'    => $now,
                     ];
+                    if ($hasAuditColumns) {
+                        $fromName = $student->schoolClass->name ?? '-';
+                        $row['from_class_id'] = $student->class_id;
+                        $row['action_type']   = 'graduate';
+                        $row['processed_by']  = $processorId;
+                        $row['notes']         = "Lulus / Alumni dari Kelas {$fromName}";
+                    }
+                    $historyData[] = $row;
                 }
-                \App\Models\StudentClassHistory::insert($historyData);
+                StudentClassHistory::insert($historyData);
                 $message = "Berhasil! {$count} Siswa telah diluluskan dan menjadi alumni.";
                 
             } 
@@ -121,10 +161,9 @@ class PromotionController extends Controller
                 $targetClasses = SchoolClass::where('name', 'like', $level . '%')->orderBy('name')->get();
 
                 if ($targetClasses->isEmpty()) {
+                    DB::rollBack();
                     return back()->with('error', "Gagal! Kelas tujuan untuk tingkat {$level} tidak ditemukan (Belum ada kelas 8A, 8B, dst di master data).");
                 }
-
-                $selectedStudents = Student::whereIn('id', $studentIds)->get();
 
                 // Pisahkan berdasarkan Gender
                 $males = $selectedStudents->where('gender', 'L')->values();
@@ -150,35 +189,40 @@ class PromotionController extends Controller
                     $idx = ($idx + 1) % $targetClasses->count();
                 }
 
-                $historyData = [];
-                $now = now()->toDateTimeString();
-
                 // Simpan ke Database
                 foreach ($classBuckets as $i => $bucket) {
-                    $targetClassId = $targetClasses[$i]->id;
+                    $targetClass = $targetClasses[$i];
                     $bucketStudentIds = $bucket->pluck('id')->toArray();
 
                     if (!empty($bucketStudentIds)) {
                         // Update Kelas Siswa
                         Student::whereIn('id', $bucketStudentIds)->update([
-                            'class_id' => $targetClassId,
-                            'status' => 'active'
+                            'class_id' => $targetClass->id,
+                            'status'   => 'active'
                         ]);
 
                         // Catat ke History
-                        foreach ($bucketStudentIds as $id) {
-                            $historyData[] = [
-                                'student_id'    => $id,
-                                'class_id'      => $targetClassId,
+                        foreach ($bucket as $student) {
+                            $row = [
+                                'student_id'    => $student->id,
+                                'class_id'      => $targetClass->id,
                                 'academic_year' => $request->academic_year,
                                 'created_at'    => $now,
                                 'updated_at'    => $now,
                             ];
+                            if ($hasAuditColumns) {
+                                $fromName = $student->schoolClass->name ?? '-';
+                                $row['from_class_id'] = $student->class_id;
+                                $row['action_type']   = 'rolling';
+                                $row['processed_by']  = $processorId;
+                                $row['notes']         = "Rolling Tingkat {$level}: {$fromName} -> {$targetClass->name}";
+                            }
+                            $historyData[] = $row;
                         }
                     }
                 }
                 
-                \App\Models\StudentClassHistory::insert($historyData);
+                StudentClassHistory::insert($historyData);
                 $message = "Keajaiban Terjadi! {$count} Siswa berhasil diacak merata dan dipindahkan ke seluruh Kelas {$level}.";
 
             }
@@ -189,6 +233,7 @@ class PromotionController extends Controller
                 $targetClass = SchoolClass::findOrFail($request->target_action);
                 
                 if ($request->from_class_id == $targetClass->id) {
+                    DB::rollBack();
                     return back()->with('error', 'Kelas tujuan tidak boleh sama dengan kelas asal!');
                 }
 
@@ -197,18 +242,24 @@ class PromotionController extends Controller
                     'status'   => 'active' 
                 ]);
 
-                $historyData = [];
-                $now = now()->toDateTimeString();
-                foreach ($studentIds as $id) {
-                    $historyData[] = [
-                        'student_id'    => $id,
+                foreach ($selectedStudents as $student) {
+                    $row = [
+                        'student_id'    => $student->id,
                         'class_id'      => $targetClass->id, 
                         'academic_year' => $request->academic_year,
                         'created_at'    => $now,
                         'updated_at'    => $now,
                     ];
+                    if ($hasAuditColumns) {
+                        $fromName = $student->schoolClass->name ?? '-';
+                        $row['from_class_id'] = $student->class_id;
+                        $row['action_type']   = 'promote';
+                        $row['processed_by']  = $processorId;
+                        $row['notes']         = "Mutasi / Kenaikan Kelas: {$fromName} -> {$targetClass->name}";
+                    }
+                    $historyData[] = $row;
                 }
-                \App\Models\StudentClassHistory::insert($historyData);
+                StudentClassHistory::insert($historyData);
 
                 $message = "Berhasil! {$count} Siswa telah dipindahkan ke kelas {$targetClass->name}.";
             }

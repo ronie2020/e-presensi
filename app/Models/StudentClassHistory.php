@@ -11,15 +11,27 @@ class StudentClassHistory extends Model
 
     protected $guarded = [];
 
-    // Relasi ke tabel classes
+    // Relasi ke kelas tujuan
     public function schoolClass()
     {
         return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    // Relasi ke kelas asal
+    public function fromClass()
+    {
+        return $this->belongsTo(SchoolClass::class, 'from_class_id');
     }
 
     // Relasi balik ke tabel students
     public function student()
     {
         return $this->belongsTo(Student::class, 'student_id');
+    }
+
+    // Relasi ke guru/admin yang memproses
+    public function processor()
+    {
+        return $this->belongsTo(User::class, 'processed_by');
     }
 }
