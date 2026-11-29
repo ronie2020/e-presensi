@@ -55,51 +55,52 @@
 
     <div class="page-container p-4 md:p-8 space-y-8 min-h-screen bg-slate-50 font-jakarta text-elevate-dark">
         
-        {{-- HERO SECTION (TEMA MICROSOFT ELEVATE) --}}
-        <div class="animate-enter relative rounded-[2rem] md:rounded-[3rem] bg-elevate-gradient-main p-8 md:p-12 text-elevate-dark shadow-xl shadow-elevate-accent/20 overflow-hidden group border border-white/40">
+        {{-- HERO SECTION (UNIFIED ELEVATE DARK GLASS) --}}
+        <div class="animate-enter relative rounded-[2.5rem] bg-gradient-to-br from-[#0d52a1]/90 via-[#031d3d]/95 to-[#021124] p-8 md:p-10 text-white shadow-2xl shadow-[#0d52a1]/25 overflow-hidden group border border-white/20 backdrop-blur-2xl">
             {{-- Decorative Background Elements --}}
+            <div class="absolute inset-0 rounded-[2.5rem] pointer-events-none border-t border-l border-white/30"></div>
             <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03] pointer-events-none mix-blend-overlay z-0"></div>
-            <div class="absolute top-0 right-0 -mt-20 -mr-20 w-[400px] h-[400px] bg-white/30 rounded-full blur-[100px] group-hover:opacity-70 transition-opacity duration-1000 z-0"></div>
-            <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-[300px] h-[300px] bg-white/20 rounded-full blur-[80px] z-0"></div>
+            <div class="absolute -top-20 -right-20 w-[400px] h-[400px] bg-[#56bbf1]/20 rounded-full blur-[100px] pointer-events-none z-0"></div>
+            <div class="absolute -bottom-20 -left-20 w-[300px] h-[300px] bg-[#0d52a1]/30 rounded-full blur-[80px] pointer-events-none z-0"></div>
             
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-10">
                 <div class="flex-1">
                     
                     {{-- KUMPULAN TOMBOL NAVIGASI ATAS --}}
                     <div class="flex flex-wrap gap-3 mb-6 justify-center lg:justify-start">
-                        <a href="{{ route('dashboard') }}" class="group bg-white/40 hover:bg-white/60 text-elevate-dark px-5 py-3 rounded-xl font-bold text-sm backdrop-blur-md border border-white/50 transition-all flex items-center gap-2 shadow-sm w-fit">
-                            <i class="ph-bold ph-arrow-left text-lg group-hover:-translate-x-1 transition-transform"></i>
-                            <span>Kembali ke Dashboard</span>
+                        <a href="{{ route('dashboard') }}" class="group bg-white/10 hover:bg-white/20 text-white px-5 py-3 rounded-xl font-bold text-sm backdrop-blur-md border border-white/20 transition-all flex items-center gap-2 shadow-sm w-fit" style="color: #ffffff !important;">
+                            <i class="ph-bold ph-arrow-left text-lg text-sky-300 group-hover:-translate-x-1 transition-transform"></i>
+                            <span style="color: #ffffff !important;">Kembali ke Dashboard</span>
                         </a>
                         
                         {{-- TOMBOL LEADERBOARD SISWA TERAJIN --}}
-                        <a href="{{ route('teacher.habits.leaderboard') }}" class="group bg-elevate-peach-dark hover:bg-elevate-peach text-white px-5 py-3 rounded-xl font-bold text-sm backdrop-blur-md border border-elevate-peach-dark/50 transition-all flex items-center gap-2 shadow-lg shadow-elevate-peach-dark/20 w-fit">
-                            <i class="ph-fill ph-trophy text-lg group-hover:scale-110 transition-transform"></i>
-                            <span>Siswa Terajin</span>
+                        <a href="{{ route('teacher.habits.leaderboard') }}" class="group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white px-5 py-3 rounded-xl font-bold text-sm border border-white/20 transition-all flex items-center gap-2 shadow-lg shadow-orange-500/25 w-fit" style="color: #ffffff !important;">
+                            <i class="ph-fill ph-trophy text-lg group-hover:scale-110 transition-transform" style="color: #ffffff !important;"></i>
+                            <span style="color: #ffffff !important;">Siswa Terajin</span>
                         </a>
                     </div>
 
-                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/40 border border-white/50 text-elevate-dark text-[10px] font-black uppercase tracking-[0.2em] mb-6 backdrop-blur-md shadow-sm">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-sky-300 text-[10px] font-black uppercase tracking-[0.2em] mb-5 backdrop-blur-md shadow-sm" style="color: #7dd3fc !important;">
                         <span class="relative flex h-2 w-2">
-                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-elevate-primary opacity-75"></span>
-                          <span class="relative inline-flex rounded-full h-2 w-2 bg-elevate-primary"></span>
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-400"></span>
                         </span>
                         Sistem Monitoring Karakter
                     </div>
-                    <h1 class="text-4xl md:text-6xl font-black text-elevate-dark tracking-tighter mb-4 leading-none">
-                        Pantau <span class="text-elevate-dark">Kebiasaan</span> Siswa
+                    <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-4 leading-tight" style="color: #ffffff !important;">
+                        Pantau <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#56bbf1] via-sky-200 to-[#38bdf8]">Kebiasaan</span> Siswa
                     </h1>
-                    <p class="text-elevate-dark/80 text-sm md:text-lg max-w-xl leading-relaxed font-medium">
+                    <p class="text-slate-300 text-sm md:text-base max-w-xl leading-relaxed font-medium" style="color: #e2e8f0 !important;">
                         Kelola dan tinjau perkembangan karakter siswa secara real-time. Berikan apresiasi terbaik untuk setiap langkah kecil mereka.
                     </p>
                 </div>
 
                 {{-- FILTER FORM & PRINT BUTTON --}}
-                <div class="w-full lg:w-[480px] xl:w-auto shrink-0 flex flex-col gap-4">
+                <div class="w-full lg:w-[460px] xl:w-auto shrink-0 flex flex-col gap-4">
                     
-                     <form id="filterForm" action="{{ route('teacher.habits.index') }}" method="GET" class="bg-white/30 backdrop-blur-md p-6 rounded-[2rem] border border-white/40 shadow-sm flex flex-col gap-5 relative">
-                        <div id="formLoading" class="hidden absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 rounded-[2rem] flex items-center justify-center">
-                            <i class="ph-bold ph-circle-notch animate-spin text-elevate-primary text-3xl"></i>
+                     <form id="filterForm" action="{{ route('teacher.habits.index') }}" method="GET" class="bg-[#031d3d]/90 backdrop-blur-xl p-6 rounded-[2rem] border border-white/20 shadow-2xl flex flex-col gap-5 relative" style="background-color: rgba(3, 29, 61, 0.88) !important;">
+                        <div id="formLoading" class="hidden absolute inset-0 bg-[#021124]/70 backdrop-blur-[2px] z-10 rounded-[2rem] flex items-center justify-center">
+                            <i class="ph-bold ph-circle-notch animate-spin text-sky-400 text-3xl"></i>
                         </div>
 
                         {{-- GRID 2 KOLOM KONSISTEN (Anti Terpotong) --}}
@@ -107,11 +108,11 @@
                             
                             {{-- FILTER TIPE PERIODE --}}
                             <div class="space-y-2">
-                                <label class="text-[10px] font-black text-elevate-dark uppercase tracking-widest ml-1 block">Tipe Periode</label>
+                                <label class="text-[10px] font-black text-sky-300 uppercase tracking-widest ml-1 block" style="color: #7dd3fc !important;">Tipe Periode</label>
                                 <div class="relative group">
                                     <i class="ph-bold ph-calendar-blank absolute left-4 top-1/2 -translate-y-1/2 text-elevate-primary"></i>
                                     <select id="filterPeriodType" name="period_type" 
-                                        class="block w-full pl-11 pr-8 py-3 bg-white/60 border-white/50 rounded-xl text-xs font-bold text-elevate-dark focus:ring-elevate-primary focus:border-elevate-primary transition-all appearance-none shadow-sm cursor-pointer" 
+                                        class="block w-full pl-11 pr-8 py-3 bg-white border-white/20 rounded-xl text-xs font-bold text-elevate-dark focus:ring-sky-400 focus:border-sky-400 transition-all appearance-none shadow-sm cursor-pointer" 
                                         onchange="changePeriodInput()">
                                         <option value="daily" {{ request('period_type', 'daily') == 'daily' ? 'selected' : '' }}>Harian</option>
                                         <option value="weekly" {{ request('period_type') == 'weekly' ? 'selected' : '' }}>Mingguan</option>
@@ -123,23 +124,23 @@
 
                             {{-- FILTER WAKTU (DINAMIS) --}}
                             <div class="space-y-2">
-                                <label class="text-[10px] font-black text-elevate-dark uppercase tracking-widest ml-1 block">Waktu</label>
+                                <label class="text-[10px] font-black text-sky-300 uppercase tracking-widest ml-1 block" style="color: #7dd3fc !important;">Waktu</label>
                                 <div class="relative group">
                                     <i class="ph-bold ph-calendar absolute left-4 top-1/2 -translate-y-1/2 text-elevate-primary"></i>
                                     <input type="date" id="filterDateValue" name="date" 
                                         value="{{ request('period_value', $date) }}" 
-                                        class="block w-full pl-11 pr-3 py-3 bg-white/60 border-white/50 rounded-xl text-xs font-bold text-elevate-dark focus:ring-elevate-primary focus:border-elevate-primary transition-all shadow-sm cursor-pointer uppercase"
+                                        class="block w-full pl-11 pr-3 py-3 bg-white border-white/20 rounded-xl text-xs font-bold text-elevate-dark focus:ring-sky-400 focus:border-sky-400 transition-all shadow-sm cursor-pointer uppercase"
                                         onchange="submitFilter()">
                                 </div>
                             </div>
 
                             {{-- FILTER KELAS (Memanjang Penuh di bawah) --}}
                             <div class="space-y-2 sm:col-span-2">
-                                <label class="text-[10px] font-black text-elevate-dark uppercase tracking-widest ml-1 block">Kelas</label>
+                                <label class="text-[10px] font-black text-sky-300 uppercase tracking-widest ml-1 block" style="color: #7dd3fc !important;">Kelas</label>
                                 <div class="relative group">
                                     <i class="ph-bold ph-users-three absolute left-4 top-1/2 -translate-y-1/2 text-elevate-primary"></i>
                                     <select id="filterClass" name="class_id" 
-                                        class="block w-full pl-11 pr-10 py-3 bg-white/60 border-white/50 rounded-xl text-xs font-bold text-elevate-dark focus:ring-elevate-primary focus:border-elevate-primary transition-all appearance-none shadow-sm cursor-pointer" 
+                                        class="block w-full pl-11 pr-10 py-3 bg-white border-white/20 rounded-xl text-xs font-bold text-elevate-dark focus:ring-sky-400 focus:border-sky-400 transition-all appearance-none shadow-sm cursor-pointer" 
                                         onchange="submitFilter()">
                                         <option value="">Pilih Kelas</option>
                                         @foreach($classes as $class)

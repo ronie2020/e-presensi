@@ -118,50 +118,50 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 print:hidden">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <!-- Pending -->
-                <a href="{{ route('admin.bk.index', ['status' => 'pending']) }}" class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] p-5 rounded-[1.5rem] shadow-xl border border-white/10 hover:border-amber-500/50 hover:-translate-y-1 transition-all group">
+                <a href="{{ route('admin.bk.index', ['status' => 'pending']) }}" class="bg-white p-5 rounded-[1.5rem] shadow-xl border border-slate-200 hover:border-amber-500/50 hover:-translate-y-1 transition-all group">
                     <div class="flex justify-between items-start mb-2">
-                        <div class="p-2 bg-amber-500/15 rounded-xl text-amber-600 dark:text-amber-400 group-hover:bg-amber-500/25 transition-colors shadow-sm border border-amber-500/30">
+                        <div class="p-2 bg-amber-50 rounded-xl text-amber-600 group-hover:bg-amber-100 transition-colors shadow-sm border border-amber-200">
                             <i class="ph-bold ph-hourglass text-xl"></i>
                         </div>
-                        <span class="bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Pending</span>
+                        <span class="bg-amber-100 text-amber-800 border-amber-200 border py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Pending</span>
                     </div>
-                    <div class="text-3xl font-black text-white">{{ $stats['pending'] }}</div>
+                    <div class="text-3xl font-black text-elevate-dark">{{ $stats['pending'] }}</div>
                     <div class="text-xs font-bold text-slate-400 mt-1">Menunggu Respon</div>
                 </a>
 
                 <!-- Approved (Terjadwal) -->
-                <a href="{{ route('admin.bk.index', ['status' => 'approved']) }}" class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] p-5 rounded-[1.5rem] shadow-xl border border-white/10 hover:border-[#56bbf1]/50 hover:-translate-y-1 transition-all group">
+                <a href="{{ route('admin.bk.index', ['status' => 'approved']) }}" class="bg-white p-5 rounded-[1.5rem] shadow-xl border border-slate-200 hover:border-[#56bbf1]/50 hover:-translate-y-1 transition-all group">
                     <div class="flex justify-between items-start mb-2">
-                        <div class="p-2 bg-sky-500/15 rounded-xl text-sky-600 dark:text-[#56bbf1] group-hover:bg-sky-500/25 transition-colors shadow-sm border border-sky-500/30">
+                        <div class="p-2 bg-sky-50 rounded-xl text-sky-600 group-hover:bg-sky-100 transition-colors shadow-sm border border-sky-200">
                             <i class="ph-bold ph-calendar-check text-xl"></i>
                         </div>
-                        <span class="bg-sky-500/15 text-sky-700 dark:text-[#56bbf1] border border-sky-500/30 py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Terjadwal</span>
+                        <span class="bg-sky-100 text-sky-800 border-sky-200 border py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Terjadwal</span>
                     </div>
-                    <div class="text-3xl font-black text-white">{{ $stats['approved'] }}</div>
+                    <div class="text-3xl font-black text-elevate-dark">{{ $stats['approved'] }}</div>
                     <div class="text-xs font-bold text-slate-400 mt-1">Akan Datang</div>
                 </a>
 
                 <!-- Finished -->
-                <a href="{{ route('admin.bk.index', ['status' => 'finished']) }}" class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] p-5 rounded-[1.5rem] shadow-xl border border-white/10 hover:border-emerald-500/50 hover:-translate-y-1 transition-all group">
+                <a href="{{ route('admin.bk.index', ['status' => 'finished']) }}" class="bg-white p-5 rounded-[1.5rem] shadow-xl border border-slate-200 hover:border-emerald-500/50 hover:-translate-y-1 transition-all group">
                     <div class="flex justify-between items-start mb-2">
-                        <div class="p-2 bg-emerald-500/15 rounded-xl text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/25 transition-colors shadow-sm border border-emerald-500/30">
+                        <div class="p-2 bg-emerald-50 rounded-xl text-emerald-600 group-hover:bg-emerald-100 transition-colors shadow-sm border border-emerald-200">
                             <i class="ph-bold ph-check-circle text-xl"></i>
                         </div>
-                        <span class="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Selesai</span>
+                        <span class="bg-emerald-100 text-emerald-800 border-emerald-200 border py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Selesai</span>
                     </div>
-                    <div class="text-3xl font-black text-white">{{ $stats['finished'] }}</div>
+                    <div class="text-3xl font-black text-elevate-dark">{{ $stats['finished'] }}</div>
                     <div class="text-xs font-bold text-slate-400 mt-1">Bulan Ini</div>
                 </a>
 
                 <!-- Rejected -->
-                <a href="{{ route('admin.bk.index', ['status' => 'rejected']) }}" class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] p-5 rounded-[1.5rem] shadow-xl border border-white/10 hover:border-rose-500/50 hover:-translate-y-1 transition-all group">
+                <a href="{{ route('admin.bk.index', ['status' => 'rejected']) }}" class="bg-white p-5 rounded-[1.5rem] shadow-xl border border-slate-200 hover:border-rose-500/50 hover:-translate-y-1 transition-all group">
                     <div class="flex justify-between items-start mb-2">
-                        <div class="p-2 bg-rose-500/15 rounded-xl text-rose-600 dark:text-rose-400 group-hover:bg-rose-500/25 transition-colors shadow-sm border border-rose-500/30">
+                        <div class="p-2 bg-rose-50 rounded-xl text-rose-600 group-hover:bg-rose-100 transition-colors shadow-sm border border-rose-200">
                             <i class="ph-bold ph-x-circle text-xl"></i>
                         </div>
-                        <span class="bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Ditolak</span>
+                        <span class="bg-rose-100 text-rose-800 border-rose-200 border py-1 px-2.5 rounded-lg text-[10px] font-black uppercase">Ditolak</span>
                     </div>
-                    <div class="text-3xl font-black text-white">{{ $stats['rejected'] }}</div>
+                    <div class="text-3xl font-black text-elevate-dark">{{ $stats['rejected'] }}</div>
                     <div class="text-xs font-bold text-slate-400 mt-1">Bulan Ini</div>
                 </a>
             </div>
@@ -197,7 +197,7 @@
                                 <button type="button" @click="showAdvanced = !showAdvanced" class="bg-white/10 text-slate-300 border border-white/15 hover:bg-white/20 px-4 py-3 rounded-2xl text-sm font-bold transition-all shadow-sm flex items-center gap-2">
                                     <i class="ph-bold ph-faders"></i> <span class="hidden sm:inline">Advanced</span>
                                 </button>
-                                <button type="submit" class="bg-gradient-to-r from-[#56bbf1] to-[#3b82f6] text-white hover:brightness-110 px-6 py-3 rounded-2xl text-sm font-bold shadow-lg shadow-[#56bbf1]/20 transition-all active:scale-95">
+                                <button type="submit" class="bg-gradient-to-r from-[#0d52a1] to-[#3b82f6] text-white hover:brightness-110 px-6 py-3 rounded-2xl text-sm font-bold shadow-lg shadow-sky-500/20 transition-all active:scale-95" style="color: #ffffff !important;">
                                     Cari
                                 </button>
                                 @if(request()->except('page'))
