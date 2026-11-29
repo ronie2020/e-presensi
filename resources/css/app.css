@@ -169,10 +169,12 @@ html:not(.dark) [class*="from-[#0d52a1]"] .bg-white\/20 {
 /* Pertahankan kartu showcase gelap transparan di dalam Hero Banner saat Light Mode */
 html:not(.dark) main [class*="from-[#0d52a1]"] .bg-\[\#031d3d\]\/90,
 html:not(.dark) main [class*="from-[#0d52a1]"] .bg-\[\#021124\]\/90,
+html:not(.dark) main [class*="from-[#0d52a1]"] .bg-\[\#021124\]\/80,
 html:not(.dark) main [class*="from-[#0d52a1]"] .bg-slate-900\/80,
 html:not(.dark) main [class*="from-[#0d52a1]"] .bg-slate-800\/80,
 html:not(.dark) [class*="from-[#0d52a1]"] .bg-\[\#031d3d\]\/90,
 html:not(.dark) [class*="from-[#0d52a1]"] .bg-\[\#021124\]\/90,
+html:not(.dark) [class*="from-[#0d52a1]"] .bg-\[\#021124\]\/80,
 html:not(.dark) [class*="from-[#0d52a1]"] .bg-slate-900\/80,
 html:not(.dark) [class*="from-[#0d52a1]"] .bg-slate-800\/80 {
     background-color: rgba(3, 29, 61, 0.85) !important;

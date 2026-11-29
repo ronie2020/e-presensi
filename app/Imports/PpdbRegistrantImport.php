@@ -14,6 +14,7 @@ class PpdbRegistrantImport implements ToModel, WithHeadingRow, WithValidation
 {
     private $sequence = 1;
     private $year;
+    private $yearPrefix;
     
     // Variabel publik untuk menampung data siswa yang baru masuk
     public $importedData = []; 
@@ -25,9 +26,10 @@ class PpdbRegistrantImport implements ToModel, WithHeadingRow, WithValidation
      */
     public function __construct()
     {
-        $this->year = date('Y');
+        $this->year = PpdbRegistrant::getActiveAcademicYear();
+        $this->yearPrefix = PpdbRegistrant::extractStartYear($this->year);
         
-        // Ambil data terakhir di tahun ini
+        // Ambil data terakhir di tahun ajaran aktif ini
         $latest = PpdbRegistrant::where('academic_year', $this->year)
                                 ->orderBy('id', 'desc')
                                 ->first();
@@ -71,7 +73,7 @@ class PpdbRegistrantImport implements ToModel, WithHeadingRow, WithValidation
         // --- SELESAI PENGECEKAN DUPLIKASI ---
 
         // 1. Generate No Reg Otomatis
-        $regNumber = 'REG-' . $this->year . '-' . str_pad($this->sequence, 4, '0', STR_PAD_LEFT);
+        $regNumber = 'REG-' . $this->yearPrefix . '-' . str_pad($this->sequence, 4, '0', STR_PAD_LEFT);
         
         // Tambahkan +1 untuk siswa selanjutnya
         $this->sequence++;

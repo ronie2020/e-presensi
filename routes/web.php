@@ -921,6 +921,8 @@ Route::middleware('auth')->group(function () {
         
         // Aksi Massal & Pengaturan
         Route::post('/set-schedule', [AdminPpdbController::class, 'setSchedule'])->name('set_schedule');
+        Route::post('/set-active-year', [AdminPpdbController::class, 'setActiveYear'])->name('set_active_year');
+        Route::post('/archive-period', [AdminPpdbController::class, 'archivePeriod'])->name('archive_period');
         Route::post('/bulk-update-status', [AdminPpdbController::class, 'bulkUpdateStatus'])->name('bulk_update_status');
         Route::post('/bulk-promote', [AdminPpdbController::class, 'bulkPromote'])->name('bulk_promote');
         Route::post('/auto-distribute', [AdminPpdbController::class, 'autoDistributeAndPromote'])->name('auto_distribute');

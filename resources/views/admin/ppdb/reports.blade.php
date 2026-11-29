@@ -58,7 +58,7 @@
                             <label class="text-xs font-bold text-slate-300 whitespace-nowrap pl-2">Tahun Ajaran:</label>
                             <select name="year" onchange="this.form.submit()" class="px-3.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-bold text-white focus:ring-sky-500 focus:border-sky-500 outline-none cursor-pointer">
                                 @foreach($availableYears as $yr)
-                                    <option value="{{ $yr }}" {{ $yr == $year ? 'selected' : '' }}>{{ $yr }}/{{ $yr + 1 }}</option>
+                                    <option value="{{ $yr }}" {{ $yr == $year ? 'selected' : '' }}>{{ \App\Models\PpdbRegistrant::formatAcademicYear($yr) }}</option>
                                 @endforeach
                             </select>
                         </form>
@@ -67,7 +67,7 @@
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-slate-900/80 border border-slate-700/80 backdrop-blur-md">
                             <i class="ph-fill ph-calendar-check text-sky-400 text-sm"></i>
                             <span class="text-xs font-bold text-slate-300">Periode:</span>
-                            <span class="text-sm font-black text-white font-mono">{{ $year }}/{{ $year + 1 }}</span>
+                            <span class="text-sm font-black text-white font-mono">{{ \App\Models\PpdbRegistrant::formatAcademicYear($year) }}</span>
                         </div>
                     </x-slot:showcaseStats>
                 </x-hero-section>
@@ -181,7 +181,7 @@
                         </div>
                         <h4 class="font-bold text-elevate-dark text-lg mb-2">Export Data (CSV)</h4>
                         <p class="text-xs text-slate-500 mb-6 flex-1 font-medium leading-relaxed">Download data lengkap seluruh pendaftar untuk diolah di Excel.</p>
-                        <a href="{{ route('admin.ppdb.export.excel') }}" class="flex items-center justify-center gap-2 w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700 transition-all shadow-sm">
+                        <a href="{{ route('admin.ppdb.export.excel', ['year' => $year]) }}" class="flex items-center justify-center gap-2 w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700 transition-all shadow-sm">
                             <i class="ph-bold ph-download-simple"></i> Download CSV
                         </a>
                     </div>
@@ -193,7 +193,7 @@
                         </div>
                         <h4 class="font-bold text-elevate-dark text-lg mb-2">Laporan Rekap</h4>
                         <p class="text-xs text-slate-500 mb-6 flex-1 font-medium leading-relaxed">Cetak rekapitulasi penerimaan siswa dengan Kop Resmi Dinas.</p>
-                        <a href="{{ route('admin.ppdb.print.recap') }}" target="_blank" class="flex items-center justify-center gap-2 w-full py-2.5 bg-rose-600 text-white font-bold rounded-xl text-sm hover:bg-rose-700 transition-all shadow-sm">
+                        <a href="{{ route('admin.ppdb.print.recap', ['year' => $year]) }}" target="_blank" class="flex items-center justify-center gap-2 w-full py-2.5 bg-rose-600 text-white font-bold rounded-xl text-sm hover:bg-rose-700 transition-all shadow-sm">
                             <i class="ph-bold ph-printer"></i> Preview Laporan
                         </a>
                     </div>
@@ -205,12 +205,99 @@
                         </div>
                         <h4 class="font-bold text-elevate-dark text-lg mb-2">Cetak SKL Massal</h4>
                         <p class="text-xs text-slate-500 mb-6 flex-1 font-medium leading-relaxed">Cetak Surat Keterangan Lulus untuk semua siswa yang Diterima.</p>
-                        <a href="{{ route('admin.ppdb.print.mass_letters') }}" target="_blank" class="flex items-center justify-center gap-2 w-full py-2.5 bg-elevate-primary text-white font-bold rounded-xl text-sm hover:bg-elevate-dark transition-all shadow-sm">
+                        <a href="{{ route('admin.ppdb.print.mass_letters', ['year' => $year]) }}" target="_blank" class="flex items-center justify-center gap-2 w-full py-2.5 bg-elevate-primary text-white font-bold rounded-xl text-sm hover:bg-elevate-dark transition-all shadow-sm">
                             <i class="ph-bold ph-files"></i> Cetak Massal
                         </a>
                     </div>
 
                 </div>
+            </div>
+
+            {{-- 3. PERBANDINGAN ANTAR TAHUN AJARAN --}}
+            <div class="animate-enter delay-200 border-t border-slate-200 pt-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-black text-elevate-dark flex items-center gap-2">
+                            <i class="ph-duotone ph-chart-line-up text-elevate-primary text-xl"></i>
+                            Perbandingan Pendaftar Antar Tahun Ajaran
+                        </h3>
+                        <p class="text-xs text-slate-500 font-medium">Referensi tren siswa masuk (termasuk pendaftar diterima, dibuatkan NIS, dan ditolak) dari arsip tiap tahun ajaran.</p>
+                    </div>
+                    <a href="{{ route('admin.ppdb.index', ['view_mode' => 'archive']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold hover:bg-amber-100 transition">
+                        <i class="ph-bold ph-archive-box"></i> Buka Riwayat PPDB
+                    </a>
+                </div>
+
+                @if(!empty($yearlyComparison) && count($yearlyComparison) > 0)
+                    <div class="bg-white rounded-2xl p-6 fluent-card">
+                        <div class="h-64 w-full">
+                            <canvas id="yearlyComparisonChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl fluent-card overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-600">
+                                        <th class="px-5 py-3.5">Tahun Ajaran</th>
+                                        <th class="px-4 py-3.5 text-center">Status Periode</th>
+                                        <th class="px-4 py-3.5 text-center">Total Daftar</th>
+                                        <th class="px-4 py-3.5 text-center">Tren</th>
+                                        <th class="px-4 py-3.5 text-center">Diterima</th>
+                                        <th class="px-4 py-3.5 text-center">Masuk NIS</th>
+                                        <th class="px-4 py-3.5 text-center">Ditolak</th>
+                                        <th class="px-4 py-3.5 text-center">Zonasi</th>
+                                        <th class="px-4 py-3.5 text-center">Prestasi</th>
+                                        <th class="px-4 py-3.5 text-center">Afirmasi</th>
+                                        <th class="px-4 py-3.5 text-center">Pindah</th>
+                                        <th class="px-4 py-3.5 text-center">Kolektif</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-xs font-semibold">
+                                    @foreach(array_reverse($yearlyComparison) as $row)
+                                        <tr class="hover:bg-slate-50 transition-colors {{ $row['year'] === $year ? 'bg-sky-50/40' : '' }}">
+                                            <td class="px-5 py-3.5 font-mono font-black text-elevate-dark">
+                                                <a href="{{ route('admin.ppdb.reports', ['year' => $row['year']]) }}" class="hover:text-elevate-primary underline-offset-2 hover:underline">
+                                                    {{ \App\Models\PpdbRegistrant::formatAcademicYear($row['year']) }}
+                                                </a>
+                                            </td>
+                                            <td class="px-4 py-3.5 text-center">
+                                                @if($row['is_archived'])
+                                                    <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">Arsip</span>
+                                                @else
+                                                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Aktif</span>
+                                                @endif
+                                            </td>
+                                            <td class="px-4 py-3.5 text-center font-black text-elevate-dark">{{ $row['total'] }}</td>
+                                            <td class="px-4 py-3.5 text-center">
+                                                @if($row['growth_pct'] === null)
+                                                    <span class="text-slate-400">-</span>
+                                                @elseif($row['growth_pct'] >= 0)
+                                                    <span class="text-emerald-600 font-bold">+{{ $row['growth_pct'] }}%</span>
+                                                @else
+                                                    <span class="text-rose-600 font-bold">{{ $row['growth_pct'] }}%</span>
+                                                @endif
+                                            </td>
+                                            <td class="px-4 py-3.5 text-center font-bold text-emerald-600">{{ $row['accepted'] }}</td>
+                                            <td class="px-4 py-3.5 text-center font-bold text-sky-600">{{ $row['promoted'] }}</td>
+                                            <td class="px-4 py-3.5 text-center font-bold text-rose-600">{{ $row['rejected'] }}</td>
+                                            <td class="px-4 py-3.5 text-center text-slate-600">{{ $row['zonasi'] }}</td>
+                                            <td class="px-4 py-3.5 text-center text-slate-600">{{ $row['prestasi'] }}</td>
+                                            <td class="px-4 py-3.5 text-center text-slate-600">{{ $row['afirmasi'] }}</td>
+                                            <td class="px-4 py-3.5 text-center text-slate-600">{{ $row['pindah_tugas'] }}</td>
+                                            <td class="px-4 py-3.5 text-center text-slate-600">{{ $row['kolektif'] }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @else
+                    <div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm font-semibold fluent-card">
+                        Belum ada data PPDB untuk dibandingkan antar tahun ajaran.
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -245,6 +332,53 @@
                     plugins: { legend: { display: false } }
                 }
             });
+
+            const compCanvas = document.getElementById('yearlyComparisonChart');
+            if (compCanvas) {
+                const yearlyRows = @json($yearlyComparison ?? []);
+                new Chart(compCanvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: yearlyRows.map(r => r.year),
+                        datasets: [
+                            {
+                                label: 'Total Pendaftar',
+                                data: yearlyRows.map(r => r.total),
+                                backgroundColor: '#0d52a1',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Diterima',
+                                data: yearlyRows.map(r => r.accepted),
+                                backgroundColor: '#10b981',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Masuk Data Siswa (NIS)',
+                                data: yearlyRows.map(r => r.promoted),
+                                backgroundColor: '#38bdf8',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Ditolak',
+                                data: yearlyRows.map(r => r.rejected),
+                                backgroundColor: '#f43f5e',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { precision: 0 } }
+                        }
+                    }
+                });
+            }
         });
     </script>
 </x-app-layout>

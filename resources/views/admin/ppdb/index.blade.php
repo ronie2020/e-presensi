@@ -84,10 +84,10 @@
                             <span>Daftar Pendaftar</span>
                             <i class="ph-bold ph-arrow-down group-hover:translate-y-1 transition-transform"></i>
                         </button>
-                        <a href="{{ route('ppdb.create') }}" target="_blank" class="bg-white/10 hover:bg-white/20 border border-white/15 hover:border-sky-400/40 text-white px-5 py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm backdrop-blur-md active:scale-95">
+                        <a href="{{ route('ppdb.create') }}" target="_blank" class="bg-white/10 hover:bg-white/20 border border-white/15 hover:border-sky-400/40 text-white px-5 py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm backdrop-blur-md active:scale-95" style="color: #ffffff !important;">
                             <i class="ph-bold ph-globe text-lg text-sky-400"></i>
-                            <span>Portal Publik PPDB</span>
-                            <i class="ph-bold ph-arrow-up-right text-xs"></i>
+                            <span style="color: #ffffff !important;">Portal Publik PPDB</span>
+                            <i class="ph-bold ph-arrow-up-right text-xs" style="color: #ffffff !important;"></i>
                         </a>
                     </div>
                 </div>
@@ -99,18 +99,18 @@
                     <div class="absolute -bottom-6 -left-6 w-48 h-48 rounded-full border border-sky-400/15 pointer-events-none"></div>
 
                     {{-- Floating Status Bubbles (Ref 1) --}}
-                    <div class="absolute -top-3 right-4 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#031d3d]/90 border border-white/20 text-white text-[11px] font-bold shadow-xl backdrop-blur-md">
+                    <div class="absolute -top-3 right-4 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#031d3d]/90 border border-white/20 text-white text-[11px] font-bold shadow-xl backdrop-blur-md" style="background-color: rgba(3, 29, 61, 0.92) !important; color: #ffffff !important;">
                         <i class="ph-bold ph-users text-sky-400"></i>
-                        <span>{{ $stats['total'] ?? 0 }} Pendaftar</span>
+                        <span style="color: #ffffff !important;">{{ $stats['total'] ?? 0 }} Pendaftar</span>
                     </div>
 
-                    <div class="absolute -bottom-3 left-4 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#031d3d]/90 border border-white/20 text-white text-[11px] font-bold shadow-xl backdrop-blur-md">
+                    <div class="absolute -bottom-3 left-4 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#031d3d]/90 border border-white/20 text-white text-[11px] font-bold shadow-xl backdrop-blur-md" style="background-color: rgba(3, 29, 61, 0.92) !important; color: #ffffff !important;">
                         <i class="ph-bold ph-check-circle text-emerald-400"></i>
-                        <span>{{ $stats['accepted'] ?? 0 }} Diterima</span>
+                        <span style="color: #ffffff !important;">{{ $stats['accepted'] ?? 0 }} Diterima</span>
                     </div>
 
                     {{-- Specular Frosted Schedule Card --}}
-                    <div class="bg-[#031d3d]/90 backdrop-blur-2xl p-6 sm:p-7 rounded-[2rem] border border-white/20 shadow-2xl relative overflow-hidden">
+                    <div class="bg-[#031d3d]/90 backdrop-blur-2xl p-6 sm:p-7 rounded-[2rem] border border-white/20 shadow-2xl relative overflow-hidden" style="background-color: rgba(3, 29, 61, 0.9) !important;">
                         {{-- Top rim light --}}
                         <div class="absolute inset-0 rounded-[2rem] pointer-events-none border-t border-l border-white/25"></div>
 
@@ -119,12 +119,12 @@
                                 <i class="ph-duotone ph-clock text-xl"></i>
                             </div>
                             <div>
-                                <h3 class="text-base font-black text-white leading-tight">Jadwal Pengumuman</h3>
-                                <p class="text-slate-300 text-xs font-medium">Kapan hasil seleksi dapat dilihat publik.</p>
+                                <h3 class="text-base font-black text-white leading-tight" style="color: #ffffff !important;">Jadwal Pengumuman</h3>
+                                <p class="text-slate-300 text-xs font-medium" style="color: #e2e8f0 !important;">Kapan hasil seleksi dapat dilihat publik.</p>
                             </div>
                         </div>
                         
-                        <div class="my-4 p-4 rounded-2xl bg-[#021124]/80 border border-white/15 relative z-10 shadow-inner">
+                        <div class="my-4 p-4 rounded-2xl bg-[#021124]/80 border border-white/15 relative z-10 shadow-inner" style="background-color: rgba(2, 17, 36, 0.85) !important; border-color: rgba(255, 255, 255, 0.15) !important;">
                             @if($isSet)
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border {{ $isPast ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'bg-sky-500/20 text-sky-300 border-sky-400/30' }}">
@@ -132,7 +132,7 @@
                                     </span>
                                     <i class="ph-bold ph-calendar-check text-sky-400"></i>
                                 </div>
-                                <p class="text-white text-base sm:text-lg font-black tracking-wide font-mono">
+                                <p class="text-white text-base sm:text-lg font-black tracking-wide font-mono" style="color: #ffffff !important;">
                                     {{ $announcementTime->translatedFormat('d M Y, H:i') }} WIB
                                 </p>
                             @else
@@ -142,7 +142,7 @@
                                     </span>
                                     <i class="ph-bold ph-warning-circle text-amber-400"></i>
                                 </div>
-                                <p class="text-slate-300 text-xs font-medium">Publik belum dapat melihat hasil seleksi.</p>
+                                <p class="text-slate-300 text-xs font-medium" style="color: #e2e8f0 !important;">Publik belum dapat melihat hasil seleksi.</p>
                             @endif
                         </div>
 
@@ -198,6 +198,67 @@
             </div>
         </div>
 
+        {{-- BAR PENGELOLAAN PERIODE & RIWAYAT PPDB --}}
+        <div class="animate-enter bg-white rounded-2xl p-4 md:p-5 fluent-card flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-slate-100" style="animation-delay: 150ms">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.ppdb.index', ['view_mode' => 'active']) }}"
+                   class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ $viewMode === 'active' ? 'bg-elevate-primary text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    <i class="ph-bold ph-lightning"></i>
+                    <span>PPDB Aktif ({{ $activeYear }})</span>
+                </a>
+                <a href="{{ route('admin.ppdb.index', ['view_mode' => 'archive']) }}"
+                   class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ $viewMode === 'archive' ? 'bg-amber-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    <i class="ph-bold ph-archive-box"></i>
+                    <span>Riwayat / Arsip PPDB</span>
+                    @if($archivedYears->count() > 0)
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] {{ $viewMode === 'archive' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700' }}">{{ $archivedYears->count() }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('admin.ppdb.reports') }}"
+                   class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">
+                    <i class="ph-bold ph-chart-line-up"></i>
+                    <span>Perbandingan Antar Tahun</span>
+                </a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                @if($viewMode === 'active')
+                    <form action="{{ route('admin.ppdb.set_active_year') }}" method="POST" class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+                        @csrf
+                        <label class="text-[11px] font-bold text-slate-500 whitespace-nowrap">TA Aktif:</label>
+                        <input type="text" name="active_academic_year" value="{{ $activeYear }}" pattern="\d{4}/\d{4}" placeholder="2026/2027"
+                               class="w-24 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-mono font-bold text-elevate-dark text-center">
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold transition">
+                            Set
+                        </button>
+                    </form>
+
+                    <button type="button" onclick="openArchiveModal()"
+                            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-2 active:scale-95">
+                        <i class="ph-bold ph-archive"></i>
+                        <span>Tutup & Arsipkan Periode {{ $year }}</span>
+                    </button>
+                @else
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold flex items-center gap-1.5">
+                            <i class="ph-bold ph-lock-simple"></i> Mode Riwayat (Read-Only)
+                        </span>
+                        @if($archivedYears->count() > 0)
+                            <form method="GET" class="flex items-center gap-1.5">
+                                <input type="hidden" name="view_mode" value="archive">
+                                <input type="hidden" name="status" value="{{ request('status') }}">
+                                <select name="year" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-elevate-dark cursor-pointer">
+                                    @foreach($archivedYears as $archYear)
+                                        <option value="{{ $archYear }}" {{ $archYear == $year ? 'selected' : '' }}>TA {{ $archYear }}</option>
+                                    @endforeach
+                                </select>
+                            </form>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        </div>
+
         {{-- MAIN CONTENT: TABEL DATA --}}
         <div class="animate-enter bg-white rounded-2xl fluent-card overflow-hidden flex flex-col min-h-[600px]" style="animation-delay: 200ms">
             
@@ -210,74 +271,86 @@
                         $tabClass = "px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap";
                         $activeClass = "bg-white text-elevate-primary shadow-sm border border-slate-200";
                         $inactiveClass = "text-slate-500 hover:text-elevate-dark hover:bg-slate-100";
+                        $baseParams = ['view_mode' => $viewMode, 'year' => $year];
                     @endphp
 
-                    <a href="{{ route('admin.ppdb.index') }}" class="{{ $tabClass }} {{ !request('status') ? $activeClass : $inactiveClass }}">
+                    <a href="{{ route('admin.ppdb.index', $baseParams) }}" class="{{ $tabClass }} {{ !request('status') ? $activeClass : $inactiveClass }}">
                        <i class="ph-bold ph-squares-four"></i> Semua
                     </a>
-                    <a href="{{ route('admin.ppdb.index', ['status' => 'pending']) }}" class="{{ $tabClass }} {{ request('status') == 'pending' ? 'bg-amber-500 text-white shadow-sm' : $inactiveClass }}">
+                    <a href="{{ route('admin.ppdb.index', array_merge($baseParams, ['status' => 'pending'])) }}" class="{{ $tabClass }} {{ request('status') == 'pending' ? 'bg-amber-500 text-white shadow-sm' : $inactiveClass }}">
                        <i class="ph-bold ph-clock"></i> Pending
                     </a>
-                    <a href="{{ route('admin.ppdb.index', ['status' => 'verified']) }}" class="{{ $tabClass }} {{ request('status') == 'verified' ? 'bg-elevate-primary text-white shadow-sm' : $inactiveClass }}">
+                    <a href="{{ route('admin.ppdb.index', array_merge($baseParams, ['status' => 'verified'])) }}" class="{{ $tabClass }} {{ request('status') == 'verified' ? 'bg-elevate-primary text-white shadow-sm' : $inactiveClass }}">
                        <i class="ph-bold ph-check-circle"></i> Verified
                     </a>
-                    <a href="{{ route('admin.ppdb.index', ['status' => 'accepted']) }}" class="{{ $tabClass }} {{ request('status') == 'accepted' ? 'bg-emerald-600 text-white shadow-sm' : $inactiveClass }}">
+                    <a href="{{ route('admin.ppdb.index', array_merge($baseParams, ['status' => 'accepted'])) }}" class="{{ $tabClass }} {{ request('status') == 'accepted' ? 'bg-emerald-600 text-white shadow-sm' : $inactiveClass }}">
                        <i class="ph-bold ph-medal"></i> Diterima
+                    </a>
+                    <a href="{{ route('admin.ppdb.index', array_merge($baseParams, ['status' => 'rejected'])) }}" class="{{ $tabClass }} {{ request('status') == 'rejected' ? 'bg-rose-600 text-white shadow-sm' : $inactiveClass }}">
+                       <i class="ph-bold ph-x-circle"></i> Ditolak
                     </a>
                 </div>
                 
                 {{-- Fitur Aksi Massal & Pencarian --}}
                 <div class="flex flex-col md:flex-row flex-wrap items-center gap-2 w-full xl:w-auto">
 
+                    @if($viewMode === 'active')
+                        {{-- Dropdown Aksi Massal (Hanya di Mode Aktif) --}}
+                        <div class="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
+                            <select id="bulkActionSelect" class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 focus:ring-elevate-accent/30 focus:border-elevate-accent outline-none shadow-sm cursor-pointer w-full sm:w-auto">
+                                <option value="">-- Aksi Massal --</option>
+                                <option value="status_verified">Set: Terverifikasi</option>
+                                <option value="status_accepted">Set: Diterima</option>
+                                <option value="status_rejected">Set: Ditolak</option>
+                                @if(request('status') == 'accepted')
+                                    <option value="promote" class="text-emerald-600 font-black">Promote ke Induk</option>
+                                @endif
+                            </select>
+                            <button type="button" onclick="executeBulkAction()" class="px-4 py-2 bg-elevate-primary text-white rounded-lg font-bold text-xs hover:bg-elevate-dark transition shadow-sm whitespace-nowrap">
+                                Terapkan
+                            </button>
+                        </div>
+                    @endif
                     
-                    {{-- Dropdown Aksi Massal (Berlaku Semua Tab) --}}
-                    <div class="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
-                        <select id="bulkActionSelect" class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 focus:ring-elevate-accent/30 focus:border-elevate-accent outline-none shadow-sm cursor-pointer w-full sm:w-auto">
-                            <option value="">-- Aksi Massal --</option>
-                            <option value="status_verified">Set: Terverifikasi</option>
-                            <option value="status_accepted">Set: Diterima</option>
-                            <option value="status_rejected">Set: Ditolak</option>
-                            @if(request('status') == 'accepted')
-                                <option value="promote" class="text-emerald-600 font-black">Promote ke Induk</option>
-                            @endif
-                        </select>
-                        <button type="button" onclick="executeBulkAction()" class="px-4 py-2 bg-elevate-primary text-white rounded-lg font-bold text-xs hover:bg-elevate-dark transition shadow-sm whitespace-nowrap">
-                            Terapkan
-                        </button>
-                    </div>
-                    
-                    <a href="{{ route('admin.ppdb.print_mpls', ['year' => request('year')]) }}" target="_blank" class="px-5 py-2.5 bg-sky-600 text-white rounded-xl font-bold text-xs hover:bg-sky-700 transition flex items-center justify-center gap-2 shadow-sm border border-sky-700 w-full md:w-auto">
+                    <a href="{{ route('admin.ppdb.print_mpls', ['year' => $year]) }}" target="_blank" class="px-5 py-2.5 bg-sky-600 text-white rounded-xl font-bold text-xs hover:bg-sky-700 transition flex items-center justify-center gap-2 shadow-sm border border-sky-700 w-full md:w-auto">
                         <i class="ph-bold ph-identification-card text-base"></i> Cetak Kartu MPLS
                     </a>
 
                     {{-- Tombol-Tombol Khusus Tab "Diterima" --}}
                     @if(request('status') == 'accepted')
-                        {{-- Bagi Kelas --}}
-                        <form action="{{ route('admin.ppdb.auto_distribute') }}" method="POST" id="autoDistributeForm" class="m-0 p-0 w-full sm:w-auto">
-                            @csrf
-                            <button type="button" onclick="confirmAutoDistribute()" class="w-full px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs hover:bg-indigo-700 transition flex items-center justify-center gap-2 shadow-sm border border-indigo-700 whitespace-nowrap">
-                                <i class="ph-bold ph-magic-wand text-base"></i> Bagi Kelas
-                            </button>
-                        </form>
+                        @if($viewMode === 'active')
+                            {{-- Bagi Kelas --}}
+                            <form action="{{ route('admin.ppdb.auto_distribute') }}" method="POST" id="autoDistributeForm" class="m-0 p-0 w-full sm:w-auto">
+                                @csrf
+                                <button type="button" onclick="confirmAutoDistribute()" class="w-full px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs hover:bg-indigo-700 transition flex items-center justify-center gap-2 shadow-sm border border-indigo-700 whitespace-nowrap">
+                                    <i class="ph-bold ph-magic-wand text-base"></i> Bagi Kelas
+                                </button>
+                            </form>
+                        @endif
 
                         {{-- Cetak PDF Kelas --}}
-                        <a href="{{ route('admin.ppdb.print.class_distribution') }}" target="_blank" class="px-4 py-2 bg-sky-600 text-white rounded-xl font-bold text-xs hover:bg-sky-700 transition flex items-center justify-center gap-2 shadow-sm border border-sky-700 w-full sm:w-auto whitespace-nowrap">
+                        <a href="{{ route('admin.ppdb.print.class_distribution', ['year' => $year]) }}" target="_blank" class="px-4 py-2 bg-sky-600 text-white rounded-xl font-bold text-xs hover:bg-sky-700 transition flex items-center justify-center gap-2 shadow-sm border border-sky-700 w-full sm:w-auto whitespace-nowrap">
                             <i class="ph-bold ph-printer text-base"></i> PDF Kelas
                         </a>
                         
                         {{-- Cetak Excel Kelas --}}
-                        <a href="{{ route('admin.ppdb.export.class_distribution') }}" class="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-xs hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-sm border border-emerald-700 w-full sm:w-auto whitespace-nowrap">
+                        <a href="{{ route('admin.ppdb.export.class_distribution', ['year' => $year]) }}" class="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-xs hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-sm border border-emerald-700 w-full sm:w-auto whitespace-nowrap">
                             <i class="ph-bold ph-microsoft-excel-logo text-base"></i> Excel Kelas
                         </a>
                     @else
-                        {{-- Tombol Cetak Rekap (Hanya muncul jika bukan tab diterima) --}}
-                        <a href="{{ route('admin.ppdb.print.recap', request()->query()) }}" target="_blank" class="px-5 py-2.5 bg-white border border-slate-200 text-elevate-dark rounded-xl font-bold text-xs hover:bg-slate-50 transition flex items-center justify-center gap-2 shadow-sm">
+                        {{-- Tombol Cetak Rekap & Export CSV (Hanya muncul jika bukan tab diterima) --}}
+                        <a href="{{ route('admin.ppdb.export.excel', ['year' => $year]) }}" class="px-4 py-2.5 bg-emerald-600 text-white rounded-xl font-bold text-xs hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-sm">
+                            <i class="ph-bold ph-microsoft-excel-logo text-base"></i> Export CSV
+                        </a>
+                        <a href="{{ route('admin.ppdb.print.recap', ['year' => $year]) }}" target="_blank" class="px-5 py-2.5 bg-white border border-slate-200 text-elevate-dark rounded-xl font-bold text-xs hover:bg-slate-50 transition flex items-center justify-center gap-2 shadow-sm">
                             <i class="ph-bold ph-printer text-base"></i> Cetak Semua
                         </a>
                     @endif
 
                     {{-- Search Box --}}
                     <form method="GET" class="relative group w-full md:w-56 mt-2 xl:mt-0">
+                        <input type="hidden" name="view_mode" value="{{ $viewMode }}">
+                        <input type="hidden" name="year" value="{{ $year }}">
                         <input type="hidden" name="status" value="{{ request('status') }}">
                         <i class="ph-bold ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-elevate-primary transition-colors"></i>
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Siswa..." 
@@ -418,9 +491,80 @@
         </div>
     </div>
 
+    {{-- MODAL TUTUP & ARSIPKAN PERIODE PPDB --}}
+    <div id="archivePeriodModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl border border-slate-200 space-y-5">
+            <div class="flex items-start justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-2xl">
+                        <i class="ph-duotone ph-archive-box"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black text-elevate-dark">Tutup & Arsipkan Periode {{ $year }}</h3>
+                        <p class="text-xs text-slate-500 font-medium">Pindahkan seluruh data pendaftar periode ini ke Riwayat PPDB.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeArchiveModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Total</p>
+                    <p class="text-lg font-black text-elevate-dark">{{ $stats['total'] }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-emerald-600 uppercase">Diterima</p>
+                    <p class="text-lg font-black text-emerald-600">{{ $stats['accepted'] }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-sky-600 uppercase">Punya NIS</p>
+                    <p class="text-lg font-black text-sky-600">{{ $stats['promoted'] ?? 0 }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-rose-600 uppercase">Ditolak</p>
+                    <p class="text-lg font-black text-rose-600">{{ $stats['rejected'] ?? 0 }}</p>
+                </div>
+            </div>
+
+            @if(($stats['accepted'] ?? 0) > ($stats['promoted'] ?? 0))
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-start gap-2.5">
+                    <i class="ph-fill ph-warning-circle text-lg text-amber-600 shrink-0 mt-0.5"></i>
+                    <span>Masih ada <strong>{{ ($stats['accepted'] ?? 0) - ($stats['promoted'] ?? 0) }}</strong> siswa berstatus Diterima yang belum di-promote ke Data Siswa (belum dibuatkan NIS). Disarankan buat NIS terlebih dahulu sebelum mengarsipkan.</span>
+                </div>
+            @endif
+
+            <form action="{{ route('admin.ppdb.archive_period') }}" method="POST" class="space-y-4">
+                @csrf
+                <input type="hidden" name="source_year" value="{{ $year }}">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tahun Ajaran Aktif Berikutnya</label>
+                    <input type="text" name="next_academic_year" value="{{ \App\Models\PpdbRegistrant::nextAcademicYear($year) }}" required pattern="\d{4}/\d{4}"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono font-bold text-sm text-elevate-dark focus:bg-white focus:border-elevate-primary">
+                    <p class="text-[11px] text-slate-400 mt-1">Seluruh pendaftar periode {{ $year }} (termasuk yang diterima & ditolak) akan tersimpan aman di Riwayat PPDB dan data siswa di Data Induk tidak terpengaruh.</p>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeArchiveModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-md transition flex items-center gap-2">
+                        <i class="ph-bold ph-archive"></i> Ya, Arsipkan Periode {{ $year }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     {{-- SCRIPTS --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        function openArchiveModal() {
+            document.getElementById('archivePeriodModal').classList.remove('hidden');
+        }
+        function closeArchiveModal() {
+            document.getElementById('archivePeriodModal').classList.add('hidden');
+        }
         document.addEventListener('DOMContentLoaded', function() {
             // Animasi Angka
             const counters = document.querySelectorAll('.count-up');

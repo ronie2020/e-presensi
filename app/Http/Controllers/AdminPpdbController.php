@@ -16,11 +16,23 @@ class AdminPpdbController extends Controller
 {
     public function index(Request $request)
     {
-        $query = PpdbRegistrant::query();
+        $activeYear = PpdbRegistrant::getActiveAcademicYear();
+        $viewMode = $request->input('view_mode', 'active') === 'archive' ? 'archive' : 'active';
 
-        // Filter Tahun Ajaran
-        $year = $request->input('year', date('Y'));
-        $query->where('academic_year', $year);
+        $archivedYears = PpdbRegistrant::where('is_archived', true)
+            ->selectRaw('DISTINCT academic_year')
+            ->orderBy('academic_year', 'desc')
+            ->pluck('academic_year');
+
+        if ($viewMode === 'archive') {
+            $year = $request->input('year', $archivedYears->first() ?? $activeYear);
+            $baseQuery = PpdbRegistrant::where('is_archived', true)->where('academic_year', $year);
+        } else {
+            $year = $request->input('year', $activeYear);
+            $baseQuery = PpdbRegistrant::where('is_archived', false)->where('academic_year', $year);
+        }
+
+        $query = clone $baseQuery;
 
         if ($request->has('status') && $request->status != '') {
             $query->where('status', $request->status);
@@ -35,7 +47,7 @@ class AdminPpdbController extends Controller
             });
         }
 
-        $registrants = $query->latest()->paginate(10);
+        $registrants = $query->latest()->paginate(10)->appends($request->query());
 
         // FIX C3: Ambil data siswa yang sudah dipromote dalam SATU query (bukan N+1 di view)
         $nisns = $registrants->pluck('nisn')->filter()->toArray();
@@ -44,11 +56,16 @@ class AdminPpdbController extends Controller
             ->get()
             ->keyBy('nisn');
 
+        $acceptedNisns = (clone $baseQuery)->where('status', 'accepted')->pluck('nisn')->filter()->toArray();
+        $promotedCount = empty($acceptedNisns) ? 0 : Student::withTrashed()->whereIn('nisn', $acceptedNisns)->count();
+
         $stats = [
-            'total'    => PpdbRegistrant::where('academic_year', $year)->count(),
-            'pending'  => PpdbRegistrant::where('academic_year', $year)->where('status', 'pending')->count(),
-            'verified' => PpdbRegistrant::where('academic_year', $year)->where('status', 'verified')->count(),
-            'accepted' => PpdbRegistrant::where('academic_year', $year)->where('status', 'accepted')->count(),
+            'total'    => (clone $baseQuery)->count(),
+            'pending'  => (clone $baseQuery)->where('status', 'pending')->count(),
+            'verified' => (clone $baseQuery)->where('status', 'verified')->count(),
+            'accepted' => (clone $baseQuery)->where('status', 'accepted')->count(),
+            'rejected' => (clone $baseQuery)->where('status', 'rejected')->count(),
+            'promoted' => $promotedCount,
         ];
 
         $scheduleData = null;
@@ -56,7 +73,60 @@ class AdminPpdbController extends Controller
             $scheduleData = json_decode(Storage::get('ppdb_schedule.json'), true);
         }
 
-        return view('admin.ppdb.index', compact('registrants', 'stats', 'year', 'scheduleData', 'promotedStudents'));
+        return view('admin.ppdb.index', compact(
+            'registrants',
+            'stats',
+            'year',
+            'activeYear',
+            'viewMode',
+            'archivedYears',
+            'scheduleData',
+            'promotedStudents'
+        ));
+    }
+
+    public function setActiveYear(Request $request)
+    {
+        $request->validate([
+            'active_academic_year' => ['required', 'regex:/^\d{4}\/\d{4}$/'],
+        ], [
+            'active_academic_year.regex' => 'Format Tahun Ajaran harus YYYY/YYYY (contoh: 2026/2027).',
+        ]);
+
+        $saved = PpdbRegistrant::setActiveAcademicYear($request->active_academic_year);
+
+        return redirect()->route('admin.ppdb.index')
+            ->with('success', "Tahun Ajaran PPDB aktif berhasil diatur ke {$saved}.");
+    }
+
+    public function archivePeriod(Request $request)
+    {
+        $request->validate([
+            'source_year' => ['nullable', 'regex:/^\d{4}\/\d{4}$/'],
+            'next_academic_year' => ['nullable', 'regex:/^\d{4}\/\d{4}$/'],
+        ]);
+
+        $sourceYear = $request->input('source_year') ?: PpdbRegistrant::getActiveAcademicYear();
+        $nextYear = $request->input('next_academic_year') ?: PpdbRegistrant::nextAcademicYear($sourceYear);
+
+        DB::beginTransaction();
+        try {
+            $archivedCount = PpdbRegistrant::where('academic_year', $sourceYear)
+                ->where('is_archived', false)
+                ->update([
+                    'is_archived' => true,
+                    'archived_at' => now(),
+                ]);
+
+            PpdbRegistrant::setActiveAcademicYear($nextYear);
+            DB::commit();
+
+            return redirect()->route('admin.ppdb.index')
+                ->with('success', "Periode {$sourceYear} selesai diarsipkan ({$archivedCount} data pendaftar dipindahkan ke Riwayat PPDB). Periode aktif baru: {$nextYear}.");
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal mengarsipkan periode: ' . $e->getMessage());
+        }
     }
 
     public function setSchedule(Request $request)
@@ -478,11 +548,16 @@ class AdminPpdbController extends Controller
 
     public function reports(Request $request)
     {
-        // FIX BUG 9: Ambil tahun dari request agar admin bisa lihat laporan historis
-        $year         = $request->input('year', date('Y'));
+        $activeYear = PpdbRegistrant::getActiveAcademicYear();
         $availableYears = PpdbRegistrant::selectRaw('DISTINCT academic_year')
                             ->orderBy('academic_year', 'desc')
                             ->pluck('academic_year');
+
+        if ($availableYears->isEmpty()) {
+            $availableYears = collect([$activeYear]);
+        }
+
+        $year = $request->input('year', $availableYears->first() ?? $activeYear);
 
         $genderStats = [
             'L' => PpdbRegistrant::where('academic_year', $year)->where('gender', 'L')->count(),
@@ -497,15 +572,67 @@ class AdminPpdbController extends Controller
         ];
         $totalRegistrants = array_sum($trackStats);
         $totalAccepted    = PpdbRegistrant::where('academic_year', $year)->where('status', 'accepted')->count();
+        $totalRejected    = PpdbRegistrant::where('academic_year', $year)->where('status', 'rejected')->count();
 
-        return view('admin.ppdb.reports', compact('genderStats', 'trackStats', 'totalAccepted', 'totalRegistrants', 'year', 'availableYears'));
+        // Perbandingan Antar Tahun Ajaran (urut kronologis untuk grafik)
+        $chronologicalYears = PpdbRegistrant::selectRaw('DISTINCT academic_year')
+            ->orderBy('academic_year', 'asc')
+            ->pluck('academic_year');
+
+        $yearlyComparison = [];
+        $prevTotal = null;
+        foreach ($chronologicalYears as $yr) {
+            $yrQuery = PpdbRegistrant::where('academic_year', $yr);
+            $yrTotal = (clone $yrQuery)->count();
+            $yrAccepted = (clone $yrQuery)->where('status', 'accepted')->count();
+            $yrRejected = (clone $yrQuery)->where('status', 'rejected')->count();
+            $yrPending = (clone $yrQuery)->whereIn('status', ['pending', 'verified'])->count();
+            $yrArchived = (clone $yrQuery)->where('is_archived', true)->count();
+
+            $yrAcceptedNisns = (clone $yrQuery)->where('status', 'accepted')->pluck('nisn')->filter()->toArray();
+            $yrPromoted = empty($yrAcceptedNisns) ? 0 : Student::withTrashed()->whereIn('nisn', $yrAcceptedNisns)->count();
+
+            $growthPct = null;
+            if ($prevTotal !== null && $prevTotal > 0) {
+                $growthPct = round((($yrTotal - $prevTotal) / $prevTotal) * 100, 1);
+            }
+            $prevTotal = $yrTotal;
+
+            $yearlyComparison[] = [
+                'year'          => $yr,
+                'total'         => $yrTotal,
+                'accepted'      => $yrAccepted,
+                'rejected'      => $yrRejected,
+                'pending'       => $yrPending,
+                'promoted'      => $yrPromoted,
+                'is_archived'   => $yrArchived > 0 && $yrArchived === $yrTotal,
+                'zonasi'        => (clone $yrQuery)->where('track', 'zonasi')->count(),
+                'prestasi'      => (clone $yrQuery)->where('track', 'prestasi')->count(),
+                'afirmasi'      => (clone $yrQuery)->where('track', 'afirmasi')->count(),
+                'pindah_tugas'  => (clone $yrQuery)->where('track', 'pindah_tugas')->count(),
+                'kolektif'      => (clone $yrQuery)->where('track', 'kolektif')->count(),
+                'growth_pct'    => $growthPct,
+            ];
+        }
+
+        return view('admin.ppdb.reports', compact(
+            'genderStats',
+            'trackStats',
+            'totalAccepted',
+            'totalRejected',
+            'totalRegistrants',
+            'year',
+            'activeYear',
+            'availableYears',
+            'yearlyComparison'
+        ));
     }
 
     public function exportExcel(Request $request)
     {
-        // FIX BUG 8: Tambahkan filter tahun agar export tidak campur semua tahun
-        $year        = $request->input('year', date('Y'));
-        $fileName    = 'data-ppdb-' . $year . '-' . date('m-d') . '.csv';
+        $year        = $request->input('year', PpdbRegistrant::getActiveAcademicYear());
+        $safeYear    = str_replace('/', '-', $year);
+        $fileName    = 'data-ppdb-' . $safeYear . '-' . date('m-d') . '.csv';
         $registrants = PpdbRegistrant::where('academic_year', $year)->get();
 
         $headers = array(
@@ -516,7 +643,7 @@ class AdminPpdbController extends Controller
             "Expires"             => "0"
         );
 
-        $columns = array('No. Daftar', 'NISN', 'Nama Lengkap', 'JK', 'Asal Sekolah', 'Jalur', 'Status', 'No HP Ortu');
+        $columns = array('No. Daftar', 'Tahun Ajaran', 'NISN', 'Nama Lengkap', 'JK', 'Asal Sekolah', 'Jalur', 'Status', 'No HP Ortu');
 
         $callback = function() use($registrants, $columns) {
             $file = fopen('php://output', 'w');
@@ -525,6 +652,7 @@ class AdminPpdbController extends Controller
             foreach ($registrants as $row) {
                 fputcsv($file, array(
                     $row->registration_number,
+                    $row->academic_year,
                     "'".$row->nisn,
                     $row->full_name,
                     $row->gender,
@@ -539,9 +667,9 @@ class AdminPpdbController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
-    public function printRecap()
+    public function printRecap(Request $request)
     {
-        $year = date('Y');
+        $year = $request->input('year', PpdbRegistrant::getActiveAcademicYear());
         $registrants = PpdbRegistrant::where('academic_year', $year)
                         ->orderBy('status', 'asc')
                         ->orderBy('full_name', 'asc')
@@ -550,9 +678,9 @@ class AdminPpdbController extends Controller
         return view('admin.ppdb.print_recap', compact('registrants', 'year'));
     }
 
-    public function printMassLetters()
+    public function printMassLetters(Request $request)
     {
-        $year = date('Y');
+        $year = $request->input('year', PpdbRegistrant::getActiveAcademicYear());
         $registrants = PpdbRegistrant::where('academic_year', $year)
                         ->where('status', 'accepted')
                         ->orderBy('full_name', 'asc')
@@ -568,9 +696,9 @@ class AdminPpdbController extends Controller
     // =========================================================================
     // FITUR BARU: PDF & EXCEL PEMBAGIAN KELAS
     // =========================================================================
-    public function printClassDistribution()
+    public function printClassDistribution(Request $request)
     {
-        $year = date('Y');
+        $year = $request->input('year', PpdbRegistrant::getActiveAcademicYear());
         // Ambil kelas yang memiliki siswa, urutkan nama siswa sesuai abjad
         $classes = SchoolClass::with(['students' => function($q) {
             $q->orderBy('name', 'asc');
@@ -581,7 +709,7 @@ class AdminPpdbController extends Controller
         return view('admin.ppdb.print_class_distribution', compact('classes', 'year'));
     }
 
-    public function exportClassDistributionExcel()
+    public function exportClassDistributionExcel(Request $request)
     {
         // Ambil kelas yang memiliki siswa
         $classes = SchoolClass::with(['students' => function($q) {
@@ -590,7 +718,7 @@ class AdminPpdbController extends Controller
         ->where('name', 'like', '7%')
         ->get();
 
-        $year = date('Y');
+        $year = $request->input('year', PpdbRegistrant::getActiveAcademicYear());
         $fileName = 'pembagian-kelas-7-' . date('Y-m-d') . '.csv';
 
         $headers = array(
@@ -606,7 +734,7 @@ class AdminPpdbController extends Controller
 
             // Header Surat Utama
             fputcsv($file, ['PENGUMUMAN PEMBAGIAN KELAS 7']);
-            fputcsv($file, ['TAHUN PELAJARAN ' . $year . '/' . ($year + 1)]);
+            fputcsv($file, ['TAHUN PELAJARAN ' . PpdbRegistrant::formatAcademicYear($year)]);
             fputcsv($file, []); // Baris kosong pembatas
 
             foreach ($classes as $class) {
@@ -659,7 +787,7 @@ class AdminPpdbController extends Controller
      */
     public function printMplsCards(Request $request)
     {
-        $year = $request->input('year', date('Y'));
+        $year = $request->input('year', PpdbRegistrant::getActiveAcademicYear());
 
         // Mengambil data dari tabel students yang berelasi dengan ppdb_registrants melalui NISN
         // Filter khusus untuk siswa kelas 7 (Siswa Baru)

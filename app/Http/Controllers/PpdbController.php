@@ -93,12 +93,13 @@ class PpdbController extends Controller
         // FIX BUG 2: Semua logika nomor urut sekarang ADA DI DALAM transaksi
         DB::beginTransaction();
         try {
-            $year = date('Y');
+            $year = PpdbRegistrant::getActiveAcademicYear();
+            $yearPrefix = PpdbRegistrant::extractStartYear($year);
 
             // lockForUpdate() harus di dalam beginTransaction() agar efektif mencegah race condition
             $latest = PpdbRegistrant::where('academic_year', $year)
                         ->lockForUpdate()
-                        ->latest()
+                        ->latest('id')
                         ->first();
 
             $sequence = 1;
@@ -107,7 +108,11 @@ class PpdbController extends Controller
                 $sequence   = $lastNumber + 1;
             }
 
-            $regNumber = 'REG-' . $year . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+            $regNumber = 'REG-' . $yearPrefix . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+            while (PpdbRegistrant::where('registration_number', $regNumber)->exists()) {
+                $sequence++;
+                $regNumber = 'REG-' . $yearPrefix . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+            }
 
             $registrant = PpdbRegistrant::create([
                 'registration_number' => $regNumber,
