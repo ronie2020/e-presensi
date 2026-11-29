@@ -520,8 +520,8 @@
                                 @csrf
                                 <label class="relative inline-flex items-center cursor-pointer">
                                     <input type="checkbox" name="is_bell_active" class="sr-only peer" onchange="document.getElementById('bell-settings-form').submit()" {{ ($bellSettings->is_active ?? true) ? 'checked' : '' }}>
-                                    <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600 shadow-inner border border-white/10"></div>
-                                    <span class="ml-3 text-sm font-bold text-slate-300 peer-checked:text-emerald-400 min-w-[80px]">{{ ($bellSettings->is_active ?? true) ? 'Bel Aktif' : 'Bel Mati' }}</span>
+                                    <div class="w-11 h-6 bg-slate-300 dark:bg-slate-800 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500 shadow-inner border border-slate-300 dark:border-white/10"></div>
+                                    <span class="ml-3 text-sm font-bold text-slate-600 dark:text-slate-300 peer-checked:text-emerald-600 dark:peer-checked:text-emerald-400 min-w-[80px]">{{ ($bellSettings->is_active ?? true) ? 'Bel Aktif' : 'Bel Mati' }}</span>
                                 </label>
                             </form>
                         </div>
