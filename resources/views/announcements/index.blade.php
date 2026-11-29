@@ -6,13 +6,22 @@
     <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
 
     <style>
-        .ql-toolbar.ql-snow { border-color: rgba(255,255,255,0.1) !important; background: rgba(15, 23, 42, 0.8); border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
-        .ql-container.ql-snow { border-color: rgba(255,255,255,0.1) !important; background: rgba(15, 23, 42, 0.9); color: #fff !important; border-bottom-left-radius: 1rem; border-bottom-right-radius: 1rem; }
-        .ql-snow .ql-stroke { stroke: #94a3b8 !important; }
-        .ql-snow .ql-fill { fill: #94a3b8 !important; }
-        .ql-snow .ql-picker { color: #94a3b8 !important; }
-        .ql-snow .ql-picker-options { background-color: #0f172a !important; border-color: rgba(255,255,255,0.1) !important; color: #fff !important; }
-        .ql-editor.ql-blank::before { color: #64748b !important; font-style: italic; }
+        html.dark .ql-toolbar.ql-snow { border-color: rgba(255,255,255,0.1) !important; background: rgba(15, 23, 42, 0.8); border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
+        html.dark .ql-container.ql-snow { border-color: rgba(255,255,255,0.1) !important; background: rgba(15, 23, 42, 0.9); color: #fff !important; border-bottom-left-radius: 1rem; border-bottom-right-radius: 1rem; }
+        html.dark .ql-snow .ql-stroke { stroke: #94a3b8 !important; }
+        html.dark .ql-snow .ql-fill { fill: #94a3b8 !important; }
+        html.dark .ql-snow .ql-picker { color: #94a3b8 !important; }
+        html.dark .ql-snow .ql-picker-options { background-color: #0f172a !important; border-color: rgba(255,255,255,0.1) !important; color: #fff !important; }
+        html.dark .ql-editor.ql-blank::before { color: #64748b !important; font-style: italic; }
+
+        html:not(.dark) .ql-toolbar.ql-snow { border-color: #cbd5e1 !important; background: #f8fafc !important; border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
+        html:not(.dark) .ql-container.ql-snow { border-color: #cbd5e1 !important; background: #ffffff !important; color: #0f172a !important; border-bottom-left-radius: 1rem; border-bottom-right-radius: 1rem; }
+        html:not(.dark) .ql-editor, html:not(.dark) .ql-editor * { color: #0f172a !important; }
+        html:not(.dark) .ql-snow .ql-stroke { stroke: #334155 !important; }
+        html:not(.dark) .ql-snow .ql-fill { fill: #334155 !important; }
+        html:not(.dark) .ql-snow .ql-picker { color: #334155 !important; }
+        html:not(.dark) .ql-snow .ql-picker-options { background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+        html:not(.dark) .ql-editor.ql-blank::before { color: #94a3b8 !important; font-style: italic; }
     </style>
 
     <div class="py-6 sm:py-8 font-sans bg-[#020b18] text-slate-100 relative overflow-hidden min-h-screen"

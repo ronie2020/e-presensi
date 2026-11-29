@@ -30,13 +30,13 @@
         </div>
 
         <div class="max-w-7xl mx-auto relative z-10 text-center mt-8">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-bold uppercase tracking-widest mb-6 backdrop-blur-md shadow-sm">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-100 dark:bg-sky-500/20 border border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-300 text-xs font-bold uppercase tracking-widest mb-6 backdrop-blur-md shadow-sm">
                 <i class="ph-fill ph-student"></i> Perpustakaan Digital
             </div>
-            <h1 class="text-4xl md:text-5xl font-black tracking-tight text-white mb-4 leading-tight drop-shadow-sm">
-                Jelajahi Dunia Lewat <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-400">Buku</span>
+            <h1 class="text-4xl md:text-5xl font-black tracking-tight text-slate-900 dark:text-white mb-4 leading-tight drop-shadow-sm">
+                Jelajahi Dunia Lewat <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-cyan-600 to-blue-700 dark:from-sky-400 dark:via-cyan-300 dark:to-blue-400">Buku</span>
             </h1>
-            <p class="text-slate-300 text-lg font-medium max-w-2xl mx-auto">
+            <p class="text-slate-600 dark:text-slate-300 text-lg font-medium max-w-2xl mx-auto">
                 Cari buku favoritmu, cek ketersediaan stok, atau baca E-Book langsung dari perangkatmu.
             </p>
 
@@ -44,23 +44,23 @@
             <div class="mt-10 max-w-3xl mx-auto">
                 <form method="GET" class="relative group">
                     <div class="absolute -inset-1 bg-gradient-to-r from-sky-500 to-blue-600 rounded-2xl blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
-                    <div class="relative flex bg-slate-900/90 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden p-1.5 border border-white/10">
+                    <div class="relative flex bg-white dark:bg-slate-900/90 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden p-1.5 border border-slate-200 dark:border-white/10">
                         <div class="flex-1 flex items-center px-4">
-                            <i class="ph-bold ph-magnifying-glass text-slate-500 text-xl group-focus-within:text-sky-400 transition-colors"></i>
+                            <i class="ph-bold ph-magnifying-glass text-slate-400 dark:text-slate-500 text-xl group-focus-within:text-sky-500 dark:group-focus-within:text-sky-400 transition-colors"></i>
                             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul buku, penulis, atau topik..." 
-                                class="w-full border-none focus:ring-0 text-white font-bold placeholder-slate-500 h-12 bg-transparent outline-none">
+                                class="w-full border-none focus:ring-0 text-slate-900 dark:text-white font-bold placeholder-slate-400 dark:placeholder-slate-500 h-12 bg-transparent outline-none">
                         </div>
-                        <div class="w-px h-8 bg-white/10 my-auto"></div>
+                        <div class="w-px h-8 bg-slate-200 dark:bg-white/10 my-auto"></div>
                         <div class="w-1/3 max-w-[200px] hidden sm:block">
                             <select name="category_id" onchange="this.form.submit()" 
-                                class="w-full border-none focus:ring-0 text-slate-300 font-bold text-sm bg-transparent h-12 cursor-pointer outline-none [color-scheme:dark]">
-                                <option value="" class="bg-slate-900 text-slate-300">Semua Kategori</option>
+                                class="w-full border-none focus:ring-0 text-slate-700 dark:text-slate-300 font-bold text-sm bg-transparent h-12 cursor-pointer outline-none">
+                                <option value="" class="bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300">Semua Kategori</option>
                                 @foreach($categories as $cat)
-                                    <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }} class="bg-slate-900 text-white">{{ $cat->name }}</option>
+                                    <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }} class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">{{ $cat->name }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <button type="submit" class="bg-[#0d52a1] hover:bg-sky-600 text-white px-8 rounded-xl font-bold transition-colors shadow-lg shadow-sky-950/50 active:scale-95 border border-sky-400/30">
+                        <button type="submit" class="bg-[#0d52a1] hover:bg-sky-600 !text-white px-8 rounded-xl font-bold transition-colors shadow-lg shadow-sky-950/50 active:scale-95 border border-sky-400/30">
                             Cari
                         </button>
                     </div>
@@ -111,7 +111,7 @@
 
                         {{-- Badge Kategori --}}
                         <div class="absolute top-4 right-4 z-10">
-                            <span class="px-3 py-1.5 bg-slate-900/80 backdrop-blur-md text-[10px] font-black uppercase tracking-wider rounded-lg text-white border border-white/10 shadow-sm">
+                            <span class="px-3 py-1.5 backdrop-blur-md text-[10px] font-black uppercase tracking-wider rounded-lg !text-white border border-white/20 shadow-sm" style="background-color: rgba(15, 23, 42, 0.85) !important;">
                                 {{ $book->category->name ?? 'Umum' }}
                             </span>
                         </div>
@@ -119,10 +119,10 @@
                         {{-- Info Stok --}}
                         <div class="absolute bottom-4 left-4 right-4 text-white z-10">
                             <div class="flex items-center gap-2 mb-1">
-                                <span class="px-2 py-1 rounded-md text-[10px] font-bold {{ $book->stock > 0 ? 'bg-emerald-500/80 text-white' : 'bg-rose-500/80 text-white' }} backdrop-blur-md">
+                                <span class="px-2 py-1 rounded-md text-[10px] font-bold {{ $book->stock > 0 ? 'bg-emerald-500/90 !text-white' : 'bg-rose-500/90 !text-white' }} backdrop-blur-md">
                                     {{ $book->stock > 0 ? 'Stok: '.$book->stock : 'Habis' }}
                                 </span>
-                                <span class="px-2 py-1 rounded-md text-[10px] font-bold bg-slate-900/80 backdrop-blur-md border border-white/10 font-mono text-slate-300">
+                                <span class="px-2 py-1 rounded-md text-[10px] font-bold backdrop-blur-md border border-white/15 font-mono !text-slate-200" style="background-color: rgba(15, 23, 42, 0.85) !important;">
                                     {{ $book->book_code }}
                                 </span>
                             </div>

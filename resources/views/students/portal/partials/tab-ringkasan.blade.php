@@ -154,26 +154,26 @@
                                 @endif
                             </div>
                             
-                            <h2 class="text-2xl md:text-3xl font-black leading-tight mb-2 text-white">
+                            <h2 class="text-2xl md:text-3xl font-black leading-tight mb-2 !text-white">
                                 {{ $priorityExam->title }}
                             </h2>
                             
-                            <div class="flex flex-wrap items-center gap-3 md:gap-4 text-sm font-medium text-slate-300 mt-4">
+                            <div class="flex flex-wrap items-center gap-3 md:gap-4 text-sm font-medium !text-slate-200 mt-4">
                                 {{-- Mapel --}}
-                                <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/5">
-                                    <i class="ph-fill ph-book-open text-elevate-accent"></i> {{ $priorityExam->subject_name }}
+                                <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border !text-white" style="background-color: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.2) !important;">
+                                    <i class="ph-fill ph-book-open !text-sky-300"></i> {{ $priorityExam->subject_name }}
                                 </span>
                                 
                                 {{-- Hari & Tanggal --}}
                                 @if(isset($priorityExam->start_time))
-                                    <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/5" title="Tanggal Ujian">
-                                        <i class="ph-fill ph-calendar-blank text-elevate-peach-light"></i> 
+                                    <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border !text-white" style="background-color: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.2) !important;" title="Tanggal Ujian">
+                                        <i class="ph-fill ph-calendar-blank !text-amber-200"></i> 
                                         {{ \Carbon\Carbon::parse($priorityExam->start_time)->translatedFormat('l, d M Y') }}
                                     </span>
                                     
                                     {{-- Jam Mulai & Selesai --}}
-                                    <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/5" title="Waktu Ujian">
-                                        <i class="ph-fill ph-clock text-emerald-400"></i> 
+                                    <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border !text-white" style="background-color: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.2) !important;" title="Waktu Ujian">
+                                        <i class="ph-fill ph-clock !text-emerald-300"></i> 
                                         {{ \Carbon\Carbon::parse($priorityExam->start_time)->format('H:i') }} 
                                         @if(isset($priorityExam->end_time))
                                             - {{ \Carbon\Carbon::parse($priorityExam->end_time)->format('H:i') }}
@@ -183,8 +183,8 @@
                                 @endif
 
                                 {{-- Durasi --}}
-                                <span class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/5">
-                                    <i class="ph-fill ph-timer text-elevate-peach"></i> {{ $priorityExam->duration_minutes }} Menit
+                                <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border !text-white" style="background-color: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.2) !important;">
+                                    <i class="ph-fill ph-timer !text-amber-300"></i> {{ $priorityExam->duration_minutes }} Menit
                                 </span>
                                 
                                 {{-- Tipe Ujian --}}

@@ -56,10 +56,10 @@
             <div class="inline-block p-4 rounded-[2rem] bg-white/5 backdrop-blur-md border border-white/10 mb-6 shadow-2xl shadow-blue-900/30 group hover:bg-white/10 transition-colors">
                 <x-application-logo class="w-20 h-20 fill-current text-white drop-shadow-lg" />
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white tracking-tight leading-tight mb-3 text-shadow uppercase">
+            <h1 class="text-4xl md:text-6xl font-black !text-white tracking-tight leading-tight mb-3 text-shadow uppercase">
                 Pengumuman <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-blue-500">Kelulusan</span>
             </h1>
-            <p class="text-blue-200 text-lg font-medium tracking-widest uppercase opacity-80">
+            <p class="!text-sky-200 text-lg font-medium tracking-widest uppercase">
                 {{-- Mengambil variabel $tahunAjaran dari Controller, dengan fallback otomatis --}}
                 Tahun Pelajaran {{ $tahunAjaran ?? (date('Y') . '/' . (date('Y')+1)) }}
             </p>
@@ -76,22 +76,22 @@
                 <div id="countdown-wrapper" class="{{ $isOpen ? 'hidden' : 'block' }}">
                     <div class="text-center max-w-3xl mx-auto">
                         <div class="mb-10">
-                            <span class="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-blue-500/10 text-blue-300 text-xs font-bold tracking-widest border border-blue-500/20 mb-6 uppercase">
+                            <span class="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-blue-500/10 !text-sky-300 text-xs font-bold tracking-widest border border-blue-500/20 mb-6 uppercase">
                                 <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span> Segera Hadir
                             </span>
-                            <h2 class="text-3xl font-bold text-white mb-2">Menuju Pengumuman</h2>
+                            <h2 class="text-3xl font-bold !text-white mb-2">Menuju Pengumuman</h2>
                             @if(isset($announcementDate))
-                                <p class="text-slate-400">Hasil kelulusan akan dibuka pada:</p>
-                                <p class="text-lg text-sky-400 font-bold mt-1 font-mono tracking-wide">{{ $announcementDate->translatedFormat('l, d F Y - H:i') }} WIB</p>
+                                <p class="!text-slate-300">Hasil kelulusan akan dibuka pada:</p>
+                                <p class="text-lg !text-sky-400 font-bold mt-1 font-mono tracking-wide">{{ $announcementDate->translatedFormat('l, d F Y - H:i') }} WIB</p>
                             @endif
                         </div>
 
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
                             <!-- Komponen Waktu -->
                             @foreach(['Hari' => 'days', 'Jam' => 'hours', 'Menit' => 'minutes', 'Detik' => 'seconds'] as $label => $id)
-                                <div class="countdown-item bg-slate-800/50 border border-white/5 rounded-3xl p-5 shadow-inner relative group">
-                                    <span id="{{ $id }}" class="block text-4xl md:text-6xl font-black text-white font-mono tracking-tighter group-hover:text-sky-400 transition-colors">00</span>
-                                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1 block">{{ $label }}</span>
+                                <div class="countdown-item border rounded-3xl p-5 shadow-inner relative group" style="background-color: rgba(30, 41, 59, 0.65) !important; border-color: rgba(255, 255, 255, 0.1) !important;">
+                                    <span id="{{ $id }}" class="block text-4xl md:text-6xl font-black !text-white font-mono tracking-tighter group-hover:text-sky-400 transition-colors">00</span>
+                                    <span class="text-[10px] !text-slate-300 font-bold uppercase tracking-widest mt-1 block">{{ $label }}</span>
                                     @if($id == 'seconds')
                                         <div class="absolute inset-0 rounded-3xl border border-sky-500/30 opacity-0 group-hover:opacity-100 transition-opacity animate-pulse"></div>
                                     @endif
@@ -111,8 +111,8 @@
                     {{-- FORM PENCARIAN --}}
                     <div class="max-w-xl mx-auto text-center">
                         <div class="mb-8">
-                            <h2 class="text-2xl font-bold text-white mb-2">Cek Status Kelulusan</h2>
-                            <p class="text-slate-400">Masukkan Nomor Induk Siswa Nasional (NISN) Anda.</p>
+                            <h2 class="text-2xl font-bold !text-white mb-2">Cek Status Kelulusan</h2>
+                            <p class="!text-slate-300">Masukkan Nomor Induk Siswa Nasional (NISN) Anda.</p>
                         </div>
 
                         <form action="{{ route('graduation.check') }}" method="POST" class="relative group">
@@ -124,7 +124,7 @@
                                 <input type="text" name="nisn" class="block w-full pl-16 pr-6 py-5 bg-slate-900/50 border-2 border-slate-700 text-white text-lg font-bold rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-600 outline-none shadow-inner" placeholder="Nomor NISN Siswa" required autocomplete="off" autofocus>
                             </div>
                             
-                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-600/20 transform hover:-translate-y-1 transition-all flex items-center justify-center gap-3">
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 !text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-600/20 transform hover:-translate-y-1 transition-all flex items-center justify-center gap-3">
                                 <span>Periksa Data</span>
                                 <i class="ph-bold ph-magnifying-glass text-xl"></i>
                             </button>
@@ -161,7 +161,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <h3 class="text-2xl font-black text-white leading-tight mb-2">{{ $student->name }}</h3>
+                                <h3 class="text-2xl font-black !text-white leading-tight mb-2">{{ $student->name }}</h3>
                                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700">
                                     <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">NISN</span>
                                     <span class="text-sky-400 font-mono font-bold">{{ $student->student_id }}</span>

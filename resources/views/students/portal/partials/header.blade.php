@@ -129,12 +129,12 @@
                 <!-- BAGIAN KIRI: XP Bar -->
                 <div class="w-full lg:w-5/12 max-w-md mx-auto md:mx-0">
                     @if(!$isAlumni)
-                    <div class="bg-white/5 backdrop-blur-sm p-3 rounded-2xl border border-white/10">
-                        <div class="flex items-center justify-between text-[10px] font-bold text-elevate-soft mb-1.5 px-1">
-                            <span>{{ $points }} XP</span>
-                            <span>{{ $nextLevelPoints }} XP (Next Lvl)</span>
+                    <div class="backdrop-blur-sm p-3 rounded-2xl border" style="background-color: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.2) !important;">
+                        <div class="flex items-center justify-between text-[10px] font-bold !text-sky-100 mb-1.5 px-1">
+                            <span class="!text-white">{{ $points }} XP</span>
+                            <span class="!text-sky-200">{{ $nextLevelPoints }} XP (Next Lvl)</span>
                         </div>
-                        <div class="h-2.5 w-full bg-elevate-dark/50 rounded-full overflow-hidden shadow-inner">
+                        <div class="h-2.5 w-full bg-slate-900/50 rounded-full overflow-hidden shadow-inner">
                             <div class="h-full bg-elevate-accent rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(86,187,241,0.5)]" style="width: {{ $progressPercent }}%"></div>
                         </div>
                     </div>
@@ -144,19 +144,19 @@
                 <!-- BAGIAN KANAN: Action Buttons -->
                 <div class="w-full lg:w-7/12 flex flex-wrap justify-center lg:justify-end gap-2 mt-4 lg:mt-0">
                     @if(!$isAlumni)                    
-                    <a href="{{ route('student.habits.dashboard') }}" class="flex-1 sm:flex-none justify-center inline-flex items-center px-4 py-2.5 bg-elevate-peach-dark hover:bg-elevate-peach text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-lg active:scale-95 group border border-white/20">
+                    <a href="{{ route('student.habits.dashboard') }}" class="flex-1 sm:flex-none justify-center inline-flex items-center px-4 py-2.5 bg-elevate-peach-dark hover:bg-elevate-peach !text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-lg active:scale-95 group border border-white/20">
                         <i class="ph-bold ph-star mr-1.5 group-hover:rotate-180 transition-transform duration-500"></i> Poin Karakter
                     </a>
-                    <a href="{{ route('portal.card', $student->id) }}" target="_blank" class="flex-1 sm:flex-none justify-center inline-flex items-center px-4 py-2.5 bg-white text-elevate-dark rounded-xl text-xs sm:text-sm font-bold hover:bg-elevate-soft transition-all shadow-lg active:scale-95 group">
+                    <a href="{{ route('portal.card', $student->id) }}" target="_blank" class="flex-1 sm:flex-none justify-center inline-flex items-center px-4 py-2.5 bg-white !text-elevate-dark rounded-xl text-xs sm:text-sm font-bold hover:bg-elevate-soft transition-all shadow-lg active:scale-95 group">
                         <i class="ph-bold ph-identification-card mr-1.5 text-elevate-primary group-hover:animate-bounce"></i> Kartu OSIS
                     </a>
                     @endif
                     
-                    <a href="{{ route('portal.biodata', $student->id) }}" class="flex-1 sm:flex-none justify-center inline-flex items-center px-4 py-2.5 bg-elevate-primary/30 backdrop-blur-md border border-elevate-accent/30 rounded-xl text-xs sm:text-sm font-bold text-white hover:bg-elevate-primary transition-all shadow-lg">
+                    <a href="{{ route('portal.biodata', $student->id) }}" class="flex-1 sm:flex-none justify-center inline-flex items-center px-4 py-2.5 backdrop-blur-md border border-elevate-accent/40 rounded-xl text-xs sm:text-sm font-bold !text-white hover:bg-elevate-primary transition-all shadow-lg" style="background-color: rgba(13, 82, 161, 0.45) !important;">
                         <i class="ph-bold ph-file-text mr-1.5"></i> Biodata
                     </a>
                     
-                    <a href="{{ route('portal.index') }}" class="flex-1 sm:flex-none justify-center inline-flex items-center px-4 py-2.5 bg-elevate-primary/30 backdrop-blur-md border border-elevate-accent/30 rounded-xl text-xs sm:text-sm font-bold text-white hover:bg-elevate-primary transition-all shadow-lg">
+                    <a href="{{ route('portal.index') }}" class="flex-1 sm:flex-none justify-center inline-flex items-center px-4 py-2.5 backdrop-blur-md border border-elevate-accent/40 rounded-xl text-xs sm:text-sm font-bold !text-white hover:bg-elevate-primary transition-all shadow-lg" style="background-color: rgba(13, 82, 161, 0.45) !important;">
                         <i class="ph-bold ph-magnifying-glass mr-1.5"></i> Cari Lain
                     </a>
                 </div>

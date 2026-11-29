@@ -17,9 +17,9 @@
                 </p>
             </div>
             
-            <a href="{{ route('student.complaints.create') }}" class="group bg-white text-elevate-peach-dark px-8 py-4 rounded-[1.5rem] font-black shadow-xl shadow-white/10 hover:bg-elevate-peach-light/20 hover:text-white transition-all flex items-center gap-3 shrink-0 active:scale-95 text-xs uppercase tracking-widest border border-white hover:border-elevate-peach">
-                <i class="ph-bold ph-megaphone text-xl group-hover:rotate-12 transition-transform"></i>
-                Buat Laporan
+            <a href="{{ route('student.complaints.create') }}" class="group bg-white !text-rose-600 px-8 py-4 rounded-[1.5rem] font-black shadow-xl shadow-white/10 hover:bg-rose-50 transition-all flex items-center gap-3 shrink-0 active:scale-95 text-xs uppercase tracking-widest border border-white">
+                <i class="ph-bold ph-megaphone text-xl !text-rose-600 group-hover:rotate-12 transition-transform"></i>
+                <span>Buat Laporan</span>
             </a>
         </div>
     </div>

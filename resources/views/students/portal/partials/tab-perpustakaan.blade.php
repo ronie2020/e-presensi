@@ -41,8 +41,8 @@
                 @endphp
                 <div class="flex items-center justify-between p-4 {{ $activeLoans > 0 ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-100' }} rounded-2xl border transition-all hover:bg-white hover:shadow-md group">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full {{ $activeLoans > 0 ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-500' }} flex items-center justify-center group-hover:scale-110 transition-transform">
-                            <i class="ph-bold ph-hand-holding text-xl"></i>
+                        <div class="w-10 h-10 rounded-full {{ $activeLoans > 0 ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-600' }} flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="ph-bold ph-hand-heart text-xl"></i>
                         </div>
                         <div>
                             <p class="text-xs font-bold {{ $activeLoans > 0 ? 'text-amber-700' : 'text-slate-500' }} uppercase tracking-wider">Sedang Dipinjam</p>
@@ -159,25 +159,25 @@
                                 @if($book->cover_path)
                                     <img src="{{ asset('storage/' . $book->cover_path) }}" class="w-full h-full object-cover" alt="{{ $book->title }}">
                                 @else
-                                    <div class="w-full h-full flex flex-col items-center justify-center text-slate-300 bg-slate-50">
+                                    <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 bg-slate-100">
                                         <i class="ph-duotone ph-book-open text-3xl mb-1"></i>
-                                        <span class="text-[9px] uppercase font-black tracking-widest opacity-50">No Cover</span>
+                                        <span class="text-[9px] uppercase font-black tracking-widest opacity-70">No Cover</span>
                                     </div>
                                 @endif
                                 
                                 {{-- Kategori --}}
                                 @if($book->category)
                                     <div class="absolute top-2 left-2 right-2 flex justify-end">
-                                        <span class="bg-black/60 backdrop-blur-md text-white text-[9px] px-2 py-1 rounded-lg font-bold uppercase tracking-wider border border-white/10 shadow-sm truncate max-w-full">
+                                        <span class="bg-black/60 backdrop-blur-md !text-white text-[9px] px-2 py-1 rounded-lg font-bold uppercase tracking-wider border border-white/10 shadow-sm truncate max-w-full">
                                             {{ Str::limit($book->category->name, 12) }}
                                         </span>
                                     </div>
                                 @endif
 
                                 {{-- Overlay Actions --}}
-                                <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[1px]">
+                                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[1px]" style="background-color: rgba(15, 23, 42, 0.55) !important;">
                                     @if(Route::has('library.books.read'))
-                                        <a href="{{ route('library.books.read', ['book' => $book->id, 'origin' => 'portal']) }}" class="px-5 py-2.5 bg-white text-blue-700 rounded-xl text-xs font-black shadow-xl transform scale-90 group-hover:scale-100 transition-transform flex items-center gap-2 hover:bg-blue-50">
+                                        <a href="{{ route('library.books.read', ['book' => $book->id, 'origin' => 'portal']) }}" class="px-5 py-2.5 bg-white !text-blue-700 rounded-xl text-xs font-black shadow-xl transform scale-90 group-hover:scale-100 transition-transform flex items-center gap-2 hover:bg-blue-50">
                                             <span>BACA</span> <i class="ph-bold ph-book-open-text"></i>
                                         </a>
                                     @else

@@ -470,7 +470,7 @@ class StudentPortalController extends Controller
             'literasi_mandiri' => ['icon' => 'pencil-circle', 'label' => 'Jurnal Literasi'],
             'ramadan_jurnal' => ['icon' => 'moon-stars', 'label' => 'Mutabaah Ramadhan', 'badge' => (!$isRamadanEnded && !$todayRamadanLog) ? 1 : 0], 
             'ramadan_rank'   => ['icon' => 'trophy', 'label' => 'Peringkat Kebaikan'], 
-            'bk' => ['icon' => 'heart-beat', 'label' => 'Konseling BK', 'badge' => $unreadSystemBk > 0 ? $unreadSystemBk : 0],
+            'bk' => ['icon' => 'heartbeat', 'label' => 'Konseling BK', 'badge' => $unreadSystemBk > 0 ? $unreadSystemBk : 0],
             'penghubung' => ['icon' => 'notebook', 'label' => 'Buku Penghubung'],
             'pengaduan' => ['icon' => 'megaphone', 'label' => 'Lapor Masalah'], 
             'jadwal' => ['icon' => 'calendar-blank', 'label' => 'Jadwal Pelajaran'],

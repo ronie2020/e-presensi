@@ -46,12 +46,12 @@
                 
                 <div class="flex flex-col md:flex-row items-start gap-8 md:gap-12 relative z-10">
                     <div class="flex-1 text-center md:text-left">
-                        <span class="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-300 rounded-full text-[10px] font-black uppercase tracking-wider mb-4 border border-emerald-500/30">
+                        <span class="inline-block px-3 py-1 bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 rounded-full text-[10px] font-black uppercase tracking-wider mb-4 border border-emerald-200 dark:border-emerald-500/30">
                             Rekomendasi Utama
                         </span>
-                        <h4 class="text-2xl font-black text-white mb-2">Mulai Ujian di HP</h4>
-                        <p class="text-slate-300 mb-6 leading-relaxed text-sm font-medium">
-                            Gunakan aplikasi <b class="text-sky-300">Safe Exam Browser (ETH Zurich)</b> atau Exambro sekolah. 
+                        <h4 class="text-2xl font-black text-slate-900 dark:text-white mb-2">Mulai Ujian di HP</h4>
+                        <p class="text-slate-600 dark:text-slate-300 mb-6 leading-relaxed text-sm font-medium">
+                            Gunakan aplikasi <b class="text-sky-600 dark:text-sky-300">Safe Exam Browser (ETH Zurich)</b> atau Exambro sekolah. 
                         </p>
                         
                         <div class="flex flex-col gap-3">
@@ -62,34 +62,34 @@
                             @endphp
 
                             {{-- Tombol 1: Buka Otomatis (Deep Link) --}}
-                            <a href="{{ $deepLink }}" class="flex items-center justify-center px-6 py-4 bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold rounded-2xl hover:from-sky-400 hover:to-blue-500 transition shadow-xl shadow-sky-500/25 group w-full active:scale-95 border border-transparent">
-                                <i class="ph-bold ph-rocket-launch text-2xl mr-3 group-hover:-translate-y-1 transition text-sky-200"></i>
+                            <a href="{{ $deepLink }}" class="flex items-center justify-center px-6 py-4 bg-gradient-to-r from-sky-500 to-blue-600 !text-white font-bold rounded-2xl hover:from-sky-400 hover:to-blue-500 transition shadow-xl shadow-sky-500/25 group w-full active:scale-95 border border-transparent">
+                                <i class="ph-bold ph-rocket-launch text-2xl mr-3 group-hover:-translate-y-1 transition !text-sky-100"></i>
                                 <div class="text-left">
-                                    <span class="block text-[10px] uppercase font-bold text-sky-200">Paling Aman</span>
-                                    <span class="block text-lg leading-none">Buka Aplikasi SEB</span>
+                                    <span class="block text-[10px] uppercase font-bold !text-sky-100">Paling Aman</span>
+                                    <span class="block text-lg leading-none !text-white">Buka Aplikasi SEB</span>
                                 </div>
                             </a>
                             
                             {{-- Link Download Aplikasi --}}
                             <div class="flex justify-center gap-4 mt-2 mb-6">
-                                <a href="https://play.google.com/store/apps/details?id=org.safeexambrowser.app" target="_blank" class="text-xs text-sky-300 hover:text-white font-bold flex items-center bg-slate-900/80 px-4 py-2 rounded-xl border border-white/10 hover:border-sky-400/40 transition">
-                                    <i class="ph-fill ph-google-play-logo mr-1.5 text-emerald-400"></i> Download SEB Resmi
+                                <a href="https://play.google.com/store/apps/details?id=org.safeexambrowser.app" target="_blank" class="text-xs text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white font-bold flex items-center bg-slate-100 dark:bg-slate-900/80 px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:border-sky-400/40 transition">
+                                    <i class="ph-fill ph-google-play-logo mr-1.5 text-emerald-500 dark:text-emerald-400"></i> Download SEB Resmi
                                 </a>
                             </div>
 
-                            <hr class="border-white/10 mb-4">
+                            <hr class="border-slate-200 dark:border-white/10 mb-4">
 
                             {{-- OPSI DARURAT --}}
-                            <div class="bg-amber-500/10 border border-amber-500/30 rounded-[1.5rem] p-5 text-left">
-                                <h6 class="font-black text-amber-300 flex items-center gap-2 text-sm mb-2">
+                            <div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-[1.5rem] p-5 text-left">
+                                <h6 class="font-black text-amber-800 dark:text-amber-300 flex items-center gap-2 text-sm mb-2">
                                     <i class="ph-fill ph-warning-circle text-lg"></i> HP Tidak Bisa Install App?
                                 </h6>
-                                <p class="text-xs text-amber-200/80 mb-3 leading-relaxed font-medium">
+                                <p class="text-xs text-amber-700 dark:text-amber-200/80 mb-3 leading-relaxed font-medium">
                                     Gunakan mode darurat via Chrome. Sistem akan mengawasi layar Anda. Jika berpindah tab/keluar, <b>ujian otomatis terkunci</b>.
                                 </p>
                                 
                                 <a href="{{ $emergencyLink }}" onclick="event.preventDefault(); confirmEmergencyMode('{{ $emergencyLink }}')" 
-                                   class="block w-full py-3 bg-slate-900/90 border border-amber-400/40 hover:bg-amber-500/20 text-amber-300 font-bold rounded-xl text-sm text-center transition shadow-sm active:scale-95">
+                                   class="block w-full py-3 bg-white dark:bg-slate-900/90 border border-amber-300 dark:border-amber-400/40 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold rounded-xl text-sm text-center transition shadow-sm active:scale-95">
                                     Masuk Mode Darurat (Browser Biasa)
                                 </a>
                             </div>
@@ -98,8 +98,8 @@
                     </div>
                     
                     {{-- QR Code Section --}}
-                    <div class="w-full md:w-auto bg-slate-900/80 p-6 rounded-[2rem] border border-white/10 text-center flex flex-col items-center shadow-inner">
-                        <h5 class="font-black text-sky-300 mb-3 text-sm">Scan untuk Masuk</h5>
+                    <div class="w-full md:w-auto bg-slate-50 dark:bg-slate-900/80 p-6 rounded-[2rem] border border-slate-200 dark:border-white/10 text-center flex flex-col items-center shadow-inner">
+                        <h5 class="font-black text-sky-700 dark:text-sky-300 mb-3 text-sm">Scan untuk Masuk</h5>
                         <div class="bg-white p-3 rounded-2xl border border-white shadow-md">
                             <div id="qrcode" class="w-[140px] h-[140px] flex items-center justify-center"></div>
                         </div>
@@ -118,20 +118,20 @@
                 
                 <div class="flex flex-col md:flex-row items-center gap-8 md:gap-12 relative z-10">
                     <div class="flex-1 text-center md:text-left">
-                        <span class="inline-block px-3 py-1 bg-sky-500/20 text-sky-300 rounded-full text-[10px] font-black uppercase tracking-wider mb-4 border border-sky-400/30">
+                        <span class="inline-block px-3 py-1 bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 rounded-full text-[10px] font-black uppercase tracking-wider mb-4 border border-sky-200 dark:border-sky-400/30">
                             Lab Komputer / PC
                         </span>
-                        <h4 class="text-2xl font-black text-white mb-2">Safe Exam Browser (SEB)</h4>
-                        <p class="text-slate-300 mb-6 leading-relaxed text-sm font-medium">
+                        <h4 class="text-2xl font-black text-slate-900 dark:text-white mb-2">Safe Exam Browser (SEB)</h4>
+                        <p class="text-slate-600 dark:text-slate-300 mb-6 leading-relaxed text-sm font-medium">
                             Pastikan software SEB sudah terinstall di laptop/komputer. Download file konfigurasi di bawah, lalu buka file tersebut (Double Click).
                         </p>
                         
                         <div class="flex flex-col sm:flex-row gap-4">
-                            <a href="{{ route('cbt.download_seb', $exam->id ?? 0) }}" class="flex-1 flex items-center justify-center px-6 py-4 bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold rounded-2xl hover:from-sky-400 hover:to-blue-500 transition shadow-xl shadow-sky-500/25 group active:scale-95 border border-transparent">
-                                <i class="ph-bold ph-file-lock text-2xl mr-3 group-hover:rotate-12 transition"></i>
+                            <a href="{{ route('cbt.download_seb', $exam->id ?? 0) }}" class="flex-1 flex items-center justify-center px-6 py-4 bg-gradient-to-r from-sky-500 to-blue-600 !text-white font-bold rounded-2xl hover:from-sky-400 hover:to-blue-500 transition shadow-xl shadow-sky-500/25 group active:scale-95 border border-transparent">
+                                <i class="ph-bold ph-file-lock text-2xl mr-3 group-hover:rotate-12 transition !text-white"></i>
                                 <div class="text-left">
-                                    <span class="block text-[10px] uppercase font-bold text-sky-200">File Masuk</span>
-                                    <span class="block text-sm leading-none">Download Config (.seb)</span>
+                                    <span class="block text-[10px] uppercase font-bold !text-sky-100">File Masuk</span>
+                                    <span class="block text-sm leading-none !text-white">Download Config (.seb)</span>
                                 </div>
                             </a>
                         </div>

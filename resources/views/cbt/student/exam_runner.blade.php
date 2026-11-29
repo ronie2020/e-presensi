@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" oncontextmenu="return false" oncopy="return false" oncut="return false" onpaste="return false">
+<html lang="id" class="dark" oncontextmenu="return false" oncopy="return false" oncut="return false" onpaste="return false">
 <head>
     <meta charset="utf-8">
     {{-- PERBAIKAN MOBILE META: Mencegah zoom in otomatis di HP saat klik input/textarea --}}

@@ -271,15 +271,15 @@
     @include('landing.modals')
 
 <!-- VISITOR COUNTER (hanya desktop; untuk HP tampilkan angka yang sama di footer) -->
-<div class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 bg-[#021124]/80 backdrop-blur-xl border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.4)] p-1.5 sm:px-4 sm:py-2 rounded-full hidden lg:flex items-center gap-2 sm:gap-3 hover:-translate-y-1 hover:border-elevate-accent/40 hover:shadow-[0_8px_32px_rgba(86,187,241,0.3)] transition-all duration-300 group cursor-default max-w-[calc(100vw-40px)] overflow-hidden" title="Total pengunjung website">
-    <div class="bg-elevate-accent/20 text-elevate-accent border border-elevate-accent/30 p-1.5 sm:p-2 rounded-full shrink-0 group-hover:bg-elevate-accent group-hover:text-elevate-dark transition-colors duration-300">
+<div class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 bg-white/95 dark:bg-[#021124]/80 backdrop-blur-xl border border-slate-200 dark:border-white/15 shadow-lg dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)] p-1.5 sm:px-4 sm:py-2 rounded-full hidden lg:flex items-center gap-2 sm:gap-3 hover:-translate-y-1 hover:border-elevate-accent/40 hover:shadow-[0_8px_32px_rgba(86,187,241,0.3)] transition-all duration-300 group cursor-default max-w-[calc(100vw-40px)] overflow-hidden" title="Total pengunjung website">
+    <div class="bg-sky-50 dark:bg-elevate-accent/20 text-sky-600 dark:text-elevate-accent border border-sky-200 dark:border-elevate-accent/30 p-1.5 sm:p-2 rounded-full shrink-0 group-hover:bg-elevate-accent group-hover:text-elevate-dark transition-colors duration-300">
         <i class="ph-fill ph-users text-sm sm:text-lg"></i>
     </div>
     
     <!-- Teks Detail (Hanya muncul di Desktop/Tablet) -->
     <div class="hidden sm:flex flex-col truncate">
-        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none mb-0.5">Pengunjung</span>
-        <span class="text-sm font-black text-white leading-none">{{ number_format($visitorCount ?? 0, 0, ',', '.') }}</span>
+        <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider leading-none mb-0.5">Pengunjung</span>
+        <span class="text-sm font-black text-slate-900 dark:text-white leading-none">{{ number_format($visitorCount ?? 0, 0, ',', '.') }}</span>
     </div>
 </div>
 

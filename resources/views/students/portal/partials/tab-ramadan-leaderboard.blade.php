@@ -17,7 +17,7 @@
             <h3 class="text-3xl md:text-4xl font-black tracking-tight mb-2 text-transparent bg-clip-text bg-gradient-to-r from-elevate-peach-light via-white to-elevate-peach-light drop-shadow-sm">
                 Papan Juara Kebaikan
             </h3>
-            <p class="text-white/70 text-sm leading-relaxed">
+            <p class="!text-slate-200 text-sm leading-relaxed">
                 "Dan bagi tiap-tiap umat ada kiblatnya sendiri yang ia menghadap kepadanya. Maka berlomba-lombalah kamu dalam kebaikan." (QS. Al-Baqarah: 148)
             </p>
         </div>

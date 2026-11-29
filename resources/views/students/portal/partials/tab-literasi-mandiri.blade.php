@@ -10,22 +10,22 @@
             <div class="absolute bottom-0 left-0 w-24 h-24 bg-elevate-accent/20 rounded-full blur-xl -ml-8 -mb-8"></div>
 
             <div class="relative z-10 text-center">
-                <div class="w-20 h-20 bg-white/10 backdrop-blur-sm rounded-full mx-auto flex items-center justify-center mb-3 border border-white/20 shadow-inner">
-                    <i class="ph-fill ph-trophy text-4xl text-elevate-peach drop-shadow-md"></i>
+                <div class="w-20 h-20 backdrop-blur-sm rounded-full mx-auto flex items-center justify-center mb-3 border shadow-inner" style="background-color: rgba(255, 255, 255, 0.14) !important; border-color: rgba(255, 255, 255, 0.25) !important;">
+                    <i class="ph-fill ph-trophy text-4xl !text-amber-300 drop-shadow-md"></i>
                 </div>
                 
                 {{-- Ambil Data Level dari Controller --}}
-                <h3 class="font-black text-lg uppercase tracking-wider mb-1">
+                <h3 class="font-black text-lg uppercase tracking-wider mb-1 !text-white">
                     {{ $literacy_stats['level'] ?? 'Pemula' }}
                 </h3>
-                <p class="text-elevate-accent text-xs font-medium mb-4">Level Literasi</p>
+                <p class="!text-sky-300 text-xs font-medium mb-4">Level Literasi</p>
 
                 {{-- Progress Bar Dinamis --}}
-                <div class="w-full bg-white/10 rounded-full h-3 mb-2 overflow-hidden border border-white/5">
+                <div class="w-full rounded-full h-3 mb-2 overflow-hidden border" style="background-color: rgba(255, 255, 255, 0.15) !important; border-color: rgba(255, 255, 255, 0.1) !important;">
                     <div class="bg-elevate-accent h-full rounded-full shadow-[0_0_10px_rgba(86,187,241,0.5)] transition-all duration-1000" 
                          style="width: {{ $literacy_stats['progress'] ?? 0 }}%"></div>
                 </div>
-                <div class="flex justify-between text-[10px] font-bold text-white/70">
+                <div class="flex justify-between text-[10px] font-bold !text-slate-200">
                     <span>{{ number_format($literacy_stats['points'] ?? 0) }} Poin</span>
                     <span>Target: {{ number_format($literacy_stats['next_target'] ?? 100) }}</span>
                 </div>

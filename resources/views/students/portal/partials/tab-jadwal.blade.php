@@ -29,12 +29,12 @@
         <div class="bg-[#021124]/80 p-1.5 rounded-[1.5rem] inline-flex shadow-inner border border-white/10">
             <button @click="viewMode = 'mingguan'" 
                 class="px-6 py-2.5 rounded-xl font-bold text-[10px] uppercase tracking-wider transition-all duration-300 flex items-center gap-2"
-                :class="viewMode === 'mingguan' ? 'bg-elevate-primary shadow-md text-white ring-1 ring-sky-400/30' : 'text-slate-400 hover:text-white'">
+                :class="viewMode === 'mingguan' ? 'bg-elevate-primary shadow-md !text-white ring-1 ring-sky-400/30' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
                 <i class="ph-bold ph-list-numbers text-lg"></i> Mingguan
             </button>
             <button @click="viewMode = 'kalender'; triggerCalendarResize()" 
                 class="px-6 py-2.5 rounded-xl font-bold text-[10px] uppercase tracking-wider transition-all duration-300 flex items-center gap-2"
-                :class="viewMode === 'kalender' ? 'bg-elevate-primary shadow-md text-white ring-1 ring-sky-400/30' : 'text-slate-400 hover:text-white'">
+                :class="viewMode === 'kalender' ? 'bg-elevate-primary shadow-md !text-white ring-1 ring-sky-400/30' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
                 <i class="ph-bold ph-calendar-blank text-lg"></i> Kalender
             </button>
         </div>

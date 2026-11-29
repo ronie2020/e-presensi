@@ -8,21 +8,21 @@
         
         <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
             <div>
-                <h2 class="text-2xl md:text-3xl font-black tracking-tight mb-2 leading-tight">Buku <span class="text-elevate-accent">Penghubung</span></h2>
-                <p class="text-white/70 text-sm max-w-lg leading-relaxed font-medium">
+                <h2 class="text-2xl md:text-3xl font-black !text-white tracking-tight mb-2 leading-tight">Buku <span class="!text-elevate-accent">Penghubung</span></h2>
+                <p class="!text-slate-200 text-sm max-w-lg leading-relaxed font-medium">
                     Ruang komunikasi resmi antara Wali Kelas dan Orang Tua untuk memantau perkembangan siswa.
                 </p>
             </div>
 
             {{-- INTERNAL TAB SWITCHER --}}
-            <div class="bg-[#021124]/60 backdrop-blur-xl p-1.5 rounded-2xl flex border border-white/10 w-full md:w-auto shadow-inner">
+            <div class="backdrop-blur-xl p-1.5 rounded-2xl flex border w-full md:w-auto shadow-inner" style="background-color: rgba(2, 17, 36, 0.75) !important; border-color: rgba(255, 255, 255, 0.15) !important;">
                 <button @click="mode = 'note'" 
-                    :class="mode === 'note' ? 'bg-elevate-primary text-white shadow-lg border border-elevate-accent/30' : 'text-white/70 hover:bg-white/10'"
+                    :class="mode === 'note' ? 'bg-elevate-primary !text-white shadow-lg border border-elevate-accent/30' : '!text-slate-300 hover:bg-white/10'"
                     class="flex-1 md:flex-none px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2">
                     <i class="ph-fill ph-notebook text-lg"></i> Catatan
                 </button>
                 <button @click="mode = 'chat'; fetchMessages()" 
-                    :class="mode === 'chat' ? 'bg-elevate-primary text-white shadow-lg border border-elevate-accent/30' : 'text-white/70 hover:bg-white/10'"
+                    :class="mode === 'chat' ? 'bg-elevate-primary !text-white shadow-lg border border-elevate-accent/30' : '!text-slate-300 hover:bg-white/10'"
                     class="flex-1 md:flex-none px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2">
                     <i class="ph-fill ph-chat-circle-text text-lg"></i> Chat
                 </button>

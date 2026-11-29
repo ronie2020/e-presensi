@@ -18,26 +18,26 @@
 
         <div class="relative z-10 max-w-2xl">
             <div class="flex items-center gap-5 mb-4">
-                <div class="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-3xl shadow-inner border border-white/20">
-                    <i class="ph-duotone ph-chats-circle text-elevate-accent"></i>
+                <div class="w-16 h-16 rounded-2xl backdrop-blur-md flex items-center justify-center text-3xl shadow-inner border" style="background-color: rgba(255, 255, 255, 0.14) !important; border-color: rgba(255, 255, 255, 0.25) !important;">
+                    <i class="ph-duotone ph-chats-circle !text-sky-400"></i>
                 </div>
                 <div>
-                    <h3 class="text-3xl font-black tracking-tight mb-1">Layanan BK Digital</h3>
-                    <div class="flex items-center gap-2 text-elevate-soft text-xs font-bold uppercase tracking-widest opacity-90">
+                    <h3 class="text-3xl font-black tracking-tight mb-1 !text-white">Layanan BK Digital</h3>
+                    <div class="flex items-center gap-2 !text-sky-200 text-xs font-bold uppercase tracking-widest opacity-90">
                         <span class="w-2 h-2 rounded-full bg-elevate-accent"></span>
                         Bimbingan & Konseling
                     </div>
                 </div>
             </div>
-            <p class="text-white/80 text-sm md:text-base leading-relaxed pl-1">
+            <p class="!text-slate-200 text-sm md:text-base leading-relaxed pl-1">
                 "Umpan balikmu adalah kompas kami. Berikan penilaian setelah sesi selesai untuk membantu kami melayani lebih baik."
             </p>
         </div>
         
         <div class="relative z-10 flex flex-col sm:flex-row gap-3 shrink-0 w-full md:w-auto">
-            <a href="{{ route('student.bk.create') }}" class="group bg-white text-elevate-dark px-8 py-4 rounded-[1.5rem] font-black shadow-xl shadow-white/10 hover:bg-elevate-soft transition-all flex items-center justify-center gap-3 active:scale-95 text-xs uppercase tracking-widest border border-transparent">
-                <i class="ph-bold ph-chats text-xl text-elevate-primary group-hover:scale-110 transition-transform"></i>
-                Konsultasi Baru
+            <a href="{{ route('student.bk.create') }}" class="group bg-white !text-elevate-dark px-8 py-4 rounded-[1.5rem] font-black shadow-xl shadow-white/10 hover:bg-elevate-soft transition-all flex items-center justify-center gap-3 active:scale-95 text-xs uppercase tracking-widest border border-transparent">
+                <i class="ph-bold ph-chats text-xl !text-elevate-primary group-hover:scale-110 transition-transform"></i>
+                <span>Konsultasi Baru</span>
             </a>
         </div>
     </div>
