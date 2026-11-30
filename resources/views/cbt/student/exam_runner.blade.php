@@ -1006,50 +1006,113 @@
                     const prevStatus = this.saveStatus;
                     this.saveStatus = 'submitting';
 
-                    Swal.fire({ title: 'Menyelesaikan Sesi...', html: 'Sistem sedang memastikan 100% jawaban Anda tersimpan ke server. Mohon tunggu.', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading(), customClass: { popup: 'rounded-[2rem]' } });
+                    Swal.fire({
+                        title: 'Mengirim Hasil Ujian...',
+                        html: 'Sistem sedang menyimpan seluruh jawaban dan mengakhiri sesi. Mohon tunggu sebentar.',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        didOpen: () => Swal.showLoading(),
+                        customClass: { popup: 'rounded-[2rem]' }
+                    });
 
-                    if(this.examType !== 'google_form' && this.unsavedQuestions.size > 0) {
-                        const syncSuccess = await this.syncPendingAnswers();
-                        
-                        if (!syncSuccess) {
-                            this.saveStatus = prevStatus; 
-                            Swal.fire({
-                                icon: 'warning',
-                                title: 'Gagal Sinkronisasi!',
-                                html: 'Server gagal merespon. Jawaban Anda <b>MASIH AMAN</b> di browser ini.<br><br>Jangan tutup halaman ini, periksa koneksi Anda dan coba kumpulkan lagi.',
-                                confirmButtonText: 'Saya Mengerti',
-                                confirmButtonColor: '#172554'
+                    // Batalkan timer debounce agar tidak mengirim request ganda saat submit
+                    Object.keys(this.saveQueue).forEach(qId => {
+                        clearTimeout(this.saveQueue[qId]);
+                        delete this.saveQueue[qId];
+                    });
+
+                    // Kumpulkan seluruh jawaban yang belum tersinkron ke dalam 1 payload finish
+                    const pendingAnswers = {};
+                    if (this.examType !== 'google_form' && this.unsavedQuestions.size > 0) {
+                        this.unsavedQuestions.forEach(qId => {
+                            if (this.answers[qId] !== undefined && this.answers[qId] !== null && this.answers[qId] !== '') {
+                                pendingAnswers[qId] = this.answers[qId];
+                            }
+                        });
+                    }
+
+                    // Jitter acak 0-2.5 detik jika submit otomatis saat waktu habis agar tidak menumpuk di detik yang sama
+                    if (forced && this.timeLeft <= 0) {
+                        await new Promise(r => setTimeout(r, Math.floor(Math.random() * 2500)));
+                    }
+
+                    const finishUrl = "{{ route('student.exam.finish', ':id') }}".replace(':id', this.examId);
+                    const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                    const maxRetries = 3;
+
+                    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                        try {
+                            const response = await fetchWithTimeout(finishUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': token,
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    forced: forced ? 1 : 0,
+                                    pending_answers: pendingAnswers
+                                }),
+                                timeout: 15000
                             });
-                            return; 
+
+                            if (response.status === 419 || response.status === 401) {
+                                this.saveStatus = prevStatus;
+                                this.handleSessionExpired();
+                                return;
+                            }
+
+                            const data = await response.json().catch(() => ({}));
+
+                            if (response.status === 422) {
+                                this.saveStatus = prevStatus;
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Belum Bisa Mengakhiri Ujian',
+                                    text: data.message || 'Waktu pengerjaan belum memenuhi syarat minimum.',
+                                    confirmButtonText: 'Lanjutkan Ujian',
+                                    confirmButtonColor: '#172554',
+                                    customClass: { popup: 'rounded-[2rem]' }
+                                });
+                                return;
+                            }
+
+                            if (!response.ok) {
+                                throw new Error(data.message || ('HTTP ' + response.status));
+                            }
+
+                            // SUKSES: baru bersihkan state & localStorage setelah server konfirmasi selesai
+                            this.saveStatus = 'finished';
+                            this.showSecurityOverlay = false;
+                            this.unsavedQuestions.clear();
+
+                            clearInterval(this.timerInterval);
+                            if (this.backgroundSyncInterval) clearInterval(this.backgroundSyncInterval);
+                            if (this.heartbeatInterval) clearInterval(this.heartbeatInterval);
+                            if (this.activeAudio) { this.activeAudio.pause(); this.activeAudio = null; }
+
+                            try { localStorage.removeItem(`exam_${this.sessionId}`); } catch (e) {}
+
+                            window.location.href = data.redirect || "{{ route('student.exam.index') }}";
+                            return;
+                        } catch (err) {
+                            console.warn(`Finish attempt ${attempt} failed:`, err);
+                            if (attempt < maxRetries) {
+                                await new Promise(r => setTimeout(r, 1500 * attempt + Math.floor(Math.random() * 1000)));
+                            }
                         }
                     }
 
-                    this.saveStatus = 'finished';
-                    this.showSecurityOverlay = false; 
-                    
-                    clearInterval(this.timerInterval);
-                    if(this.backgroundSyncInterval) clearInterval(this.backgroundSyncInterval);
-                    if(this.heartbeatInterval) clearInterval(this.heartbeatInterval);
-                    if(this.activeAudio) { this.activeAudio.pause(); this.activeAudio = null; }
-
-                    localStorage.removeItem(`exam_${this.sessionId}`);
-
-                    const form = document.createElement('form'); 
-                    form.method = 'POST'; 
-                    form.action = "{{ route('student.exam.finish', ':id') }}".replace(':id', this.examId);
-                    
-                    const t = document.createElement('input'); 
-                    t.type = 'hidden'; t.name = '_token'; t.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-                    form.appendChild(t); 
-
-                    if (forced) {
-                        const f = document.createElement('input'); 
-                        f.type = 'hidden'; f.name = 'forced'; f.value = '1';
-                        form.appendChild(f); 
-                    }
-
-                    document.body.appendChild(form); 
-                    form.submit();
+                    // Semua retry gagal: jangan hapus localStorage agar jawaban tetap aman
+                    this.saveStatus = prevStatus;
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Server Sedang Padat!',
+                        html: 'Pengiriman hasil ujian gagal setelah beberapa percobaan. Jawaban Anda <b>MASIH AMAN</b> di perangkat ini.<br><br>Tunggu beberapa detik lalu tekan tombol <b>Selesai</b> lagi.',
+                        confirmButtonText: 'Saya Mengerti',
+                        confirmButtonColor: '#172554',
+                        customClass: { popup: 'rounded-[2rem]' }
+                    });
                 },
 
                 async initCamera() {

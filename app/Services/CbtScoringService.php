@@ -189,6 +189,12 @@ class CbtScoringService
             ->keyBy('id');
 
         $rawTotalScore = 0.0;
+        $answerIds = [];
+        $scoreCases = '';
+        $correctCases = '';
+        $scoreBindings = [];
+        $correctBindings = [];
+        $now = now();
 
         foreach ($studentAnswers as $ans) {
             if (!isset($questions[$ans->cbt_question_id])) {
@@ -199,27 +205,43 @@ class CbtScoringService
             $result = $this->scoreQuestion($q, $ans->answer);
 
             $rawTotalScore += $result['score'];
+            $ansId = (int) $ans->id;
+            $answerIds[] = $ansId;
 
-            DB::table('cbt_student_answers')
-                ->where('id', $ans->id)
-                ->update([
-                    'score' => $result['score'],
-                    'is_correct' => $result['is_correct'],
-                    'updated_at' => now(),
-                ]);
+            $scoreCases .= 'WHEN ? THEN ? ';
+            $scoreBindings[] = $ansId;
+            $scoreBindings[] = $result['score'];
+
+            $correctCases .= 'WHEN ? THEN ? ';
+            $correctBindings[] = $ansId;
+            $correctBindings[] = $result['is_correct'] ? 1 : 0;
         }
 
-        $maxWeight = $this->getMaxPossibleWeight($exam, (int) $session->id);
+        if (isset($exam->question_limit) && (int) $exam->question_limit > 0) {
+            $maxWeight = $this->getMaxPossibleWeight($exam, (int) $session->id);
+        } else {
+            $maxWeight = (float) $questions->sum('score_weight');
+        }
         $finalScore = $this->normalizeScore($rawTotalScore, $maxWeight);
 
-        DB::table('cbt_student_exams')
-            ->where('id', $session->id)
-            ->update([
-                'status' => 'finished',
-                'total_score' => $finalScore,
-                'finished_at' => now(),
-                'updated_at' => now(),
-            ]);
+        DB::transaction(function () use ($answerIds, $scoreCases, $correctCases, $scoreBindings, $correctBindings, $now, $session, $finalScore) {
+            // Update seluruh skor jawaban dalam 1 query batch (menghindari N query UPDATE saat submit serentak)
+            if (!empty($answerIds)) {
+                $placeholders = implode(',', array_fill(0, count($answerIds), '?'));
+                $sql = "UPDATE cbt_student_answers SET score = CASE id {$scoreCases} END, is_correct = CASE id {$correctCases} END, updated_at = ? WHERE id IN ({$placeholders})";
+                $bindings = array_merge($scoreBindings, $correctBindings, [$now], $answerIds);
+                DB::update($sql, $bindings);
+            }
+
+            DB::table('cbt_student_exams')
+                ->where('id', $session->id)
+                ->update([
+                    'status' => 'finished',
+                    'total_score' => $finalScore,
+                    'finished_at' => $now,
+                    'updated_at' => $now,
+                ]);
+        });
 
         return $finalScore;
     }

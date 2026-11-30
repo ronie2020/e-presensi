@@ -354,13 +354,45 @@ class StudentExamController extends Controller
                 if ($minimumSecondsRequired > 0 && $secondsElapsed < $minimumSecondsRequired) {
                     $remainingSec = ceil($minimumSecondsRequired - $secondsElapsed);
                     $remainingMin = ceil($remainingSec / 60);
-                    return redirect()->route('student.exam.run', $exam_id)
-                        ->with('error', 'Anda baru bisa menyelesaikan ujian setelah melewati 75% waktu pengerjaan. Sisa waktu tunggu: ' . ($remainingMin > 0 ? $remainingMin . ' menit' : $remainingSec . ' detik') . ' lagi.');
+                    $msg = 'Anda baru bisa menyelesaikan ujian setelah melewati 75% waktu pengerjaan. Sisa waktu tunggu: ' . ($remainingMin > 0 ? $remainingMin . ' menit' : $remainingSec . ' detik') . ' lagi.';
+                    if ($request->expectsJson()) {
+                        return response()->json(['status' => 'error', 'message' => $msg], 422);
+                    }
+                    return redirect()->route('student.exam.run', $exam_id)->with('error', $msg);
                 }
             }
             // --- AKHIR LOGIKA 75% ---
 
+            // Simpan sisa jawaban yang belum sempat tersinkron (jika dikirim sekaligus bersama finish)
+            $pendingAnswers = $request->input('pending_answers');
+            if (is_string($pendingAnswers)) {
+                $pendingAnswers = json_decode($pendingAnswers, true);
+            }
+            if (is_array($pendingAnswers) && !empty($pendingAnswers)) {
+                $now = now();
+                foreach ($pendingAnswers as $questionId => $ansValue) {
+                    $answerToSave = is_array($ansValue) ? json_encode($ansValue) : $ansValue;
+                    CbtStudentAnswer::updateOrInsert(
+                        [
+                            'cbt_student_exam_id' => $session->id,
+                            'cbt_question_id' => $questionId,
+                        ],
+                        [
+                            'answer' => $answerToSave,
+                            'updated_at' => $now,
+                        ]
+                    );
+                }
+            }
+
             return $this->finishProcess($session, $exam);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'redirect' => route('student.exam.index'),
+            ]);
         }
 
         return redirect()->route('student.exam.index');
@@ -475,9 +507,22 @@ class StudentExamController extends Controller
 
     private function finishProcess($session, $exam)
     {
-        if (!$session) return redirect()->route('student.exam.index');
+        if (!$session) {
+            if (request()->expectsJson()) {
+                return response()->json(['status' => 'success', 'redirect' => route('student.exam.index')]);
+            }
+            return redirect()->route('student.exam.index');
+        }
 
         app(\App\Services\CbtScoringService::class)->gradeAndFinishSession($session, $exam);
+
+        if (request()->expectsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Ujian selesai dikerjakan.',
+                'redirect' => route('student.exam.index'),
+            ]);
+        }
 
         return redirect()->route('student.exam.index')->with('success', 'Ujian selesai dikerjakan.');
     }
