@@ -348,7 +348,7 @@
                     this.saveQueue[questionId] = setTimeout(() => {
                         this.pushAnswerToServer(questionId, answer);
                         delete this.saveQueue[questionId];
-                    }, 1000); 
+                    }, 1500); // Debounce 1.5 detik untuk mengurangi request beruntun ke DB
                 },
 
                 updateMatching(questionId, leftKey, rightValue) {
@@ -539,12 +539,16 @@
 
                 // --- HEARTBEAT & LATENSI JARINGAN ---
                 startHeartbeat() {
-                    this.sendHeartbeat();
-                    this.heartbeatInterval = setInterval(() => {
-                        if (this.isOnline && this.saveStatus !== 'finished' && this.saveStatus !== 'submitting') {
-                            this.sendHeartbeat();
-                        }
-                    }, 10000);
+                    // Beri jitter acak 0-4 detik agar siswa tidak mengirim ping di detik yang sama persis
+                    const initialJitter = Math.floor(Math.random() * 4000);
+                    setTimeout(() => {
+                        this.sendHeartbeat();
+                        this.heartbeatInterval = setInterval(() => {
+                            if (this.isOnline && this.saveStatus !== 'finished' && this.saveStatus !== 'submitting') {
+                                this.sendHeartbeat();
+                            }
+                        }, 25000); // Interval 25 detik agar tidak membebani koneksi MySQL
+                    }, initialJitter);
                 },
 
                 async sendHeartbeat() {
@@ -552,13 +556,22 @@
                         this.pingStatus = 'offline';
                         return;
                     }
+                    // Jangan kirim ping jika tab browser sedang tidak aktif/tersembunyi
+                    if (document.hidden) return;
+                    // Cegah request ping menumpuk jika request sebelumnya masih berjalan
+                    if (this._pingInFlight) return;
+                    this._pingInFlight = true;
+
                     const t0 = performance.now();
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 8000);
                     try {
                         const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
                         const res = await fetch("{{ route('student.exam.ping') }}", {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
-                            body: JSON.stringify({ session_id: this.sessionId, latency_ms: this.pingMs })
+                            body: JSON.stringify({ session_id: this.sessionId, latency_ms: this.pingMs }),
+                            signal: controller.signal
                         });
                         const t1 = performance.now();
                         const rtt = Math.round(t1 - t0);
@@ -575,6 +588,9 @@
                         }
                     } catch (e) {
                         this.pingStatus = 'poor';
+                    } finally {
+                        clearTimeout(timeoutId);
+                        this._pingInFlight = false;
                     }
                 },
 

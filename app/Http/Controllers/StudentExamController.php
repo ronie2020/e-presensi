@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage; 
 use App\Models\CbtExam;
@@ -195,23 +196,27 @@ class StudentExamController extends Controller
             return $this->finishProcess($session, $exam);
         }
 
-        // Ambil soal
+        // Ambil soal dari cache (5 menit) untuk menekan beban query MySQL saat ratusan siswa masuk bersamaan
         // PENTING: correct_answer hanya diambil sementara untuk menghitung max_select soal kompleks, lalu di-unset sebelum ke view
-        $query = CbtQuestion::where('cbt_exam_id', $exam_id)
-            ->select('id', 'question_text', 'question_image', 'audio_path', 'audio_play_limit', 'options', 'question_type', 'correct_answer');
+        $cachedQuestions = Cache::remember("cbt_exam_questions_{$exam_id}", 300, function () use ($exam_id) {
+            return CbtQuestion::where('cbt_exam_id', $exam_id)
+                ->select('id', 'question_text', 'question_image', 'audio_path', 'audio_play_limit', 'options', 'question_type', 'correct_answer')
+                ->orderBy('id', 'asc')
+                ->get();
+        });
+
+        // Clone model agar mutasi per-siswa (saved_answer / unset correct_answer) tidak memengaruhi cache
+        $questions = $cachedQuestions->map(fn ($q) => clone $q);
 
         if ($exam->randomize_questions) {
-            $query->inRandomOrder($session->id);
-        } else {
-            $query->orderBy('id', 'asc');
+            $seed = (int) $session->id;
+            $questions = $questions->sortBy(fn ($q) => crc32($seed . '_' . $q->id))->values();
         }
 
         // Jika guru menyetel limit soal (misal 40), potong soalnya!
         if (isset($exam->question_limit) && $exam->question_limit > 0) {
-            $query->take($exam->question_limit);
+            $questions = $questions->take((int) $exam->question_limit)->values();
         }
-
-        $questions = $query->get();
 
         $savedAnswers = CbtStudentAnswer::where('cbt_student_exam_id', $session->id)
             ->pluck('answer', 'cbt_question_id');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use App\Models\CbtExam;
@@ -184,6 +185,8 @@ class CbtQuestionController extends Controller
             'difficulty' => $request->input('difficulty', 'sedang'),
             'bloom_taxonomy' => $request->input('bloom_taxonomy', 'C2')
         ]);
+
+        Cache::forget("cbt_exam_questions_{$exam->id}");
 
         return back()->with('success', 'Soal berhasil ditambahkan!');
     }
@@ -403,6 +406,8 @@ class CbtQuestionController extends Controller
             'bloom_taxonomy' => $request->input('bloom_taxonomy', 'C2')
         ]);
         
+        Cache::forget("cbt_exam_questions_{$question->cbt_exam_id}");
+
         return back()->with('success', 'Soal berhasil diperbarui!');
     }
 
@@ -435,7 +440,9 @@ class CbtQuestionController extends Controller
             }
         }
         
+        $examId = $question->cbt_exam_id;
         $question->delete();
+        Cache::forget("cbt_exam_questions_{$examId}");
         return back()->with('success', 'Soal berhasil dihapus.');
     }
 
@@ -470,6 +477,8 @@ class CbtQuestionController extends Controller
             $question->delete();
         }
 
+        Cache::forget("cbt_exam_questions_{$exam_id}");
+
         return back()->with('success', count($ids) . ' soal berhasil dihapus.');
     }
 
@@ -479,6 +488,7 @@ class CbtQuestionController extends Controller
         
         $ids = explode(',', $request->question_ids);
         CbtQuestion::whereIn('id', $ids)->update(['score_weight' => $request->score_weight]);
+        Cache::forget("cbt_exam_questions_{$exam_id}");
         
         return back()->with('success', 'Bobot ' . count($ids) . ' soal berhasil diubah.');
     }
@@ -491,6 +501,7 @@ class CbtQuestionController extends Controller
 
         try {
             Excel::import(new QuestionsImport($exam_id), $request->file('file'));
+            Cache::forget("cbt_exam_questions_{$exam_id}");
             return back()->with('success', 'Soal berhasil diimport dari Excel!');
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal import: ' . $e->getMessage());
