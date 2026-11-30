@@ -22,46 +22,83 @@ class StudentExamController extends Controller
         return Auth::guard('student')->id();
     }
 
-    // FUNGSI HELPER: Memastikan kecocokan tingkat kelas, mendukung tingkat spesifik ("7", "8", "9") maupun "Umum" / "Semua Tingkat"
-    private function checkClassMatch($className, $examLevel) {
+    // FUNGSI HELPER: Memastikan kecocokan tingkat kelas secara konsisten dengan Portal Siswa
+    // Mendukung tingkat spesifik ("7", "8", "9", "Kelas 7"), nama kelas ("7A", "Kelas 7A"), maupun "Umum" / "Semua Tingkat"
+    private function checkClassMatch($className, $examLevel, $schoolLevel = null) {
         if (empty($examLevel) || in_array(strtolower(trim($examLevel)), ['umum', 'all', 'semua', 'semua tingkat'])) {
             return true; // Jika level dikosongkan atau diset Umum = Ujian Umum untuk semua siswa
         }
-        
-        // Regex: Harus diawali (^) level ujian, dan karakter berikutnya BUKAN angka (?![0-9])
-        $pattern = '/^' . preg_quote(trim($examLevel), '/') . '(?![0-9])/i';
-        return (bool) preg_match($pattern, trim($className));
+
+        $examLevelTrim = trim((string) $examLevel);
+        $classNameTrim = trim((string) $className);
+        $schoolLevelTrim = trim((string) ($schoolLevel ?? ''));
+
+        // Jika data kelas siswa belum terpasang, ikuti perilaku Portal (tetap tampilkan)
+        if ($classNameTrim === '' && $schoolLevelTrim === '') {
+            return true;
+        }
+
+        // 1. Cocokkan langsung dengan kolom level pada schoolClass (jika ada)
+        if ($schoolLevelTrim !== '' && strcasecmp($schoolLevelTrim, $examLevelTrim) === 0) {
+            return true;
+        }
+
+        // 2. Cocokkan awal nama kelas (misal examLevel "7" dengan className "7A")
+        if ($classNameTrim !== '') {
+            $pattern = '/^' . preg_quote($examLevelTrim, '/') . '(?![0-9])/i';
+            if ((bool) preg_match($pattern, $classNameTrim)) {
+                return true;
+            }
+        }
+
+        // 3. Ekstrak angka tingkat kelas (selaras dengan filter_var FILTER_SANITIZE_NUMBER_INT di Portal)
+        $examNum = preg_replace('/[^0-9]/', '', $examLevelTrim);
+        $studentNum = $schoolLevelTrim !== ''
+            ? preg_replace('/[^0-9]/', '', $schoolLevelTrim)
+            : preg_replace('/[^0-9]/', '', $classNameTrim);
+
+        if ($examNum !== '' && $studentNum !== '') {
+            return $examNum === $studentNum;
+        }
+
+        return false;
     }
 
     public function index()
     {
         $student = Auth::guard('student')->user();
+        $student->loadMissing('schoolClass');
         $className = $student->schoolClass->name ?? '';
+        $schoolLevel = $student->schoolClass->level ?? null;
 
         $allExams = CbtExam::where('is_active', true)
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $exams = $allExams->filter(function($exam) use ($className) {
-            return $this->checkClassMatch($className, $exam->class_level);
+        $exams = $allExams->filter(function($exam) use ($className, $schoolLevel) {
+            return $this->checkClassMatch($className, $exam->class_level, $schoolLevel);
         });
+
+        // Ambil seluruh sesi ujian siswa dalam 1 query (menghindari N+1 di dalam loop)
+        $sessions = CbtStudentExam::where('student_id', $this->getStudentId())
+            ->whereIn('cbt_exam_id', $exams->pluck('id'))
+            ->get()
+            ->keyBy('cbt_exam_id');
 
         // PERBAIKAN TIMEZONE: Pastikan menggunakan timezone aplikasi
         $now = Carbon::now(config('app.timezone')); 
 
         foreach($exams as $exam) {
-            $session = CbtStudentExam::where('student_id', $this->getStudentId())
-                ->where('cbt_exam_id', $exam->id)
-                ->first();
+            $session = $sessions->get($exam->id);
             
-            // PERBAIKAN TIMEZONE
-            $startTime = Carbon::parse($exam->start_time)->timezone(config('app.timezone'));
+            // PERBAIKAN TIMEZONE & NULL start_time (selaras dengan Portal)
+            $startTime = $exam->start_time ? Carbon::parse($exam->start_time)->timezone(config('app.timezone')) : null;
             $endTime = $exam->end_time ? Carbon::parse($exam->end_time)->timezone(config('app.timezone')) : null;
 
             if ($session) {
                 $exam->student_status = $session->status;
             } else {
-                if ($now->lessThan($startTime)) {
+                if ($startTime && $now->lessThan($startTime)) {
                     $exam->student_status = 'upcoming';
                 } 
                 elseif ($endTime && $now->greaterThan($endTime)) {
@@ -83,18 +120,20 @@ class StudentExamController extends Controller
     {
         $exam = CbtExam::findOrFail($exam_id);
         $student = Auth::guard('student')->user();
+        $student->loadMissing('schoolClass');
         $className = $student->schoolClass->name ?? '';
+        $schoolLevel = $student->schoolClass->level ?? null;
         
-        if (!$this->checkClassMatch($className, $exam->class_level)) {
+        if (!$this->checkClassMatch($className, $exam->class_level, $schoolLevel)) {
             return redirect()->route('student.exam.index')->with('error', 'Akses Ditolak: Ujian ini bukan untuk tingkat kelas Anda.');
         }
 
-        // PERBAIKAN TIMEZONE
+        // PERBAIKAN TIMEZONE & NULL start_time
         $now = Carbon::now(config('app.timezone'));
-        $startTime = Carbon::parse($exam->start_time)->timezone(config('app.timezone'));
+        $startTime = $exam->start_time ? Carbon::parse($exam->start_time)->timezone(config('app.timezone')) : null;
         $endTime = $exam->end_time ? Carbon::parse($exam->end_time)->timezone(config('app.timezone')) : null;
 
-        if ($now->lessThan($startTime)) {
+        if ($startTime && $now->lessThan($startTime)) {
             return redirect()->route('student.exam.index')->with('error', 'Akses Ditolak: Waktu ujian belum dimulai.');
         }
         if ($endTime && $now->greaterThan($endTime)) {

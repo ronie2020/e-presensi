@@ -87,15 +87,23 @@ class CbtMonitoringController extends Controller
     }
 
     /**
-     * Reset Status Ujian Siswa (Hapus Sesi)
+     * Reset Status Ujian Siswa (Hapus Sesi & Data Terkait Secara Aman)
      */
     public function resetExam($exam_id, $student_id)
     {
-        DB::table('cbt_student_exams')
-            ->where('cbt_exam_id', $exam_id)
-            ->where('student_id', $student_id)
-            ->delete(); 
-            
+        DB::transaction(function () use ($exam_id, $student_id) {
+            $sessionIds = DB::table('cbt_student_exams')
+                ->where('cbt_exam_id', $exam_id)
+                ->where('student_id', $student_id)
+                ->pluck('id');
+
+            if ($sessionIds->isNotEmpty()) {
+                DB::table('cbt_student_answers')->whereIn('cbt_student_exam_id', $sessionIds)->delete();
+                DB::table('cbt_exam_photos')->whereIn('cbt_student_exam_id', $sessionIds)->delete();
+                DB::table('cbt_student_exams')->whereIn('id', $sessionIds)->delete();
+            }
+        });
+
         return back()->with('success', 'Status ujian siswa berhasil di-reset.');
     }
 
@@ -115,11 +123,17 @@ class CbtMonitoringController extends Controller
             DB::table('cbt_exam_photos')->where('cbt_student_exam_id', $session->id)->delete();
 
             $updateData = [
-                'status' => 'ongoing',       
-                'total_score' => null,       
-                'created_at' => now(),       
+                'status' => 'ongoing',
+                'total_score' => null,
+                'violation_count' => 0,
+                'finished_at' => null,
+                'created_at' => now(),
                 'updated_at' => now(),
             ];
+
+            if (\Illuminate\Support\Facades\Schema::hasColumn('cbt_student_exams', 'extra_time_minutes')) {
+                $updateData['extra_time_minutes'] = 0;
+            }
 
             $attempt = 2; 
             if (\Illuminate\Support\Facades\Schema::hasColumn('cbt_student_exams', 'attempt_count')) {

@@ -786,11 +786,17 @@
                         this.answers = { ...data.answers, ...this.answers }; 
                         this.markedQuestions = data.marked || {}; 
                         if(data.unsaved) data.unsaved.forEach(id => this.unsavedQuestions.add(id)); 
-                        if(data.violationCount !== undefined) this.violationCount = Math.max(this.violationCount, data.violationCount);
+                        // Gunakan violationCount dari server sebagai acuan agar siswa yang sudah di-reset/retake tidak langsung keluar lagi
+                        const serverViolations = Number(window.examData.violationCount || 0);
+                        if (serverViolations > 0 && data.violationCount !== undefined) {
+                            this.violationCount = Math.max(serverViolations, data.violationCount);
+                        } else {
+                            this.violationCount = serverViolations;
+                        }
                         this.updateProgress();
                     }
-                    if (window.examData.violationCount) {
-                        this.violationCount = Math.max(this.violationCount, window.examData.violationCount);
+                    if (window.examData.violationCount !== undefined) {
+                        this.violationCount = Math.max(this.violationCount, Number(window.examData.violationCount || 0));
                     }
                 },
 
