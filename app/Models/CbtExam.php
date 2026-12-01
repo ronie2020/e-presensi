@@ -17,6 +17,7 @@ class CbtExam extends Model
         'start_time' => 'datetime',
         'end_time' => 'datetime',
         'is_active' => 'boolean',
+        'show_score' => 'boolean',
         'randomize_questions' => 'boolean', 
         'randomize_options' => 'boolean',   
     ];

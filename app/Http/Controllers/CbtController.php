@@ -39,6 +39,29 @@ class CbtController extends Controller
         ]);
     }
 
+    // --- 1B. QUICK TOGGLE VISIBILITAS NILAI KE SISWA (PORTAL) ---
+    public function toggleScoreVisibility(Request $request, $id)
+    {
+        $exam = CbtExam::findOrFail($id);
+        $exam->update([
+            'show_score' => !$exam->show_score,
+        ]);
+
+        $msg = $exam->show_score
+            ? 'Nilai ujian sekarang DITAMPILKAN ke siswa di Portal.'
+            : 'Nilai ujian sekarang DISEMBUNYIKAN dari siswa di Portal.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'show_score' => (bool) $exam->show_score,
+                'message' => $msg,
+            ]);
+        }
+
+        return back()->with('success', $msg);
+    }
+
     // --- 5. FITUR DUPLIKASI UJIAN ---
     public function cloneExam($id)
     {
@@ -120,6 +143,7 @@ class CbtController extends Controller
             'passing_grade' => $request->exam_type === 'google_form' ? 0 : ($request->passing_grade ?? 0),
             'token' => $request->filled('token') ? strtoupper($request->token) : strtoupper(Str::random(5)),
             'is_active' => $request->has('is_active'),
+            'show_score' => $request->has('show_score'),
             'randomize_questions' => $request->exam_type === 'google_form' ? false : $request->has('randomize_questions'),
             'randomize_options' => $request->exam_type === 'google_form' ? false : $request->has('randomize_options'),
         ];
@@ -167,6 +191,7 @@ class CbtController extends Controller
             'question_limit' => $request->exam_type === 'google_form' ? 0 : ($request->question_limit ?? 0),
             'passing_grade' => $request->exam_type === 'google_form' ? 0 : ($request->passing_grade ?? 0),
             'is_active' => $request->has('is_active'),
+            'show_score' => $request->has('show_score'),
             'randomize_questions' => $request->exam_type === 'google_form' ? false : $request->has('randomize_questions'),
             'randomize_options' => $request->exam_type === 'google_form' ? false : $request->has('randomize_options'),
         ];

@@ -47,6 +47,17 @@
                     @if(!isset($exam->exam_type) || $exam->exam_type !== 'google_form')
                     <div class="flex flex-wrap gap-3">
                         
+                        {{-- Tombol Toggle Tampilkan/Sembunyikan Nilai ke Siswa --}}
+                        <form action="{{ route('cbt.toggle_score', $exam->id) }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit"
+                                    class="group px-5 py-3 {{ $exam->show_score ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-amber-500/30' : 'bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border-indigo-500/30' }} font-bold rounded-2xl transition flex items-center gap-2 border backdrop-blur-md shadow-sm"
+                                    title="{{ $exam->show_score ? 'Klik untuk menyembunyikan nilai dari Portal Siswa' : 'Klik untuk merilis/menampilkan nilai ke Portal Siswa' }}">
+                                <i class="ph-bold {{ $exam->show_score ? 'ph-eye-slash text-amber-400' : 'ph-eye text-indigo-400' }} text-xl"></i>
+                                <span class="hidden sm:inline">{{ $exam->show_score ? 'Sembunyikan Nilai' : 'Tampilkan Nilai' }}</span>
+                            </button>
+                        </form>
+
                         {{-- Tombol Analisis Butir Soal --}}
                         <a href="{{ route('cbt.analysis', $exam->id) }}" class="group px-5 py-3 bg-white/5 hover:bg-white/10 text-sky-400 font-bold rounded-2xl transition flex items-center gap-2 border border-white/10 backdrop-blur-md shadow-sm">
                             <i class="ph-duotone ph-chart-pie-slice text-xl text-[#56bbf1]"></i>
@@ -108,6 +119,26 @@
                     <h3 class="text-xl">{{ $exam->title }} - {{ $exam->subject_name }}</h3>
                     <p>Kelas: {{ $exam->class_level }} | Tanggal Cetak: {{ date('d-m-Y') }}</p>
                 </div>
+
+                {{-- INDIKATOR ESSAY BELUM DIKOREKSI --}}
+                @if(($ungradedEssayCount ?? 0) > 0)
+                    <div class="bg-amber-500/15 border border-amber-500/30 text-amber-200 px-5 py-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg backdrop-blur-md print:hidden">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-warning-circle text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm text-amber-300">Ada {{ $ungradedEssayCount }} jawaban Essay belum dikoreksi</p>
+                                <p class="text-xs text-amber-200/80">Selesaikan koreksi Essay melalui tombol <strong>Detail</strong> per siswa sebelum merilis nilai ke Portal Siswa.</p>
+                            </div>
+                        </div>
+                        @if($exam->show_score)
+                            <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-[11px] font-bold text-amber-300 shrink-0">Saat ini: Nilai Terbuka</span>
+                        @else
+                            <span class="px-3 py-1 rounded-full bg-slate-900/70 border border-white/10 text-[11px] font-bold text-slate-300 shrink-0">Saat ini: Nilai Tersembunyi</span>
+                        @endif
+                    </div>
+                @endif
 
                 {{-- STATISTIK CARDS --}}
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 print:grid-cols-4 print:gap-2">

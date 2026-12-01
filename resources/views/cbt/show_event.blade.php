@@ -180,10 +180,20 @@
                                     <i class="ph-bold ph-desktop text-lg mr-2"></i> Monitor
                                 </a>
 
-                                <!-- Baris 2: Rekap -->
-                                <a href="{{ route('cbt.recap', $exam->id) }}" class="col-span-2 flex items-center justify-center p-2.5 bg-gradient-to-r from-sky-400 to-[#0d52a1] text-white rounded-xl text-xs font-bold hover:from-sky-300 hover:to-sky-700 transition-all shadow-lg shadow-sky-500/20 active:scale-95">
-                                    <i class="ph-bold ph-chart-bar text-lg mr-2"></i> Rekapitulasi Nilai
+                                <!-- Baris 2: Rekap & Toggle Nilai -->
+                                <a href="{{ route('cbt.recap', $exam->id) }}" class="col-span-1 flex items-center justify-center p-2.5 bg-gradient-to-r from-sky-400 to-[#0d52a1] text-white rounded-xl text-xs font-bold hover:from-sky-300 hover:to-sky-700 transition-all shadow-lg shadow-sky-500/20 active:scale-95">
+                                    <i class="ph-bold ph-chart-bar text-lg mr-1.5"></i> Rekap
                                 </a>
+                                <button type="button"
+                                        id="score-btn-{{ $exam->id }}"
+                                        data-url="{{ route('cbt.toggle_score', $exam->id) }}"
+                                        data-id="{{ $exam->id }}"
+                                        onclick="toggleScore(this)"
+                                        class="col-span-1 flex items-center justify-center p-2.5 rounded-xl text-xs font-bold border transition-all active:scale-95 {{ $exam->show_score ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25' }}"
+                                        title="{{ $exam->show_score ? 'Nilai tampil di Portal Siswa (klik untuk sembunyikan)' : 'Nilai tersembunyi di Portal Siswa (klik untuk tampilkan)' }}">
+                                    <i class="ph-bold {{ $exam->show_score ? 'ph-eye' : 'ph-eye-slash' }} text-base mr-1.5"></i>
+                                    <span>{{ $exam->show_score ? 'Nilai Tampil' : 'Nilai Hidden' }}</span>
+                                </button>
 
                                 <!-- Baris 3: SEB & Edit -->
                                 <a href="{{ route('cbt.download_seb', $exam->id) }}" class="col-span-1 flex items-center justify-center p-2.5 bg-slate-900 border border-white/10 text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-800 hover:text-white hover:border-sky-400/50 transition-all">
@@ -277,6 +287,31 @@
                 element.checked = !isChecked;
                 console.error('Error:', error);
             });
+        }
+
+        function toggleScore(button) {
+            const url = button.getAttribute('data-url');
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            }).then(res => res.json()).then(data => {
+                if (data.success) {
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: data.message, showConfirmButton: false, timer: 2500, background: '#0f172a', color: '#f8fafc', customClass: { popup: 'rounded-xl border border-white/10' }});
+                    if (data.show_score) {
+                        button.className = 'col-span-1 flex items-center justify-center p-2.5 rounded-xl text-xs font-bold border transition-all active:scale-95 bg-emerald-500/20 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/30';
+                        button.innerHTML = '<i class="ph-bold ph-eye text-base mr-1.5"></i><span>Nilai Tampil</span>';
+                        button.title = 'Nilai tampil di Portal Siswa (klik untuk sembunyikan)';
+                    } else {
+                        button.className = 'col-span-1 flex items-center justify-center p-2.5 rounded-xl text-xs font-bold border transition-all active:scale-95 bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25';
+                        button.innerHTML = '<i class="ph-bold ph-eye-slash text-base mr-1.5"></i><span>Nilai Hidden</span>';
+                        button.title = 'Nilai tersembunyi di Portal Siswa (klik untuk tampilkan)';
+                    }
+                }
+            }).catch(error => console.error('Error:', error));
         }
         
         function copyToken(token) {

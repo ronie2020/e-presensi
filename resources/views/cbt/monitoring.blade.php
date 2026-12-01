@@ -104,6 +104,20 @@
                     return classes.sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
                 },
 
+                get filteredStats() {
+                    const list = this.students.filter(s => {
+                        if (this.selectedLevel && s.level !== this.selectedLevel) return false;
+                        if (this.selectedClass && s.class !== this.selectedClass) return false;
+                        return true;
+                    });
+                    return {
+                        total: list.length,
+                        working: list.filter(s => s.status === 'Sedang Mengerjakan').length,
+                        finished: list.filter(s => s.status === 'Selesai').length,
+                        not_started: list.filter(s => s.status === 'Belum Mengerjakan').length,
+                    };
+                },
+
                 get filteredStudents() {
                     const q = this.search.trim().toLowerCase();
                     const filtered = this.students.filter(s => {
@@ -398,13 +412,13 @@
                 },
 
                 confirmForceSubmitAll() {
-                    if (this.stats.working === 0) {
+                    if (this.filteredStats.working === 0) {
                         Swal.fire({
                             toast: true,
                             position: 'top-end',
                             icon: 'info',
                             title: 'Tidak Ada Siswa Aktif',
-                            text: 'Semua siswa telah selesai atau belum login.',
+                            text: 'Semua siswa pada filter ini telah selesai atau belum login.',
                             showConfirmButton: false,
                             timer: 2500,
                             customClass: { popup: 'rounded-2xl border border-white/10 bg-slate-900 text-white' }
@@ -412,9 +426,13 @@
                         return;
                     }
 
+                    const scopeLabel = this.selectedClass
+                        ? `di Kelas ${this.selectedClass}`
+                        : (this.selectedLevel ? `di Tingkat ${this.selectedLevel}` : '');
+
                     Swal.fire({
                         title: 'Selesaikan Semua Siswa?',
-                        html: `Apakah Anda yakin ingin mengumpulkan ujian untuk <b>${this.stats.working} siswa</b> yang masih berstatus proses? Tindakan ini tidak dapat dibatalkan.`,
+                        html: `Apakah Anda yakin ingin mengumpulkan ujian untuk <b>${this.filteredStats.working} siswa</b> ${scopeLabel} yang masih berstatus proses? Tindakan ini tidak dapat dibatalkan.`,
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonColor: '#e11d48',
@@ -426,7 +444,7 @@
                         customClass: { popup: 'rounded-[2rem] border border-white/10 shadow-2xl' }
                     }).then((result) => {
                         if (result.isConfirmed) {
-                            Swal.fire({ title: 'Mengumpulkan semua lembar jawaban...', allowOutsideClick: false, didOpen: () => Swal.showLoading(), background: '#0f172a', color: '#f8fafc' });
+                            Swal.fire({ title: 'Mengumpulkan lembar jawaban...', allowOutsideClick: false, didOpen: () => Swal.showLoading(), background: '#0f172a', color: '#f8fafc' });
 
                             fetch(this.urls.forceSubmitAll, {
                                 method: 'POST',
@@ -434,7 +452,11 @@
                                     'Content-Type': 'application/json',
                                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
                                     'Accept': 'application/json'
-                                }
+                                },
+                                body: JSON.stringify({
+                                    class_name: this.selectedClass || '',
+                                    level: this.selectedLevel || ''
+                                })
                             })
                             .then(res => res.json())
                             .then(data => {
@@ -527,19 +549,19 @@
                         
                         <div class="flex flex-wrap items-center gap-3">
                             <div class="bg-white/5 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/10 text-center min-w-[90px] shadow-sm">
-                                <h4 class="text-2xl font-black text-sky-400 leading-none" x-text="stats.working">{{ $stats['working'] }}</h4>
+                                <h4 class="text-2xl font-black text-sky-400 leading-none" x-text="filteredStats.working">{{ $stats['working'] }}</h4>
                                 <p class="text-[9px] uppercase font-black text-slate-400 mt-1">Proses</p>
                             </div>
                             <div class="bg-emerald-500/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-emerald-500/20 text-center min-w-[90px] shadow-sm">
-                                <h4 class="text-2xl font-black text-emerald-400 leading-none" x-text="stats.finished">{{ $stats['finished'] }}</h4>
+                                <h4 class="text-2xl font-black text-emerald-400 leading-none" x-text="filteredStats.finished">{{ $stats['finished'] }}</h4>
                                 <p class="text-[9px] uppercase font-black text-emerald-300/70 mt-1">Selesai</p>
                             </div>
                             <button type="button" @click="confirmForceSubmitAll()"
-                                    :disabled="stats.working === 0"
+                                    :disabled="filteredStats.working === 0"
                                     class="px-4 py-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 font-bold text-xs flex items-center gap-2 transition disabled:opacity-30 disabled:cursor-not-allowed shadow-sm backdrop-blur-md active:scale-95"
                                     title="Paksa Kumpulkan Jawaban Semua Siswa yang Masih Mengerjakan">
                                 <i class="ph-bold ph-stop-circle text-lg text-rose-400"></i>
-                                <span>Kumpulkan Semua (<span x-text="stats.working"></span>)</span>
+                                <span>Kumpulkan Semua (<span x-text="filteredStats.working"></span>)</span>
                             </button>
                         </div>
                     </div>

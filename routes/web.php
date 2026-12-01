@@ -583,6 +583,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/exam/{exam}', [CbtController::class, 'update'])->name('update');
         Route::delete('/exam/{exam}', [CbtController::class, 'destroy'])->name('destroy');
         Route::post('/exams/{id}/toggle-status', [CbtController::class, 'toggleStatus'])->name('toggle_status');
+        Route::post('/exams/{id}/toggle-score', [CbtController::class, 'toggleScoreVisibility'])->name('toggle_score');
         Route::post('/exams/{id}/clone', [CbtController::class, 'cloneExam'])->name('clone');
 
         // --- 3. KARTU & HASIL GLOBAL ---

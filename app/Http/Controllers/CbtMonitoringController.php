@@ -312,10 +312,24 @@ class CbtMonitoringController extends Controller
     public function forceSubmitAll(Request $request, $exam_id)
     {
         $exam = CbtExam::findOrFail($exam_id);
-        $sessions = DB::table('cbt_student_exams')
+        $className = trim((string) $request->input('class_name', ''));
+        $level = trim((string) $request->input('level', ''));
+
+        $query = DB::table('cbt_student_exams')
             ->where('cbt_exam_id', $exam_id)
-            ->where('status', '!=', 'finished')
-            ->get();
+            ->where('status', '!=', 'finished');
+
+        if ($className !== '' || $level !== '') {
+            $studentIdsQuery = Student::query();
+            if ($className !== '') {
+                $studentIdsQuery->whereHas('schoolClass', fn ($q) => $q->where('name', $className));
+            } elseif ($level !== '') {
+                $studentIdsQuery->whereHas('schoolClass', fn ($q) => $q->where('name', 'like', $level . '%'));
+            }
+            $query->whereIn('student_id', $studentIdsQuery->pluck('id'));
+        }
+
+        $sessions = $query->get();
 
         if ($sessions->isEmpty()) {
             if ($request->wantsJson()) {

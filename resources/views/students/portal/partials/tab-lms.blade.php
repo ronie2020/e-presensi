@@ -106,10 +106,17 @@
                             <span class="text-[10px] text-slate-400 font-mono">{{ $res->finished_at ? date('d M Y, H:i', strtotime($res->finished_at)) : '-' }}</span>
                         </div>
                         <div class="text-right shrink-0">
-                            <span class="text-xs font-bold text-slate-400 block mb-0.5">Nilai Akhir</span>
-                            <span class="text-2xl font-black {{ ($res->total_score >= ($res->exam->passing_grade ?? 75)) ? 'text-emerald-600' : 'text-rose-600' }}">
-                                {{ number_format($res->total_score, 1) }}
-                            </span>
+                            @if($res->exam->show_score ?? false)
+                                <span class="text-xs font-bold text-slate-400 block mb-0.5">Nilai Akhir</span>
+                                <span class="text-2xl font-black {{ ($res->total_score >= ($res->exam->passing_grade ?? 75)) ? 'text-emerald-600' : 'text-rose-600' }}">
+                                    {{ number_format($res->total_score, 1) }}
+                                </span>
+                            @else
+                                <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Status Ujian</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold">
+                                    <i class="ph-bold ph-lock-key"></i> Menunggu Rilis Guru
+                                </span>
+                            @endif
                         </div>
                     </div>
                 @endforeach

@@ -67,6 +67,16 @@ class CbtAnalysisController extends Controller
             'passed_count' => $results->where('total_score', '>=', $exam->passing_grade)->count(),
         ];
 
+        $sessionIds = $results->pluck('session_id')->filter()->values();
+        $ungradedEssayCount = $sessionIds->isNotEmpty()
+            ? DB::table('cbt_student_answers')
+                ->join('cbt_questions', 'cbt_student_answers.cbt_question_id', '=', 'cbt_questions.id')
+                ->whereIn('cbt_student_answers.cbt_student_exam_id', $sessionIds)
+                ->where('cbt_questions.question_type', 'essay')
+                ->whereNull('cbt_student_answers.score')
+                ->count()
+            : 0;
+
         return view('cbt.recap', compact(
             'exam',
             'results',
@@ -75,7 +85,8 @@ class CbtAnalysisController extends Controller
             'availableClasses',
             'selectedLevel',
             'selectedClassId',
-            'selectedSort'
+            'selectedSort',
+            'ungradedEssayCount'
         ));
     }
 

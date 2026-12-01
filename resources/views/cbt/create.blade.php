@@ -281,6 +281,18 @@
                                                 <p class="text-xs text-slate-400 font-medium leading-relaxed mt-0.5">Posisi opsi akan diacak (Hanya berlaku untuk Pilihan Ganda).</p>
                                             </div>
                                         </label>
+
+                                        <!-- Tampilkan Nilai ke Siswa -->
+                                        <label class="sm:col-span-2 flex items-start gap-4 p-4 bg-slate-900/80 rounded-[1.5rem] border border-white/10 cursor-pointer hover:border-sky-400/50 transition-colors group">
+                                            <div class="relative flex items-center mt-1">
+                                                <input type="checkbox" name="show_score" value="1" {{ old('show_score') ? 'checked' : '' }} class="peer sr-only">
+                                                <div class="w-10 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500 border border-white/10"></div>
+                                            </div>
+                                            <div>
+                                                <p class="font-bold text-white text-sm group-hover:text-sky-400 transition-colors">Tampilkan Nilai ke Siswa (Portal)</p>
+                                                <p class="text-xs text-slate-400 font-medium leading-relaxed mt-0.5">Jika nonaktif (bawaan), siswa hanya melihat status "Ujian Selesai • Menunggu Rilis Guru" sampai Anda merilis nilainya.</p>
+                                            </div>
+                                        </label>
                                     </div>
                                 </div>
                             </div>

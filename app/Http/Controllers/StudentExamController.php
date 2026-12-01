@@ -178,18 +178,24 @@ class StudentExamController extends Controller
             }
         }
 
-        CbtStudentExam::updateOrInsert(
-            [
-                'student_id' => $this->getStudentId(),
-                'cbt_exam_id' => $exam->id,
-            ],
-            [
-                'created_at' => now(),
-                'status' => 'ongoing',
-                'user_agent' => $request->userAgent(),
-                'ip_address' => $request->ip()
-            ]
-        );
+        $existingSession = CbtStudentExam::where('student_id', $this->getStudentId())
+            ->where('cbt_exam_id', $exam->id)
+            ->first();
+
+        if ($existingSession) {
+            if ($existingSession->status === 'finished') {
+                return redirect()->route('student.exam.index')->with('error', 'Anda sudah menyelesaikan ujian ini.');
+            }
+            return redirect()->route('student.exam.run', $exam->id);
+        }
+
+        CbtStudentExam::create([
+            'student_id' => $this->getStudentId(),
+            'cbt_exam_id' => $exam->id,
+            'status' => 'ongoing',
+            'user_agent' => $request->userAgent(),
+            'ip_address' => $request->ip(),
+        ]);
 
         return redirect()->route('student.exam.run', $exam->id);
     }
@@ -364,7 +370,7 @@ class StudentExamController extends Controller
             $exam = CbtExam::find($exam_id);
             
             // --- LOGIKA 75% WAKTU DINAMIS (Bypass jika forced/pelanggaran) ---
-            if (!$request->has('forced')) {
+            if (!$request->boolean('forced')) {
                 // PERBAIKAN TIMEZONE
                 $now = Carbon::now(config('app.timezone'));
                 $startTime = Carbon::parse($session->created_at)->timezone(config('app.timezone'));
