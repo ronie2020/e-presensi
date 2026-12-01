@@ -91,6 +91,12 @@ class CbtScoringService
                 ? (float) $opts['points_per_answer']
                 : ($weight / $totalKeys);
 
+            // Pastikan jumlah pilihan yang dinilai tidak melebihi batas maksimal (jumlah kunci)
+            $studentDec = array_values(array_unique(array_map('strval', $studentDec)));
+            if (count($studentDec) > $totalKeys) {
+                $studentDec = array_slice($studentDec, 0, $totalKeys);
+            }
+
             $correctSelected = count(array_intersect($studentDec, $correctDec));
             $wrongSelected = count(array_diff($studentDec, $correctDec));
 

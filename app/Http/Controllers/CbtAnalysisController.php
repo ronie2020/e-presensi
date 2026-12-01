@@ -223,60 +223,8 @@ class CbtAnalysisController extends Controller
             ->get()
             ->groupBy('cbt_question_id'); 
             
-        $tagAnalysis = []; 
-            
-        $analysis = $exam->questions->map(function($q) use ($allAnswers, $totalStudents, &$tagAnalysis) {
-            $answers = $allAnswers->get($q->id);
-            $stats = [
-                'id' => $q->id,
-                'type' => $q->question_type ?? 'choice', 
-                'text' => strip_tags($q->question_text), 
-                'correct_key' => $q->correct_answer,
-                'tags' => $q->tags, 
-                'correct_count' => 0,
-                'wrong_count' => 0,
-                'options' => ['A'=>0, 'B'=>0, 'C'=>0, 'D'=>0, 'E'=>0]
-            ];
-            
-            if ($answers) {
-                foreach($answers as $ans) {
-                    if($stats['type'] === 'choice' || ($stats['type'] === 'true_false' && is_string($ans->answer) && strlen($ans->answer) === 1)) {
-                        $val = strtoupper($ans->answer);
-                        if(isset($stats['options'][$val])) $stats['options'][$val]++;
-                    }
-
-                    $isCorrect = false;
-                    if(isset($ans->score) && $ans->score > 0) $isCorrect = true;
-                    elseif(strcasecmp($ans->answer, $q->correct_answer) == 0) $isCorrect = true;
-
-                    if($isCorrect) $stats['correct_count']++;
-                    else $stats['wrong_count']++;
-                }
-            }
-
-            if (!empty($q->tags)) {
-                $tags = array_map('trim', explode(',', $q->tags));
-                foreach ($tags as $tag) {
-                    if (!isset($tagAnalysis[$tag])) {
-                        $tagAnalysis[$tag] = ['correct' => 0, 'total' => 0];
-                    }
-                    $tagAnalysis[$tag]['correct'] += $stats['correct_count'];
-                    $tagAnalysis[$tag]['total'] += $totalStudents;
-                }
-            }
-            
-            $p = $totalStudents > 0 ? ($stats['correct_count'] / $totalStudents) : 0;
-            $difficulty = 'Sedang';
-            $badgeColor = 'bg-blue-100 text-blue-700';
-            if ($p > 0.70) { $difficulty = 'Mudah'; $badgeColor = 'bg-emerald-100 text-emerald-700'; }
-            elseif ($p < 0.30) { $difficulty = 'Sukar'; $badgeColor = 'bg-rose-100 text-rose-700'; }
-            
-            $stats['difficulty_label'] = $difficulty;
-            $stats['difficulty_badge'] = $badgeColor;
-            $stats['difficulty_index'] = round($p * 100); 
-            
-            return (object) $stats;
-        });
+        $tagAnalysis = [];
+        $analysis = $this->buildQuestionAnalysis($exam, $allAnswers, $totalStudents, $tagAnalysis);
         
         return view('cbt.analysis', compact('exam', 'analysis', 'totalStudents', 'tagAnalysis'));
     }
@@ -298,48 +246,92 @@ class CbtAnalysisController extends Controller
             ->get()
             ->groupBy('cbt_question_id'); 
             
-        $analysis = $exam->questions->map(function($q) use ($allAnswers, $totalStudents) {
+        $tagAnalysis = [];
+        $analysis = $this->buildQuestionAnalysis($exam, $allAnswers, $totalStudents, $tagAnalysis);
+
+        return view('cbt.analysis_pdf', compact('exam', 'analysis', 'totalStudents'));
+    }
+
+    private function buildQuestionAnalysis($exam, $allAnswers, int $totalStudents, array &$tagAnalysis)
+    {
+        $scoringService = app(\App\Services\CbtScoringService::class);
+
+        return $exam->questions->map(function ($q) use ($allAnswers, $totalStudents, &$tagAnalysis, $scoringService) {
             $answers = $allAnswers->get($q->id);
+            $type = $q->question_type ?? 'choice';
             $stats = [
                 'id' => $q->id,
-                'type' => $q->question_type ?? 'choice', 
-                'text' => strip_tags($q->question_text), 
+                'type' => $type,
+                'text' => strip_tags($q->question_text),
                 'correct_key' => $q->correct_answer,
+                'tags' => $q->tags,
                 'correct_count' => 0,
                 'wrong_count' => 0,
-                'options' => ['A'=>0, 'B'=>0, 'C'=>0, 'D'=>0, 'E'=>0]
+                'options' => ['A' => 0, 'B' => 0, 'C' => 0, 'D' => 0, 'E' => 0],
             ];
-            
+
             if ($answers) {
-                foreach($answers as $ans) {
-                    if($stats['type'] === 'choice' || ($stats['type'] === 'true_false' && is_string($ans->answer) && strlen($ans->answer) === 1)) {
+                foreach ($answers as $ans) {
+                    if ($type === 'choice' || ($type === 'true_false' && is_string($ans->answer) && strlen($ans->answer) === 1)) {
                         $val = strtoupper($ans->answer);
-                        if(isset($stats['options'][$val])) $stats['options'][$val]++;
+                        if (isset($stats['options'][$val])) {
+                            $stats['options'][$val]++;
+                        }
+                    } elseif (in_array($type, ['complex', 'multiple_choice', 'multiple_select'], true)) {
+                        $decodedAns = is_string($ans->answer) ? json_decode($ans->answer, true) : $ans->answer;
+                        if (is_array($decodedAns)) {
+                            foreach ($decodedAns as $optVal) {
+                                $val = strtoupper(trim((string) $optVal));
+                                if (isset($stats['options'][$val])) {
+                                    $stats['options'][$val]++;
+                                }
+                            }
+                        }
                     }
 
-                    $isCorrect = false;
-                    if(isset($ans->score) && $ans->score > 0) $isCorrect = true;
-                    elseif(strcasecmp($ans->answer, $q->correct_answer) == 0) $isCorrect = true;
+                    if (isset($ans->score) && !is_null($ans->score)) {
+                        $isCorrect = (float) $ans->score > 0;
+                    } else {
+                        $scored = $scoringService->scoreQuestion($q, $ans->answer);
+                        $isCorrect = $scored['is_correct'] || ($scored['score'] > 0);
+                    }
 
-                    if($isCorrect) $stats['correct_count']++;
-                    else $stats['wrong_count']++;
+                    if ($isCorrect) {
+                        $stats['correct_count']++;
+                    } else {
+                        $stats['wrong_count']++;
+                    }
                 }
             }
-            
+
+            if (!empty($q->tags)) {
+                $tags = array_map('trim', explode(',', $q->tags));
+                foreach ($tags as $tag) {
+                    if (!isset($tagAnalysis[$tag])) {
+                        $tagAnalysis[$tag] = ['correct' => 0, 'total' => 0];
+                    }
+                    $tagAnalysis[$tag]['correct'] += $stats['correct_count'];
+                    $tagAnalysis[$tag]['total'] += $totalStudents;
+                }
+            }
+
             $p = $totalStudents > 0 ? ($stats['correct_count'] / $totalStudents) : 0;
             $difficulty = 'Sedang';
             $badgeColor = 'bg-blue-100 text-blue-700';
-            if ($p > 0.70) { $difficulty = 'Mudah'; $badgeColor = 'bg-emerald-100 text-emerald-700'; }
-            elseif ($p < 0.30) { $difficulty = 'Sukar'; $badgeColor = 'bg-rose-100 text-rose-700'; }
-            
+            if ($p > 0.70) {
+                $difficulty = 'Mudah';
+                $badgeColor = 'bg-emerald-100 text-emerald-700';
+            } elseif ($p < 0.30) {
+                $difficulty = 'Sukar';
+                $badgeColor = 'bg-rose-100 text-rose-700';
+            }
+
             $stats['difficulty_label'] = $difficulty;
             $stats['difficulty_badge'] = $badgeColor;
-            $stats['difficulty_index'] = round($p * 100); 
-            
+            $stats['difficulty_index'] = round($p * 100);
+
             return (object) $stats;
         });
-        
-        return view('cbt.analysis_pdf', compact('exam', 'analysis', 'totalStudents'));
     }
 
     /**

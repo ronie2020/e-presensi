@@ -136,9 +136,22 @@
                                     {{-- Kolom Tipe & Kunci --}}
                                     <td class="px-6 py-4 text-center">
                                         @if(in_array($item->type, ['choice', 'true_false']))
-                                            <span class="inline-block mb-1 text-[9px] font-bold text-slate-400 uppercase">PG / B-S</span><br>
-                                            <span class="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-900/80 text-[#2c3f61] dark:text-white font-black flex items-center justify-center mx-auto border border-slate-200 dark:border-white/15 print:bg-transparent print:border-black">
-                                                {{ $item->correct_key }}
+                                            <span class="inline-block mb-1 text-[9px] font-bold text-slate-400 uppercase">{{ $item->type == 'true_false' ? 'B-S' : 'PG' }}</span><br>
+                                            @php
+                                                $decodedKey = is_string($item->correct_key) ? json_decode($item->correct_key, true) : $item->correct_key;
+                                                $displayKey = is_array($decodedKey) ? implode(', ', $decodedKey) : $item->correct_key;
+                                            @endphp
+                                            <span class="min-w-[2rem] px-2 h-8 rounded-lg bg-slate-50 dark:bg-slate-900/80 text-[#2c3f61] dark:text-white font-black inline-flex items-center justify-center mx-auto border border-slate-200 dark:border-white/15 print:bg-transparent print:border-black text-xs">
+                                                {{ $displayKey ?: '-' }}
+                                            </span>
+                                        @elseif(in_array($item->type, ['complex', 'multiple_choice', 'multiple_select']))
+                                            @php
+                                                $complexKeyArr = is_string($item->correct_key) ? json_decode($item->correct_key, true) : $item->correct_key;
+                                                if (!is_array($complexKeyArr)) $complexKeyArr = !empty($item->correct_key) ? [trim((string)$item->correct_key)] : [];
+                                            @endphp
+                                            <span class="inline-block mb-1 text-[9px] font-bold text-purple-500 dark:text-purple-400 uppercase">PG KOMPLEKS</span><br>
+                                            <span class="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 font-black inline-flex items-center justify-center mx-auto border border-purple-200 dark:border-purple-500/30 text-xs">
+                                                {{ implode(', ', $complexKeyArr) ?: '-' }}
                                             </span>
                                         @elseif($item->type == 'essay')
                                             <span class="inline-block mb-1 text-[9px] font-bold text-[#56bbf1] uppercase">ESSAI</span><br>
@@ -169,15 +182,21 @@
 
                                     {{-- Distribusi Jawaban --}}
                                     <td class="px-6 py-4">
-                                        {{-- Jika PG / B-S Tampilkan Grafik Batang --}}
-                                        @if(in_array($item->type, ['choice', 'true_false']))
+                                        {{-- Jika PG / B-S / PG Kompleks Tampilkan Grafik Batang --}}
+                                        @if(in_array($item->type, ['choice', 'true_false', 'complex', 'multiple_choice', 'multiple_select']))
+                                            @php
+                                                $keyList = is_string($item->correct_key) ? json_decode($item->correct_key, true) : $item->correct_key;
+                                                if (!is_array($keyList)) {
+                                                    $keyList = !empty($item->correct_key) ? [trim((string) $item->correct_key)] : [];
+                                                }
+                                            @endphp
                                             <div class="flex items-end gap-2 h-16 w-full pb-1 border-b border-slate-200 dark:border-white/15">
                                                 @foreach(['A','B','C','D', 'E'] as $opt)
                                                     @if(isset($item->options[$opt]) || $opt != 'E') {{-- Tampilkan E hanya jika ada datanya --}}
                                                         @php 
                                                             $count = $item->options[$opt] ?? 0;
                                                             $percent = $totalStudents > 0 ? ($count / $totalStudents) * 100 : 0;
-                                                            $isKey = $opt == $item->correct_key;
+                                                            $isKey = in_array($opt, $keyList);
                                                             $color = $isKey ? 'bg-emerald-400' : 'bg-slate-300 dark:bg-slate-600';
                                                             if(!$isKey && $percent > 20) $color = 'bg-amber-400'; // Distractor yang kuat (Kuning)
                                                         @endphp
