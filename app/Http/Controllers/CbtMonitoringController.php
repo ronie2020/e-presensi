@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use App\Models\CbtExam;
 use App\Models\Student;
 use App\Models\CbtMessage;
@@ -98,6 +99,15 @@ class CbtMonitoringController extends Controller
                 ->pluck('id');
 
             if ($sessionIds->isNotEmpty()) {
+                $photoPaths = DB::table('cbt_exam_photos')
+                    ->whereIn('cbt_student_exam_id', $sessionIds)
+                    ->pluck('photo_path')
+                    ->filter()
+                    ->toArray();
+                if (!empty($photoPaths)) {
+                    Storage::disk('public')->delete($photoPaths);
+                }
+
                 DB::table('cbt_student_answers')->whereIn('cbt_student_exam_id', $sessionIds)->delete();
                 DB::table('cbt_exam_photos')->whereIn('cbt_student_exam_id', $sessionIds)->delete();
                 DB::table('cbt_student_exams')->whereIn('id', $sessionIds)->delete();
@@ -118,7 +128,16 @@ class CbtMonitoringController extends Controller
             ->first();
 
         if ($session) {
-            // Hapus jawaban dan foto lama
+            // Hapus jawaban dan foto lama (beserta file fisik di storage)
+            $photoPaths = DB::table('cbt_exam_photos')
+                ->where('cbt_student_exam_id', $session->id)
+                ->pluck('photo_path')
+                ->filter()
+                ->toArray();
+            if (!empty($photoPaths)) {
+                Storage::disk('public')->delete($photoPaths);
+            }
+
             DB::table('cbt_student_answers')->where('cbt_student_exam_id', $session->id)->delete();
             DB::table('cbt_exam_photos')->where('cbt_student_exam_id', $session->id)->delete();
 
@@ -158,7 +177,9 @@ class CbtMonitoringController extends Controller
         $examLevel = trim((string) ($exam->class_level ?? ''));
         $isGeneralExam = $examLevel === '' || in_array(strtolower($examLevel), ['umum', 'all', 'semua', 'semua tingkat'], true);
 
-        $studentsQuery = Student::with('schoolClass')->orderBy('name');
+        $studentsQuery = Student::with('schoolClass:id,name')
+            ->select('id', 'name', 'class_id')
+            ->orderBy('name');
         if (!$isGeneralExam) {
             $levelDigits = preg_replace('/[^0-9]/', '', $examLevel);
             $studentsQuery->whereHas('schoolClass', function ($query) use ($examLevel, $levelDigits) {

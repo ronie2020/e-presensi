@@ -159,15 +159,18 @@ class StudentExamController extends Controller
     {
         $exam = CbtExam::findOrFail($exam_id);
         $student = Auth::guard('student')->user();
+        $student->loadMissing('schoolClass');
         $className = $student->schoolClass->name ?? '';
+        $schoolLevel = $student->schoolClass->level ?? null;
 
-        if (!$this->checkClassMatch($className, $exam->class_level)) {
+        if (!$this->checkClassMatch($className, $exam->class_level, $schoolLevel)) {
             return redirect()->route('student.exam.index')->with('error', 'Akses Ditolak: Anda tidak diizinkan memulai ujian ini.');
         }
 
-        // PERBAIKAN TIMEZONE
+        // PERBAIKAN TIMEZONE & NULL start_time
         $now = Carbon::now(config('app.timezone'));
-        if ($now->lessThan(Carbon::parse($exam->start_time)->timezone(config('app.timezone')))) {
+        $startTime = $exam->start_time ? Carbon::parse($exam->start_time)->timezone(config('app.timezone')) : null;
+        if ($startTime && $now->lessThan($startTime)) {
             return redirect()->route('student.exam.index')->with('error', 'Ujian belum dimulai. Silakan tunggu jadwalnya.');
         }
 
@@ -178,24 +181,31 @@ class StudentExamController extends Controller
             }
         }
 
-        $existingSession = CbtStudentExam::where('student_id', $this->getStudentId())
-            ->where('cbt_exam_id', $exam->id)
-            ->first();
+        $studentId = $this->getStudentId();
+        $alreadyFinished = DB::transaction(function () use ($studentId, $exam, $request) {
+            $existingSession = CbtStudentExam::where('student_id', $studentId)
+                ->where('cbt_exam_id', $exam->id)
+                ->lockForUpdate()
+                ->first();
 
-        if ($existingSession) {
-            if ($existingSession->status === 'finished') {
-                return redirect()->route('student.exam.index')->with('error', 'Anda sudah menyelesaikan ujian ini.');
+            if ($existingSession) {
+                return $existingSession->status === 'finished';
             }
-            return redirect()->route('student.exam.run', $exam->id);
-        }
 
-        CbtStudentExam::create([
-            'student_id' => $this->getStudentId(),
-            'cbt_exam_id' => $exam->id,
-            'status' => 'ongoing',
-            'user_agent' => $request->userAgent(),
-            'ip_address' => $request->ip(),
-        ]);
+            CbtStudentExam::create([
+                'student_id' => $studentId,
+                'cbt_exam_id' => $exam->id,
+                'status' => 'ongoing',
+                'user_agent' => $request->userAgent(),
+                'ip_address' => $request->ip(),
+            ]);
+
+            return false;
+        });
+
+        if ($alreadyFinished) {
+            return redirect()->route('student.exam.index')->with('error', 'Anda sudah menyelesaikan ujian ini.');
+        }
 
         return redirect()->route('student.exam.run', $exam->id);
     }
@@ -415,19 +425,21 @@ class StudentExamController extends Controller
             }
             if (is_array($pendingAnswers) && !empty($pendingAnswers)) {
                 $now = now();
-                foreach ($pendingAnswers as $questionId => $ansValue) {
-                    $answerToSave = is_array($ansValue) ? json_encode($ansValue) : $ansValue;
-                    CbtStudentAnswer::updateOrInsert(
-                        [
-                            'cbt_student_exam_id' => $session->id,
-                            'cbt_question_id' => $questionId,
-                        ],
-                        [
-                            'answer' => $answerToSave,
-                            'updated_at' => $now,
-                        ]
-                    );
-                }
+                DB::transaction(function () use ($pendingAnswers, $session, $now) {
+                    foreach ($pendingAnswers as $questionId => $ansValue) {
+                        $answerToSave = is_array($ansValue) ? json_encode($ansValue) : $ansValue;
+                        CbtStudentAnswer::updateOrInsert(
+                            [
+                                'cbt_student_exam_id' => $session->id,
+                                'cbt_question_id' => $questionId,
+                            ],
+                            [
+                                'answer' => $answerToSave,
+                                'updated_at' => $now,
+                            ]
+                        );
+                    }
+                });
             }
 
             return $this->finishProcess($session, $exam);
@@ -483,13 +495,22 @@ class StudentExamController extends Controller
                 'last_seen_at' => now(),
             ]);
 
-            // Ambil pesan siaran proktor (broadcast maupun direct) yang belum dibaca
+            // Ambil pesan siaran proktor (broadcast maupun direct) yang belum dibaca oleh siswa ini
+            $readBroadcastKey = "cbt_read_broadcasts_{$session->cbt_exam_id}_{$session->student_id}";
+            $readBroadcastIds = Cache::get($readBroadcastKey, []);
+
             $messages = CbtMessage::where('cbt_exam_id', $session->cbt_exam_id)
                 ->where(function($q) use ($session) {
                     $q->whereNull('student_id')
                       ->orWhere('student_id', $session->student_id);
                 })
                 ->where('is_read', false)
+                ->when(!empty($readBroadcastIds), function ($q) use ($readBroadcastIds) {
+                    $q->where(function ($sub) use ($readBroadcastIds) {
+                        $sub->whereNotNull('student_id')
+                            ->orWhereNotIn('id', $readBroadcastIds);
+                    });
+                })
                 ->orderBy('created_at', 'asc')
                 ->get();
 
@@ -506,8 +527,19 @@ class StudentExamController extends Controller
     {
         $request->validate(['message_id' => 'required']);
         $msg = CbtMessage::find($request->message_id);
-        if ($msg && $msg->student_id) {
-            $msg->update(['is_read' => true]);
+        $studentId = $this->getStudentId();
+
+        if ($msg) {
+            if ($msg->student_id) {
+                $msg->update(['is_read' => true]);
+            } elseif ($studentId) {
+                $readBroadcastKey = "cbt_read_broadcasts_{$msg->cbt_exam_id}_{$studentId}";
+                $readIds = Cache::get($readBroadcastKey, []);
+                if (!in_array($msg->id, $readIds)) {
+                    $readIds[] = $msg->id;
+                    Cache::put($readBroadcastKey, $readIds, now()->addHours(12));
+                }
+            }
         }
         return response()->json(['status' => 'success']);
     }

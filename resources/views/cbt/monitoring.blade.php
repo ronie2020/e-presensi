@@ -17,7 +17,7 @@
                 selectedClass: '',
                 selectedStatus: '',
                 sortBy: 'class_name',
-                timer: 10,
+                timer: 15,
                 isUpdating: false,
                 
                 // PERBAIKAN: Tambahkan variabel examType ke Alpine state
@@ -57,11 +57,12 @@
 
                 init() {
                     setInterval(() => {
+                        if (document.hidden) return;
                         if (this.timer > 0) {
                             this.timer--;
                         } else {
                             this.fetchStudentData();
-                            this.timer = 10;
+                            this.timer = 15;
                         }
                     }, 1000);
 

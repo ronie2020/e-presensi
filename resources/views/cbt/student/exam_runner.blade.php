@@ -595,7 +595,22 @@
                 },
 
                 handleIncomingMessages(messages) {
+                    if (!this._seenMessageIds) this._seenMessageIds = new Set();
+                    const markRead = (msgId) => {
+                        try {
+                            const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                            fetch("{{ route('student.exam.message_read') }}", {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                                body: JSON.stringify({ message_id: msgId })
+                            }).catch(() => {});
+                        } catch(e) {}
+                    };
+
                     messages.forEach(msg => {
+                        if (this._seenMessageIds.has(msg.id)) return;
+                        this._seenMessageIds.add(msg.id);
+
                         if (msg.type === 'warning' || msg.type === 'urgent') {
                             Swal.fire({
                                 icon: 'warning',
@@ -610,17 +625,7 @@
                                 confirmButtonColor: '#e11d48',
                                 allowOutsideClick: false,
                                 customClass: { popup: 'rounded-[2rem] bg-[#031d3d] text-white border border-rose-500/30 shadow-2xl' }
-                            }).then(() => {
-                                // Tandai pesan sudah dibaca
-                                try {
-                                    const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-                                    fetch("{{ route('student.exam.message_read') }}", {
-                                        method: 'POST',
-                                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
-                                        body: JSON.stringify({ message_id: msg.id })
-                                    }).catch(() => {});
-                                } catch(e) {}
-                            });
+                            }).then(() => markRead(msg.id));
                         } else {
                             Swal.fire({
                                 icon: 'info',
@@ -631,7 +636,7 @@
                                 confirmButtonText: 'Baik, Terimakasih',
                                 confirmButtonColor: '#0284c7',
                                 customClass: { popup: 'rounded-[2rem] bg-[#031d3d] text-white border border-sky-500/30 shadow-2xl' }
-                            });
+                            }).then(() => markRead(msg.id));
                         }
                     });
                 },
