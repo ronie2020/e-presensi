@@ -171,29 +171,36 @@ class CbtAnalysisController extends Controller
         $answers = DB::table('cbt_student_answers')
             ->join('cbt_questions', 'cbt_student_answers.cbt_question_id', '=', 'cbt_questions.id')
             ->where('cbt_student_answers.cbt_student_exam_id', $examSession->id)
-            ->select('cbt_questions.*', 'cbt_student_answers.answer as student_answer', 'cbt_student_answers.id as answer_id', 'cbt_student_answers.score')
+            ->select('cbt_questions.*', 'cbt_student_answers.answer as student_answer', 'cbt_student_answers.id as answer_id', 'cbt_student_answers.score', 'cbt_student_answers.is_correct')
+            ->orderBy('cbt_questions.id', 'asc')
             ->get();
 
-        $answers->transform(function ($item) {
-            $item->options = json_decode($item->options, true);
+        $scoringService = app(\App\Services\CbtScoringService::class);
+
+        $answers->transform(function ($item) use ($scoringService) {
+            $decodedOptions = is_string($item->options) ? json_decode($item->options, true) : $item->options;
+            $item->options = is_array($decodedOptions) ? $decodedOptions : [];
             $item->option_A = $item->options['A'] ?? '';
             $item->option_B = $item->options['B'] ?? '';
             $item->option_C = $item->options['C'] ?? '';
             $item->option_D = $item->options['D'] ?? '';
+            $item->option_E = $item->options['E'] ?? '';
+
+            if (!is_null($item->score)) {
+                $item->computed_score = (float) $item->score;
+                $item->computed_is_correct = (bool) $item->is_correct || ($item->computed_score > 0);
+            } else {
+                $scored = $scoringService->scoreQuestion($item, $item->student_answer);
+                $item->computed_score = $scored['score'];
+                $item->computed_is_correct = $scored['is_correct'] || ($scored['score'] > 0);
+            }
+
             return $item;
         });
 
         $stats = [
-            'correct' => $answers->filter(function($q) {
-                if($q->question_type == 'essay') return ($q->score ?? 0) > 0;
-                if($q->question_type == 'matching') return false;
-                return strcasecmp($q->student_answer, $q->correct_answer) == 0;
-            })->count(),
-            'wrong'   => $answers->filter(function($q) {
-                if($q->question_type == 'essay') return ($q->score ?? 0) <= 0;
-                if($q->question_type == 'matching') return false;
-                return strcasecmp($q->student_answer, $q->correct_answer) != 0 && !is_null($q->student_answer);
-            })->count(),
+            'correct' => $answers->filter(fn ($q) => (bool) ($q->computed_is_correct ?? false))->count(),
+            'wrong'   => $answers->filter(fn ($q) => !($q->computed_is_correct ?? false) && !is_null($q->student_answer) && $q->student_answer !== '')->count(),
         ];
 
         return view('cbt.result_detail', compact('exam', 'student', 'examSession', 'answers', 'stats'));

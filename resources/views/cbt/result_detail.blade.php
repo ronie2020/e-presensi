@@ -84,28 +84,12 @@
                 @forelse($answers as $index => $item)
                     @php
                         $qType = $item->question_type ?? 'choice';
-                        $studentAns = trim($item->student_answer ?? '');
-                        $correctAns = trim($item->correct_answer ?? '');
-                        
-                        $isSkipped = is_null($studentAns) || $studentAns === '';
-                        $isCorrect = false;
+                        $studentAns = is_string($item->student_answer) ? trim($item->student_answer) : '';
+                        $correctAns = is_string($item->correct_answer) ? trim($item->correct_answer) : '';
 
-                        if ($qType == 'choice' || $qType == 'true_false') {
-                            $isCorrect = strtoupper($studentAns) === strtoupper($correctAns);
-                        } elseif ($qType == 'matching') {
-                            $keyMap = json_decode($correctAns, true) ?? [];
-                            $studentMap = json_decode($studentAns, true) ?? [];
-                            if (is_array($keyMap)) ksort($keyMap);
-                            if (is_array($studentMap)) ksort($studentMap);
-                            $isCorrect = (!empty($keyMap) && $keyMap == $studentMap);
-                        }
-
-                        if ($qType == 'essay') {
-                            $currentScore = $item->score ?? 0;
-                            $isCorrect = $currentScore > 0; 
-                        } else {
-                            $currentScore = $isCorrect ? ($item->score_weight ?? 0) : 0;
-                        }
+                        $isSkipped = is_null($item->student_answer) || $studentAns === '' || $studentAns === '[]' || $studentAns === '{}';
+                        $currentScore = $item->computed_score ?? ($item->score ?? 0);
+                        $isCorrect = (bool) ($item->computed_is_correct ?? ($currentScore > 0));
                     @endphp
 
                     {{-- Card Soal --}}
@@ -157,33 +141,124 @@
                         {{-- TAMPILAN JAWABAN --}}
                         <div class="pl-4">
                             
-                            {{-- 1. PILIHAN GANDA & TRUE/FALSE --}}
-                            @if($qType == 'choice' || $qType == 'true_false')
+                            {{-- 1. PILIHAN GANDA BIASA --}}
+                            @if($qType == 'choice')
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     @foreach(['A','B','C','D', 'E'] as $opt)
-                                        @php
-                                            $optionText = $item->{'option_'.$opt} ?? null;
-                                            if(!$optionText && $qType == 'true_false' && ($opt == 'A' || $opt == 'B')) {
-                                                 $optionText = ($opt == 'A') ? 'Benar' : 'Salah';
-                                            }
-                                        @endphp
+                                        @php $optionText = $item->{'option_'.$opt} ?? null; @endphp
                                         @if($optionText)
                                             @php
-                                                $isKey = $opt == $item->correct_answer;
-                                                $isStudentChoice = $opt == $item->student_answer;
+                                                $isKey = strcasecmp($opt, (string) $item->correct_answer) === 0;
+                                                $isStudentChoice = strcasecmp($opt, (string) $item->student_answer) === 0;
                                                 $bgClass = $isKey ? 'bg-emerald-50 border-emerald-200 text-emerald-800 ring-1 ring-emerald-200' 
                                                          : ($isStudentChoice ? 'bg-rose-50 border-rose-200 text-rose-800 ring-1 ring-rose-200' : 'bg-white border-slate-100 text-[#2c3f61]/80');
                                             @endphp
                                             <div class="flex items-start gap-3 p-3 rounded-xl border text-sm transition-colors {{ $bgClass }} print:border-black print:bg-white print:text-black">
+                                                <div class="font-black text-xs pt-0.5 shrink-0 w-5">{{ $opt }}.</div>
+                                                <div class="flex-1">{!! $optionText !!}</div>
+                                                @if($isKey) <i class="ph-fill ph-check-circle text-emerald-500 text-lg shrink-0"></i>
+                                                @elseif($isStudentChoice) <i class="ph-fill ph-x-circle text-rose-500 text-lg shrink-0"></i>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    @endforeach
+                                </div>
+
+                            {{-- 1B. PILIHAN GANDA KOMPLEKS (MULTI-CENTANG) --}}
+                            @elseif(in_array($qType, ['complex', 'multiple_choice', 'multiple_select']))
+                                @php
+                                    $studentChoices = json_decode((string) $item->student_answer, true);
+                                    if (!is_array($studentChoices)) {
+                                        $studentChoices = !empty($item->student_answer) ? [trim((string) $item->student_answer)] : [];
+                                    }
+                                    $correctChoices = json_decode((string) $item->correct_answer, true);
+                                    if (!is_array($correctChoices)) {
+                                        $correctChoices = !empty($item->correct_answer) ? [trim((string) $item->correct_answer)] : [];
+                                    }
+                                @endphp
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    @foreach(['A','B','C','D','E'] as $opt)
+                                        @php $optionText = $item->{'option_'.$opt} ?? null; @endphp
+                                        @if($optionText)
+                                            @php
+                                                $isKey = in_array($opt, $correctChoices);
+                                                $isChosen = in_array($opt, $studentChoices);
+                                                if ($isChosen && $isKey) {
+                                                    $bgClass = 'bg-emerald-50 border-emerald-300 text-emerald-900 ring-1 ring-emerald-200';
+                                                } elseif ($isChosen && !$isKey) {
+                                                    $bgClass = 'bg-rose-50 border-rose-300 text-rose-900 ring-1 ring-rose-200';
+                                                } elseif (!$isChosen && $isKey) {
+                                                    $bgClass = 'bg-amber-50 border-amber-300 border-dashed text-amber-900';
+                                                } else {
+                                                    $bgClass = 'bg-white border-slate-100 text-[#2c3f61]/80';
+                                                }
+                                            @endphp
+                                            <div class="flex items-start gap-3 p-3 rounded-xl border text-sm transition-colors {{ $bgClass }} print:border-black print:bg-white print:text-black">
+                                                <div class="font-black text-xs pt-0.5 shrink-0 w-5">{{ $opt }}.</div>
+                                                <div class="flex-1">{!! $optionText !!}</div>
+                                                <div class="shrink-0 flex items-center gap-1.5">
+                                                    @if($isChosen && $isKey)
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">Dipilih &bull; Benar</span>
+                                                        <i class="ph-fill ph-check-circle text-emerald-500 text-lg"></i>
+                                                    @elseif($isChosen && !$isKey)
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">Dipilih &bull; Salah</span>
+                                                        <i class="ph-fill ph-x-circle text-rose-500 text-lg"></i>
+                                                    @elseif(!$isChosen && $isKey)
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Kunci</span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endif
+                                    @endforeach
+                                </div>
+
+                            {{-- 1C. BENAR / SALAH (TUNGGAL MAUPUN MULTI-PERNYATAAN AKM) --}}
+                            @elseif($qType == 'true_false')
+                                @php
+                                    $statements = $item->options['statements'] ?? null;
+                                    $studentMap = json_decode((string) $item->student_answer, true);
+                                    $correctMap = json_decode((string) $item->correct_answer, true);
+                                @endphp
+                                @if(is_array($statements) && !empty($statements) && is_array($correctMap))
+                                    <div class="space-y-2">
+                                        @foreach($statements as $idx => $stmtText)
+                                            @php
+                                                $given = is_array($studentMap) ? ($studentMap[$idx] ?? ($studentMap[(string) $idx] ?? null)) : null;
+                                                $expected = $correctMap[$idx] ?? ($correctMap[(string) $idx] ?? null);
+                                                $stmtCorrect = $given !== null && strcasecmp((string) $given, (string) $expected) === 0;
+                                            @endphp
+                                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border {{ $stmtCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200' }}">
+                                                <div class="text-sm font-medium text-[#2c3f61] flex-1">{!! $stmtText !!}</div>
+                                                <div class="flex items-center gap-2 shrink-0 text-xs font-bold">
+                                                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
+                                                        Siswa: <strong class="{{ $stmtCorrect ? 'text-emerald-600' : 'text-rose-600' }}">{{ $given ?: '-' }}</strong>
+                                                    </span>
+                                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">
+                                                        Kunci: {{ $expected ?: '-' }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        @foreach(['A' => ($item->option_A ?: 'Benar'), 'B' => ($item->option_B ?: 'Salah')] as $opt => $optionText)
+                                            @php
+                                                $isKey = strcasecmp($opt, (string) $item->correct_answer) === 0;
+                                                $isStudentChoice = strcasecmp($opt, (string) $item->student_answer) === 0;
+                                                $bgClass = $isKey ? 'bg-emerald-50 border-emerald-200 text-emerald-800 ring-1 ring-emerald-200' 
+                                                         : ($isStudentChoice ? 'bg-rose-50 border-rose-200 text-rose-800 ring-1 ring-rose-200' : 'bg-white border-slate-100 text-[#2c3f61]/80');
+                                            @endphp
+                                            <div class="flex items-start gap-3 p-3 rounded-xl border text-sm transition-colors {{ $bgClass }}">
                                                 <div class="font-black text-xs pt-0.5 shrink-0 w-5">{{ $opt }}.</div>
                                                 <div class="flex-1">{{ $optionText }}</div>
                                                 @if($isKey) <i class="ph-fill ph-check-circle text-emerald-500 text-lg"></i>
                                                 @elseif($isStudentChoice) <i class="ph-fill ph-x-circle text-rose-500 text-lg"></i>
                                                 @endif
                                             </div>
-                                        @endif
-                                    @endforeach
-                                </div>
+                                        @endforeach
+                                    </div>
+                                @endif
 
                             {{-- 2. ESSAI (TEXT) --}}
                             @elseif($qType == 'essay')
