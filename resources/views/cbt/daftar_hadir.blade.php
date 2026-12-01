@@ -91,10 +91,18 @@
             </div>
             <div>
                 <h1 class="font-black text-slate-800 text-sm md:text-base font-sans">Pratinjau Daftar Hadir</h1>
-                <p class="text-xs text-slate-500 font-sans font-bold">{{ $exam->title }}</p>
+                <p class="text-xs text-slate-500 font-sans font-bold">{{ $exam->title }} @if(isset($selectedClass) && $selectedClass) &bull; Kelas {{ $selectedClass->name }} @endif</p>
             </div>
         </div>
-        <div class="flex gap-3">
+        <div class="flex items-center gap-3">
+            <form method="GET" action="{{ url()->current() }}" class="font-sans">
+                <select name="class_id" onchange="this.form.submit()" class="px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-900">
+                    <option value="">Semua Kelas ({{ $exam->class_level ?: 'Umum' }})</option>
+                    @foreach($availableClasses ?? [] as $cls)
+                        <option value="{{ $cls->id }}" {{ (string)($selectedClassId ?? '') === (string)$cls->id ? 'selected' : '' }}>Kelas {{ $cls->name }}</option>
+                    @endforeach
+                </select>
+            </form>
             <a href="{{ route('cbt.events.show', $exam->cbt_event_id ?? 0) }}" class="px-5 py-2.5 text-xs font-bold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 hover:text-slate-800 transition shadow-sm font-sans flex items-center gap-2">
                 <i class="ph-bold ph-arrow-left"></i> Kembali
             </a>

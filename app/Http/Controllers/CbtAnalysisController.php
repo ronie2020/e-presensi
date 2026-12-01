@@ -68,14 +68,22 @@ class CbtAnalysisController extends Controller
         ];
 
         $sessionIds = $results->pluck('session_id')->filter()->values();
-        $ungradedEssayCount = $sessionIds->isNotEmpty()
+        $ungradedBySession = $sessionIds->isNotEmpty()
             ? DB::table('cbt_student_answers')
                 ->join('cbt_questions', 'cbt_student_answers.cbt_question_id', '=', 'cbt_questions.id')
                 ->whereIn('cbt_student_answers.cbt_student_exam_id', $sessionIds)
                 ->where('cbt_questions.question_type', 'essay')
                 ->whereNull('cbt_student_answers.score')
-                ->count()
-            : 0;
+                ->selectRaw('cbt_student_answers.cbt_student_exam_id, COUNT(*) as total')
+                ->groupBy('cbt_student_answers.cbt_student_exam_id')
+                ->pluck('total', 'cbt_student_exam_id')
+            : collect([]);
+
+        foreach ($results as $row) {
+            $row->ungraded_essay_count = (int) ($ungradedBySession[$row->session_id] ?? 0);
+        }
+
+        $ungradedEssayCount = (int) $ungradedBySession->sum();
 
         return view('cbt.recap', compact(
             'exam',

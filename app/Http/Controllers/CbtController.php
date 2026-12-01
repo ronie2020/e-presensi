@@ -322,53 +322,85 @@ class CbtController extends Controller
     // FITUR BARU: CETAK ADMINISTRASI UJIAN
     // =========================================================================
 
+    private function getEligibleClassesForExam(CbtExam $exam)
+    {
+        $examLevel = trim((string) ($exam->class_level ?? ''));
+        $isGeneral = $examLevel === '' || in_array(strtolower($examLevel), ['umum', 'all', 'semua', 'semua tingkat'], true);
+
+        $query = \App\Models\SchoolClass::orderBy('name');
+        if (!$isGeneral) {
+            $levelDigits = preg_replace('/[^0-9]/', '', $examLevel);
+            $query->where(function ($q) use ($examLevel, $levelDigits) {
+                $q->where('name', 'like', $examLevel . '%');
+                if ($levelDigits !== '') {
+                    $q->orWhere('name', 'like', '%' . $levelDigits . '%');
+                }
+            });
+        }
+
+        return $query->get();
+    }
+
     /**
-     * Cetak Daftar Hadir Peserta Ujian
+     * Cetak Daftar Hadir Peserta Ujian (Mendukung filter per kelas)
      */
-    public function attendanceList($id)
+    public function attendanceList(Request $request, $id)
     {
         $exam = CbtExam::findOrFail($id);
-        
-        // Ambil data siswa berdasarkan kelas target ujian
-        $students = Student::with('schoolClass')
-            ->whereHas('schoolClass', function($query) use ($exam) {               
-                $query->where('name', 'like', $exam->class_level . '%');
-            })
-             ->get()
-            ->sortBy(function($student) {
-                // Urutkan berdasarkan Nama Kelas lalu Nama Siswa
+        $availableClasses = $this->getEligibleClassesForExam($exam);
+        $selectedClassId = $request->query('class_id');
+        $selectedClass = $selectedClassId ? $availableClasses->firstWhere('id', $selectedClassId) : null;
+
+        $studentsQuery = Student::with('schoolClass');
+        if ($selectedClass) {
+            $studentsQuery->where('class_id', $selectedClass->id);
+        } else {
+            $studentsQuery->whereIn('class_id', $availableClasses->pluck('id'));
+        }
+
+        $students = $studentsQuery->get()
+            ->sortBy(function ($student) {
                 return ($student->schoolClass->name ?? 'ZZZ') . ' - ' . $student->name;
             })
             ->values();
-        
+
         $sessions = DB::table('cbt_student_exams')
             ->where('cbt_exam_id', $id)
             ->pluck('student_id')
             ->toArray();
 
-        return view('cbt.daftar_hadir', compact('exam', 'students', 'sessions'));
+        return view('cbt.daftar_hadir', compact('exam', 'students', 'sessions', 'availableClasses', 'selectedClass', 'selectedClassId'));
     }
 
     /**
-     * Cetak Berita Acara Pelaksanaan Ujian
+     * Cetak Berita Acara Pelaksanaan Ujian (Mendukung filter per kelas)
      */
-    public function minutes($id)
+    public function minutes(Request $request, $id)
     {
         $exam = CbtExam::findOrFail($id);
-        
-        // Hitung total peserta seharusnya
-        $totalStudents = Student::whereHas('schoolClass', function($query) use ($exam) {               
-                $query->where('name', 'like', $exam->class_level . '%');
-            })->count();
+        $availableClasses = $this->getEligibleClassesForExam($exam);
+        $selectedClassId = $request->query('class_id');
+        $selectedClass = $selectedClassId ? $availableClasses->firstWhere('id', $selectedClassId) : null;
 
-        // Hitung jumlah yang hadir (berdasarkan data sesi ujian)
-        $presentStudents = DB::table('cbt_student_exams')
-            ->where('cbt_exam_id', $id)
-            ->count();
-            
-        $absentStudents = $totalStudents - $presentStudents;
+        $studentIdsQuery = Student::query();
+        if ($selectedClass) {
+            $studentIdsQuery->where('class_id', $selectedClass->id);
+        } else {
+            $studentIdsQuery->whereIn('class_id', $availableClasses->pluck('id'));
+        }
+        $eligibleStudentIds = $studentIdsQuery->pluck('id');
 
-        return view('cbt.berita_acara', compact('exam', 'totalStudents', 'presentStudents', 'absentStudents'));
+        $totalStudents = $eligibleStudentIds->count();
+        $presentStudents = $eligibleStudentIds->isNotEmpty()
+            ? DB::table('cbt_student_exams')
+                ->where('cbt_exam_id', $id)
+                ->whereIn('student_id', $eligibleStudentIds)
+                ->count()
+            : 0;
+
+        $absentStudents = max(0, $totalStudents - $presentStudents);
+
+        return view('cbt.berita_acara', compact('exam', 'totalStudents', 'presentStudents', 'absentStudents', 'availableClasses', 'selectedClass', 'selectedClassId'));
     }
     
 }

@@ -266,9 +266,14 @@
 
                                         <td class="px-6 py-4">
                                             <p class="font-black text-white text-base print:text-black">{{ $res->student_name }}</p>
-                                            <div class="flex items-center gap-2 mt-0.5">
+                                            <div class="flex flex-wrap items-center gap-2 mt-0.5">
                                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/20 print:border-black print:text-black">{{ $res->class_name ?? '-' }}</span>
                                                 <span class="text-xs text-slate-400 font-mono print:text-black">{{ $res->student_nisn ?? 'NISN -' }}</span>
+                                                @if(($res->ungraded_essay_count ?? 0) > 0)
+                                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 print:hidden">
+                                                        {{ $res->ungraded_essay_count }} Essay belum dinilai
+                                                    </span>
+                                                @endif
                                             </div>
                                         </td>
 
