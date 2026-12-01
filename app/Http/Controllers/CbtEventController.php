@@ -17,7 +17,10 @@ class CbtEventController extends Controller
         $stats = [
             'active_exams' => CbtExam::where('is_active', true)->count(),
             'total_questions' => DB::table('cbt_questions')->count(),
-            'students_working' => DB::table('cbt_student_exams')->where('status', 'ongoing')->count(),
+            'students_working' => DB::table('cbt_student_exams')
+                                    ->whereIn('status', ['ongoing', 'finished'])
+                                    ->distinct('student_id')
+                                    ->count('student_id'),
             'avg_score' => DB::table('cbt_student_exams')->whereNotNull('total_score')->avg('total_score') ?? 0,
         ];
         
@@ -79,11 +82,20 @@ class CbtEventController extends Controller
         $event = CbtEvent::findOrFail($id);
         
         $examIds = CbtExam::where('cbt_event_id', $id)->pluck('id');
+
+        $uniqueParticipants = DB::table('cbt_student_exams')
+            ->whereIn('cbt_exam_id', $examIds)
+            ->whereIn('status', ['ongoing', 'finished'])
+            ->distinct('student_id')
+            ->count('student_id');
+
         $ongoingCount = DB::table('cbt_student_exams')
             ->whereIn('cbt_exam_id', $examIds)
             ->where('status', 'ongoing')
-            ->count();
-        $finishedCount = DB::table('cbt_student_exams')
+            ->distinct('student_id')
+            ->count('student_id');
+
+        $finishedAttempts = DB::table('cbt_student_exams')
             ->whereIn('cbt_exam_id', $examIds)
             ->where('status', 'finished')
             ->count();
@@ -91,9 +103,9 @@ class CbtEventController extends Controller
         $stats = [
             'active_exams' => CbtExam::where('cbt_event_id', $id)->where('is_active', true)->count(),
             'total_questions' => DB::table('cbt_questions')->whereIn('cbt_exam_id', $examIds)->count(),
-            'students_working' => $ongoingCount + $finishedCount,
+            'students_working' => $uniqueParticipants,
             'students_ongoing' => $ongoingCount,
-            'students_finished' => $finishedCount,
+            'total_attempts' => $finishedAttempts,
             'avg_score' => DB::table('cbt_student_exams')
                             ->whereIn('cbt_exam_id', $examIds)
                             ->whereNotNull('total_score')->avg('total_score') ?? 0,
