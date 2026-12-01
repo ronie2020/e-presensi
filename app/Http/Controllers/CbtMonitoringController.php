@@ -155,12 +155,22 @@ class CbtMonitoringController extends Controller
     private function getMonitoringDataInternal($id)
     {
         $exam = CbtExam::findOrFail($id);
-        $students = Student::with('schoolClass')
-            ->whereHas('schoolClass', function($query) use ($exam) {               
-                $query->where('name', 'like', $exam->class_level . '%');
-            })
-            ->orderBy('name')
-            ->get();
+        $examLevel = trim((string) ($exam->class_level ?? ''));
+        $isGeneralExam = $examLevel === '' || in_array(strtolower($examLevel), ['umum', 'all', 'semua', 'semua tingkat'], true);
+
+        $studentsQuery = Student::with('schoolClass')->orderBy('name');
+        if (!$isGeneralExam) {
+            $levelDigits = preg_replace('/[^0-9]/', '', $examLevel);
+            $studentsQuery->whereHas('schoolClass', function ($query) use ($examLevel, $levelDigits) {
+                $query->where(function ($q) use ($examLevel, $levelDigits) {
+                    $q->where('name', 'like', $examLevel . '%');
+                    if ($levelDigits !== '') {
+                        $q->orWhere('name', 'like', '%' . $levelDigits . '%');
+                    }
+                });
+            });
+        }
+        $students = $studentsQuery->get();
 
         $sessions = DB::table('cbt_student_exams')
             ->where('cbt_exam_id', $id)
@@ -199,10 +209,15 @@ class CbtMonitoringController extends Controller
                 }
             }
 
+            $className = $student->schoolClass->name ?? '-';
+            $classLevel = $student->schoolClass->level ?? preg_replace('/[^0-9]/', '', $className);
+
             return [
                 'id' => $student->id,
                 'name' => $student->name,
-                'class' => $student->schoolClass->name ?? '-',
+                'class_id' => $student->class_id,
+                'class' => $className,
+                'level' => $classLevel !== '' ? (string) $classLevel : '-',
                 'status' => $status,
                 'start_time' => $startTime,
                 'score' => $score,

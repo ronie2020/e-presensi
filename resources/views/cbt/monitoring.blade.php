@@ -12,7 +12,11 @@
             Alpine.data('monitoringData', () => ({
                 students: @json($monitoringData),
                 stats: @json($stats),
-                search: '', 
+                search: '',
+                selectedLevel: '',
+                selectedClass: '',
+                selectedStatus: '',
+                sortBy: 'class_name',
                 timer: 10,
                 isUpdating: false,
                 
@@ -89,11 +93,37 @@
                         });
                 },
 
+                get availableLevels() {
+                    const levels = [...new Set(this.students.map(s => s.level).filter(l => l && l !== '-'))];
+                    return levels.sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+                },
+
+                get availableClasses() {
+                    const list = this.students.filter(s => !this.selectedLevel || s.level === this.selectedLevel);
+                    const classes = [...new Set(list.map(s => s.class).filter(c => c && c !== '-'))];
+                    return classes.sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+                },
+
                 get filteredStudents() {
-                    if (!this.search) return this.students;
-                    return this.students.filter(s => 
-                        s.name.toLowerCase().includes(this.search.toLowerCase())
-                    );
+                    const q = this.search.trim().toLowerCase();
+                    const filtered = this.students.filter(s => {
+                        if (this.selectedLevel && s.level !== this.selectedLevel) return false;
+                        if (this.selectedClass && s.class !== this.selectedClass) return false;
+                        if (this.selectedStatus && s.status !== this.selectedStatus) return false;
+                        if (q && !s.name.toLowerCase().includes(q) && !s.class.toLowerCase().includes(q)) return false;
+                        return true;
+                    });
+
+                    return filtered.sort((a, b) => {
+                        if (this.sortBy === 'class_name') {
+                            const clsCmp = (a.class || '').localeCompare(b.class || '', 'id', { numeric: true });
+                            return clsCmp !== 0 ? clsCmp : (a.name || '').localeCompare(b.name || '', 'id');
+                        }
+                        if (this.sortBy === 'violations') {
+                            return (b.violations - a.violations) || (a.name || '').localeCompare(b.name || '', 'id');
+                        }
+                        return (a.name || '').localeCompare(b.name || '', 'id');
+                    });
                 },
 
                 getResetUrl(studentId) {
@@ -574,14 +604,48 @@
 
             <!-- TABEL PESERTA -->
             <div class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] rounded-[2.5rem] border border-white/10 shadow-2xl backdrop-blur-xl overflow-hidden min-h-[500px]">
-                <div class="p-6 border-b border-white/10 bg-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-                    <h4 class="font-bold text-white flex items-center gap-2 text-lg">
+                <div class="p-6 border-b border-white/10 bg-white/5 flex flex-col xl:flex-row justify-between xl:items-center gap-4">
+                    <h4 class="font-bold text-white flex items-center gap-2 text-lg shrink-0">
                         <i class="ph-fill ph-users-three text-[#56bbf1]"></i> Peserta Ujian 
-                        <span class="bg-white/10 text-sky-400 shadow-sm text-xs px-2.5 py-0.5 rounded-full border border-white/10" x-text="students.length"></span>
+                        <span class="bg-white/10 text-sky-400 shadow-sm text-xs px-2.5 py-0.5 rounded-full border border-white/10" x-text="filteredStudents.length + ' / ' + students.length"></span>
                     </h4>
-                    <div class="relative w-full md:w-72">
-                        <i class="ph-bold ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" x-model="search" placeholder="Cari siswa..." class="w-full pl-10 pr-4 py-2.5 text-sm font-bold border-white/10 rounded-xl focus:ring-[#56bbf1] focus:border-[#56bbf1] bg-slate-900/90 text-white placeholder:text-slate-500 shadow-sm transition [color-scheme:dark]">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 w-full xl:w-auto">
+                        <!-- Filter Tingkat -->
+                        <select x-model="selectedLevel" @change="selectedClass = ''" class="px-3 py-2.5 text-xs font-bold border border-white/10 rounded-xl bg-slate-900/90 text-white focus:ring-[#56bbf1] focus:border-[#56bbf1] [color-scheme:dark]">
+                            <option value="">Semua Tingkat</option>
+                            <template x-for="lvl in availableLevels" :key="lvl">
+                                <option :value="lvl" x-text="'Tingkat ' + lvl"></option>
+                            </template>
+                        </select>
+
+                        <!-- Filter Kelas -->
+                        <select x-model="selectedClass" class="px-3 py-2.5 text-xs font-bold border border-white/10 rounded-xl bg-slate-900/90 text-white focus:ring-[#56bbf1] focus:border-[#56bbf1] [color-scheme:dark]">
+                            <option value="">Semua Kelas</option>
+                            <template x-for="cls in availableClasses" :key="cls">
+                                <option :value="cls" x-text="'Kelas ' + cls"></option>
+                            </template>
+                        </select>
+
+                        <!-- Filter Status -->
+                        <select x-model="selectedStatus" class="px-3 py-2.5 text-xs font-bold border border-white/10 rounded-xl bg-slate-900/90 text-white focus:ring-[#56bbf1] focus:border-[#56bbf1] [color-scheme:dark]">
+                            <option value="">Semua Status</option>
+                            <option value="Sedang Mengerjakan">Sedang Mengerjakan</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Belum Mengerjakan">Belum Mengerjakan</option>
+                        </select>
+
+                        <!-- Urutkan -->
+                        <select x-model="sortBy" class="px-3 py-2.5 text-xs font-bold border border-white/10 rounded-xl bg-slate-900/90 text-white focus:ring-[#56bbf1] focus:border-[#56bbf1] [color-scheme:dark]">
+                            <option value="class_name">Urut: Kelas → Nama</option>
+                            <option value="name">Urut: Abjad Nama (A–Z)</option>
+                            <option value="violations">Urut: Pelanggaran</option>
+                        </select>
+
+                        <!-- Cari Nama / Kelas -->
+                        <div class="relative w-full">
+                            <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" x-model="search" placeholder="Cari nama / kelas..." class="w-full pl-9 pr-3 py-2.5 text-xs font-bold border border-white/10 rounded-xl focus:ring-[#56bbf1] focus:border-[#56bbf1] bg-slate-900/90 text-white placeholder:text-slate-500 shadow-sm transition [color-scheme:dark]">
+                        </div>
                     </div>
                 </div>
                 

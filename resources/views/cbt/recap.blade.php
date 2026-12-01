@@ -54,13 +54,13 @@
                         </a>
 
                         {{-- Tombol Export Excel --}}
-                        <a href="{{ route('cbt.export', ['id' => $exam->id, 'type' => 'excel']) }}" target="_blank" class="group px-5 py-3 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold rounded-2xl transition flex items-center gap-2 border border-emerald-500/30 backdrop-blur-md shadow-sm">
+                        <a href="{{ route('cbt.export', ['id' => $exam->id, 'type' => 'excel', 'level' => $selectedLevel ?? '', 'class_id' => $selectedClassId ?? '', 'sort' => $selectedSort ?? 'score_desc']) }}" target="_blank" class="group px-5 py-3 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold rounded-2xl transition flex items-center gap-2 border border-emerald-500/30 backdrop-blur-md shadow-sm">
                             <i class="ph-duotone ph-microsoft-excel-logo text-xl group-hover:scale-110 transition-transform text-emerald-400"></i> 
                             <span class="hidden sm:inline">Excel</span>
                         </a>
                         
                         {{-- Tombol Export PDF --}}
-                        <a href="{{ route('cbt.export', ['id' => $exam->id, 'type' => 'pdf']) }}" target="_blank" class="group px-5 py-3 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold rounded-2xl transition flex items-center gap-2 border border-rose-500/30 backdrop-blur-md shadow-sm">
+                        <a href="{{ route('cbt.export', ['id' => $exam->id, 'type' => 'pdf', 'level' => $selectedLevel ?? '', 'class_id' => $selectedClassId ?? '', 'sort' => $selectedSort ?? 'score_desc']) }}" target="_blank" class="group px-5 py-3 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold rounded-2xl transition flex items-center gap-2 border border-rose-500/30 backdrop-blur-md shadow-sm">
                             <i class="ph-duotone ph-file-pdf text-xl group-hover:scale-110 transition-transform text-rose-400"></i> 
                             <span class="hidden sm:inline">PDF</span>
                         </a>
@@ -168,14 +168,38 @@
 
                 {{-- TABEL HASIL --}}
                 <div class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] rounded-[2.5rem] border border-white/10 shadow-2xl backdrop-blur-xl overflow-hidden print:shadow-none print:border-none print:rounded-none print-area">
-                    <div class="p-6 border-b border-white/10 bg-white/5 flex flex-col md:flex-row justify-between items-center gap-4 print:hidden">
-                        <h4 class="font-bold text-white flex items-center gap-2 text-lg">
+                    <div class="p-6 border-b border-white/10 bg-white/5 flex flex-col xl:flex-row justify-between xl:items-center gap-4 print:hidden">
+                        <h4 class="font-bold text-white flex items-center gap-2 text-lg shrink-0">
                             <i class="ph-fill ph-trophy text-amber-400"></i> Peringkat Hasil
+                            <span class="bg-white/10 text-sky-400 text-xs px-2.5 py-0.5 rounded-full border border-white/10">{{ $results->count() }}</span>
                         </h4>
-                        <div class="relative w-full md:w-72">
-                            <i class="ph-bold ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="text" x-model="search" placeholder="Cari nama siswa..." class="w-full pl-10 pr-4 py-2.5 text-sm font-bold border-white/10 rounded-xl focus:ring-[#56bbf1] focus:border-[#56bbf1] bg-slate-900/90 text-white placeholder:text-slate-500 shadow-sm transition-shadow [color-scheme:dark]">
-                        </div>
+
+                        <form method="GET" action="{{ route('cbt.recap', $exam->id) }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 w-full xl:w-auto">
+                            <select name="level" onchange="this.form.class_id.value=''; this.form.submit()" class="px-3 py-2.5 text-xs font-bold border border-white/10 rounded-xl bg-slate-900/90 text-white focus:ring-[#56bbf1] focus:border-[#56bbf1] [color-scheme:dark]">
+                                <option value="">Semua Tingkat</option>
+                                @foreach($availableLevels ?? [] as $lvl)
+                                    <option value="{{ $lvl }}" {{ ($selectedLevel ?? '') == $lvl ? 'selected' : '' }}>Tingkat {{ $lvl }}</option>
+                                @endforeach
+                            </select>
+
+                            <select name="class_id" onchange="this.form.submit()" class="px-3 py-2.5 text-xs font-bold border border-white/10 rounded-xl bg-slate-900/90 text-white focus:ring-[#56bbf1] focus:border-[#56bbf1] [color-scheme:dark]">
+                                <option value="">Semua Kelas</option>
+                                @foreach($availableClasses ?? [] as $cls)
+                                    <option value="{{ $cls['id'] }}" {{ (string)($selectedClassId ?? '') === (string)$cls['id'] ? 'selected' : '' }}>Kelas {{ $cls['name'] }}</option>
+                                @endforeach
+                            </select>
+
+                            <select name="sort" onchange="this.form.submit()" class="px-3 py-2.5 text-xs font-bold border border-white/10 rounded-xl bg-slate-900/90 text-white focus:ring-[#56bbf1] focus:border-[#56bbf1] [color-scheme:dark]">
+                                <option value="score_desc" {{ ($selectedSort ?? 'score_desc') === 'score_desc' ? 'selected' : '' }}>Urut: Nilai Tertinggi</option>
+                                <option value="class_name" {{ ($selectedSort ?? '') === 'class_name' ? 'selected' : '' }}>Urut: Kelas → Nama</option>
+                                <option value="name_asc" {{ ($selectedSort ?? '') === 'name_asc' ? 'selected' : '' }}>Urut: Abjad Nama (A–Z)</option>
+                            </select>
+
+                            <div class="relative w-full">
+                                <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" x-model="search" placeholder="Cari nama / kelas..." class="w-full pl-9 pr-3 py-2.5 text-xs font-bold border border-white/10 rounded-xl focus:ring-[#56bbf1] focus:border-[#56bbf1] bg-slate-900/90 text-white placeholder:text-slate-500 shadow-sm transition-shadow [color-scheme:dark]">
+                            </div>
+                        </form>
                     </div>
 
                     <div class="overflow-x-auto">
@@ -193,7 +217,7 @@
                             </thead>
                             <tbody class="divide-y divide-white/5 print:divide-gray-300">
                                 @forelse($results as $index => $res)
-                                    <tr x-show="search === '' || '{{ strtolower($res->student_name) }}'.includes(search.toLowerCase())" 
+                                    <tr x-show="search === '' || '{{ strtolower($res->student_name . ' ' . ($res->class_name ?? '')) }}'.includes(search.toLowerCase())" 
                                         class="hover:bg-white/5 transition group print:hover:bg-transparent">
                                         
                                         {{-- Ranking Badge --}}
@@ -211,7 +235,10 @@
 
                                         <td class="px-6 py-4">
                                             <p class="font-black text-white text-base print:text-black">{{ $res->student_name }}</p>
-                                            <p class="text-xs text-slate-400 font-mono mt-0.5 print:text-black">{{ $res->student_nisn ?? 'NISN -' }}</p>
+                                            <div class="flex items-center gap-2 mt-0.5">
+                                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/20 print:border-black print:text-black">{{ $res->class_name ?? '-' }}</span>
+                                                <span class="text-xs text-slate-400 font-mono print:text-black">{{ $res->student_nisn ?? 'NISN -' }}</span>
+                                            </div>
                                         </td>
 
                                         {{-- Kolom Indikator Percobaan --}}

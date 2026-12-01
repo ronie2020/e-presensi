@@ -34,13 +34,32 @@ class CbtAnalysisController extends Controller
     }
 
     /**
-     * Tampilkan Rekap Nilai per Ujian
+     * Tampilkan Rekap Nilai per Ujian (Mendukung filter per tingkat, per kelas, dan pengurutan)
      */
-    public function recap($id)
+    public function recap(Request $request, $id)
     {
         $exam = CbtExam::findOrFail($id);
-        $results = $this->getRecapData($id);
-        
+        $allResults = $this->getRecapData($id);
+
+        $selectedLevel = trim((string) $request->query('level', ''));
+        $selectedClassId = $request->query('class_id', '');
+        $selectedSort = $request->query('sort', 'score_desc');
+
+        $availableLevels = $allResults->map(function ($row) {
+            return preg_replace('/[^0-9]/', '', (string) ($row->class_name ?? ''));
+        })->filter()->unique()->sort(SORT_NATURAL)->values();
+
+        $availableClasses = $allResults->filter(function ($row) use ($selectedLevel) {
+            if ($selectedLevel === '') return !empty($row->class_id);
+            $lvl = preg_replace('/[^0-9]/', '', (string) ($row->class_name ?? ''));
+            return $lvl === $selectedLevel && !empty($row->class_id);
+        })->unique('class_id')->map(fn ($row) => [
+            'id' => $row->class_id,
+            'name' => $row->class_name ?? '-',
+        ])->sortBy('name', SORT_NATURAL)->values();
+
+        $results = $this->filterAndSortRecap($allResults, $selectedLevel, $selectedClassId, $selectedSort);
+
         $stats = [
             'average' => $results->avg('total_score') ?? 0,
             'max_score' => $results->max('total_score') ?? 0,
@@ -48,17 +67,32 @@ class CbtAnalysisController extends Controller
             'passed_count' => $results->where('total_score', '>=', $exam->passing_grade)->count(),
         ];
 
-        return view('cbt.recap', compact('exam', 'results', 'stats'));
+        return view('cbt.recap', compact(
+            'exam',
+            'results',
+            'stats',
+            'availableLevels',
+            'availableClasses',
+            'selectedLevel',
+            'selectedClassId',
+            'selectedSort'
+        ));
     }
 
     /**
-     * Export Hasil Ujian (PDF/Excel)
+     * Export Hasil Ujian (PDF/Excel) sesuai filter tingkat/kelas aktif
      */
-    public function export($id, $type)
+    public function export(Request $request, $id, $type)
     {
         $exam = CbtExam::findOrFail($id);
-        $results = $this->getRecapData($id);
-        
+        $allResults = $this->getRecapData($id);
+
+        $selectedLevel = trim((string) $request->query('level', ''));
+        $selectedClassId = $request->query('class_id', '');
+        $selectedSort = $request->query('sort', 'score_desc');
+
+        $results = $this->filterAndSortRecap($allResults, $selectedLevel, $selectedClassId, $selectedSort);
+
         $stats = [
             'average' => $results->avg('total_score') ?? 0,
             'max_score' => $results->max('total_score') ?? 0,
@@ -73,6 +107,37 @@ class CbtAnalysisController extends Controller
         } 
         
         return view('cbt.pdf_export', compact('exam', 'results', 'stats'));
+    }
+
+    private function filterAndSortRecap($results, string $level, $classId, string $sort)
+    {
+        $filtered = $results->filter(function ($row) use ($level, $classId) {
+            if ($level !== '') {
+                $rowLevel = preg_replace('/[^0-9]/', '', (string) ($row->class_name ?? ''));
+                if ($rowLevel !== $level) {
+                    return false;
+                }
+            }
+            if ($classId !== '' && $classId !== null) {
+                if ((string) $row->class_id !== (string) $classId) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        if ($sort === 'class_name') {
+            return $filtered->sort(function ($a, $b) {
+                $clsCmp = strnatcasecmp((string) ($a->class_name ?? ''), (string) ($b->class_name ?? ''));
+                return $clsCmp !== 0 ? $clsCmp : strcasecmp((string) $a->student_name, (string) $b->student_name);
+            })->values();
+        }
+
+        if ($sort === 'name_asc') {
+            return $filtered->sortBy('student_name', SORT_NATURAL | SORT_FLAG_CASE)->values();
+        }
+
+        return $filtered->sortByDesc('total_score')->values();
     }
 
     /**
