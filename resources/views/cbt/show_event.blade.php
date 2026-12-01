@@ -49,7 +49,16 @@
                 </div>
                 <div class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] rounded-[2rem] p-5 border border-white/10 shadow-2xl backdrop-blur-xl flex items-center gap-4 hover:-translate-y-1 transition-transform">
                     <div class="w-12 h-12 bg-amber-500/20 text-amber-300 rounded-[1rem] flex items-center justify-center text-xl shrink-0 border border-amber-400/30"><i class="ph-bold ph-users"></i></div>
-                    <div><p class="text-[10px] text-sky-400 font-bold uppercase mb-0.5 tracking-wider">Siswa Ujian</p><h4 class="text-2xl font-black text-white">{{ number_format($stats['students_working']) }}</h4></div>
+                    <div>
+                        <p class="text-[10px] text-sky-400 font-bold uppercase mb-0.5 tracking-wider">Peserta Ujian</p>
+                        <h4 class="text-2xl font-black text-white">{{ number_format($stats['students_working']) }}</h4>
+                        <p class="text-[10px] text-slate-400 font-semibold mt-0.5">
+                            {{ number_format($stats['students_finished'] ?? 0) }} selesai
+                            @if(($stats['students_ongoing'] ?? 0) > 0)
+                                • <span class="text-emerald-400">{{ number_format($stats['students_ongoing']) }} aktif</span>
+                            @endif
+                        </p>
+                    </div>
                 </div>
                 <div class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] rounded-[2rem] p-5 border border-white/10 shadow-2xl backdrop-blur-xl flex items-center gap-4 hover:-translate-y-1 transition-transform">
                     <div class="w-12 h-12 bg-indigo-500/20 text-indigo-300 rounded-[1rem] flex items-center justify-center text-xl shrink-0 border border-indigo-400/30"><i class="ph-bold ph-chart-line-up"></i></div>

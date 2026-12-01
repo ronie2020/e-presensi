@@ -78,14 +78,24 @@ class CbtEventController extends Controller
     {
         $event = CbtEvent::findOrFail($id);
         
+        $examIds = CbtExam::where('cbt_event_id', $id)->pluck('id');
+        $ongoingCount = DB::table('cbt_student_exams')
+            ->whereIn('cbt_exam_id', $examIds)
+            ->where('status', 'ongoing')
+            ->count();
+        $finishedCount = DB::table('cbt_student_exams')
+            ->whereIn('cbt_exam_id', $examIds)
+            ->where('status', 'finished')
+            ->count();
+
         $stats = [
             'active_exams' => CbtExam::where('cbt_event_id', $id)->where('is_active', true)->count(),
-            'total_questions' => DB::table('cbt_questions')->whereIn('cbt_exam_id', CbtExam::where('cbt_event_id', $id)->pluck('id'))->count(),
-            'students_working' => DB::table('cbt_student_exams')
-                                    ->whereIn('cbt_exam_id', CbtExam::where('cbt_event_id', $id)->pluck('id'))
-                                    ->where('status', 'ongoing')->count(),
+            'total_questions' => DB::table('cbt_questions')->whereIn('cbt_exam_id', $examIds)->count(),
+            'students_working' => $ongoingCount + $finishedCount,
+            'students_ongoing' => $ongoingCount,
+            'students_finished' => $finishedCount,
             'avg_score' => DB::table('cbt_student_exams')
-                            ->whereIn('cbt_exam_id', CbtExam::where('cbt_event_id', $id)->pluck('id'))
+                            ->whereIn('cbt_exam_id', $examIds)
                             ->whereNotNull('total_score')->avg('total_score') ?? 0,
         ];
 
