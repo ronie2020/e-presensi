@@ -366,7 +366,7 @@
                             <tr>
                                 {{-- HEADER CHECKBOX UNTUK SELECT ALL --}}
                                 <th class="px-6 py-5 pl-8 w-12 print:hidden">
-                                    <input type="checkbox" x-model="selectAll" @change="toggleAll" class="w-4 h-4 rounded border-white/20 bg-[#021124] text-[#56bbf1] focus:ring-[#56bbf1] transition-colors cursor-pointer shadow-sm">
+                                    <input type="checkbox" x-model="selectAll" @change="toggleAll" class="w-4 h-4 rounded border-slate-400 dark:border-white/20 bg-white dark:bg-[#021124] text-sky-500 dark:text-[#56bbf1] focus:ring-sky-500 dark:focus:ring-[#56bbf1] transition-colors cursor-pointer shadow-sm">
                                 </th>
                                 <th class="px-2 py-5">Identitas Siswa</th>
                                 <th class="px-6 py-5">Topik & Pesan</th>
@@ -388,7 +388,7 @@
                                 
                                 {{-- CHECKBOX ITEM --}}
                                 <td class="px-6 py-5 pl-8 w-12 print:hidden align-top" @click.stop>
-                                    <input type="checkbox" class="session-checkbox w-4 h-4 rounded border-white/20 bg-[#021124] text-[#56bbf1] focus:ring-[#56bbf1] transition-colors cursor-pointer shadow-sm" value="{{ $session->id }}" x-model="selected">
+                                    <input type="checkbox" class="session-checkbox w-4 h-4 rounded border-slate-400 dark:border-white/20 bg-white dark:bg-[#021124] text-sky-500 dark:text-[#56bbf1] focus:ring-sky-500 dark:focus:ring-[#56bbf1] transition-colors cursor-pointer shadow-sm" value="{{ $session->id }}" x-model="selected">
                                 </td>
 
                                 <td class="px-2 py-5 align-top">
