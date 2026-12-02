@@ -211,6 +211,9 @@
                 violationCount: 0,
                 maxViolations: 3,
                 showSecurityOverlay: false,
+                supportsFullscreen: !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen),
+                isFullscreen: !!(document.fullscreenElement || document.webkitFullscreenElement),
+                _enteredFullscreen: false,
                 blurTimeout: null, 
                 endTimeTarget: null,
                 timerInterval: null,
@@ -900,15 +903,72 @@
                     
                     window.addEventListener("blur", () => {
                         this.blurTimeout = setTimeout(() => { 
-                            if(document.activeElement?.tagName !== 'IFRAME' && this.saveStatus !== 'finished') {
+                            if(!document.hasFocus() && document.activeElement?.tagName !== 'IFRAME' && this.examType !== 'google_form' && this.saveStatus !== 'finished' && this.saveStatus !== 'submitting') {
                                 this.triggerViolation(); 
                             }
-                        }, 1500); 
+                        }, 400); 
                     });
 
                     window.addEventListener("focus", () => {
                         if (this.blurTimeout) clearTimeout(this.blurTimeout);
                     });
+
+                    // Cek berkala fokus jendela (menangkap aplikasi floating/overlay yang menahan fokus)
+                    setTimeout(() => {
+                        setInterval(() => {
+                            if (this.saveStatus === 'finished' || this.saveStatus === 'submitting' || this.showSecurityOverlay) return;
+                            if (this.examType === 'google_form' || document.activeElement?.tagName === 'IFRAME') return;
+                            if (!document.hasFocus()) {
+                                this.triggerViolation();
+                            }
+                        }, 2000);
+                    }, 3000);
+
+                    // Deteksi Split-Screen / Sidebar AI (penyusutan viewport mendadak)
+                    this._initialViewport = { w: window.innerWidth, h: window.innerHeight };
+                    window.addEventListener('resize', () => {
+                        if (this.saveStatus === 'finished' || this.saveStatus === 'submitting') return;
+                        const activeTag = document.activeElement?.tagName;
+                        const isTypingInput = activeTag === 'TEXTAREA' || activeTag === 'INPUT' || activeTag === 'SELECT';
+                        const w = window.innerWidth;
+                        const h = window.innerHeight;
+
+                        // Abaikan rotasi layar normal (portrait <-> landscape)
+                        const isOrientationSwap = Math.abs(w - this._initialViewport.h) < 120 && Math.abs(h - this._initialViewport.w) < 120;
+                        if (isOrientationSwap) {
+                            this._initialViewport = { w, h };
+                            return;
+                        }
+
+                        const widthShrank = w < this._initialViewport.w * 0.78;
+                        const heightShrank = !isTypingInput && h < this._initialViewport.h * 0.68;
+                        if (widthShrank || heightShrank) {
+                            this.triggerViolation();
+                        }
+                    });
+
+                    // Mode Fullscreen Otomatis & Deteksi Keluar Layar Penuh
+                    if (this.supportsFullscreen && this.examType !== 'google_form') {
+                        const onFsChange = () => {
+                            this.isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                            if (this.isFullscreen) {
+                                this._enteredFullscreen = true;
+                                this._initialViewport = { w: window.innerWidth, h: window.innerHeight };
+                            } else if (this._enteredFullscreen && this.saveStatus !== 'finished' && this.saveStatus !== 'submitting') {
+                                this.triggerViolation();
+                            }
+                        };
+                        document.addEventListener('fullscreenchange', onFsChange);
+                        document.addEventListener('webkitfullscreenchange', onFsChange);
+
+                        const enterOnFirstGesture = () => {
+                            if (!this.isFullscreen && this.saveStatus !== 'finished') {
+                                this.requestExamFullscreen();
+                            }
+                            document.removeEventListener('pointerdown', enterOnFirstGesture);
+                        };
+                        document.addEventListener('pointerdown', enterOnFirstGesture, { once: true });
+                    }
                     
                     window.addEventListener('keydown', (e) => {
                         const tag = e.target?.tagName;
@@ -927,6 +987,20 @@
                             e.preventDefault();
                         }
                     });
+                },
+
+                requestExamFullscreen() {
+                    if (!this.supportsFullscreen) return;
+                    try {
+                        const el = document.documentElement;
+                        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+                        if (req) {
+                            const res = req.call(el);
+                            if (res && typeof res.catch === 'function') {
+                                res.catch(() => {});
+                            }
+                        }
+                    } catch (e) {}
                 },
 
                  triggerViolation() {
@@ -1307,7 +1381,7 @@
             <template x-if="violationCount < maxViolations">
                 <div>
                     <p class="text-slate-300 mb-6 text-sm font-medium leading-relaxed">Anda terdeteksi meninggalkan halaman ujian (pindah tab atau membuka aplikasi lain). <br>Sisa toleransi: <span class="font-black text-rose-400" x-text="Math.max(0, maxViolations - violationCount)"></span> kali.</p>
-                    <button @click="showSecurityOverlay = false" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white py-3.5 rounded-xl font-bold transition shadow-lg shadow-sky-500/25">Lanjutkan Mengerjakan</button>
+                    <button @click="showSecurityOverlay = false; requestExamFullscreen();" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white py-3.5 rounded-xl font-bold transition shadow-lg shadow-sky-500/25">Lanjutkan Mengerjakan</button>
                 </div>
             </template>
 
