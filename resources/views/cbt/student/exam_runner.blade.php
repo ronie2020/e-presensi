@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="id" class="dark" oncontextmenu="return false" oncopy="return false" oncut="return false" onpaste="return false">
+<html lang="id" translate="no" class="dark notranslate" oncontextmenu="return false" oncopy="return false" oncut="return false" onpaste="return false" ondragstart="return false">
 <head>
     <meta charset="utf-8">
+    <meta name="google" content="notranslate">
     {{-- PERBAIKAN MOBILE META: Mencegah zoom in otomatis di HP saat klik input/textarea --}}
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -58,8 +59,18 @@
             color: #f1f5f9; 
             user-select: none; 
             -webkit-user-select: none; 
+            -webkit-touch-callout: none;
             overflow: hidden; 
             overscroll-behavior-y: none; 
+        }
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .exam-question-body, .exam-question-body * {
+            user-select: none !important;
+            -webkit-user-select: none !important;
+            -webkit-touch-callout: none !important;
         }
         [x-cloak] { display: none !important; }
         
@@ -892,15 +903,29 @@
                             if(document.activeElement?.tagName !== 'IFRAME' && this.saveStatus !== 'finished') {
                                 this.triggerViolation(); 
                             }
-                        }, 3000); 
+                        }, 1500); 
                     });
 
                     window.addEventListener("focus", () => {
                         if (this.blurTimeout) clearTimeout(this.blurTimeout);
                     });
                     
-                    window.addEventListener('keydown', (e) => { 
-                        if ((e.ctrlKey && ['u','U','s','S','p','P'].includes(e.key)) || e.key === 'F12') e.preventDefault(); 
+                    window.addEventListener('keydown', (e) => {
+                        const tag = e.target?.tagName;
+                        const isEditable = tag === 'TEXTAREA' || (tag === 'INPUT' && ['text', 'search', 'number'].includes(e.target?.type));
+                        const key = (e.key || '').toLowerCase();
+
+                        if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(key))) {
+                            e.preventDefault();
+                            return;
+                        }
+                        if (e.ctrlKey && ['u', 's', 'p'].includes(key)) {
+                            e.preventDefault();
+                            return;
+                        }
+                        if (!isEditable && e.ctrlKey && ['c', 'x', 'a'].includes(key)) {
+                            e.preventDefault();
+                        }
                     });
                 },
 
