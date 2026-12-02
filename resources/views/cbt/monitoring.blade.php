@@ -751,7 +751,7 @@
                                                 <template x-if="student.extra_time > 0">
                                                     <span :title="'Mendapatkan tambahan waktu ' + student.extra_time + ' menit'" 
                                                           class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                                                        <i class="ph-bold ph-clock-plus"></i> +<span x-text="student.extra_time"></span>m
+                                                        <i class="ph-bold ph-clock-clockwise"></i> +<span x-text="student.extra_time"></span>m
                                                     </span>
                                                 </template>
                                             </div>
@@ -790,8 +790,8 @@
                                             </button>
                                         </template>
                                         <template x-if="student.is_active">
-                                            <button @click="giveExtraTime(student.id, student.name)" class="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 hover:bg-indigo-500/20 flex items-center justify-center transition shadow-sm" title="Beri Tambahan Waktu (+Menit)">
-                                                <i class="ph-bold ph-clock-plus"></i>
+                                            <button @click="giveExtraTime(student.id, student.name)" class="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 flex items-center justify-center transition shadow-sm" title="Beri Tambahan Waktu (+Menit)">
+                                                <i class="ph-bold ph-clock-clockwise"></i>
                                             </button>
                                         </template>
                                         <template x-if="student.is_active">
@@ -843,7 +843,7 @@
                                             <span x-show="student.latency_ms" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-white/10 bg-white/5 text-slate-300" x-text="student.latency_ms + 'ms'"></span>
                                             <template x-if="student.extra_time > 0">
                                                 <span class="text-[10px] font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded flex items-center gap-1">
-                                                    <i class="ph-bold ph-clock-plus"></i> +<span x-text="student.extra_time"></span>m
+                                                    <i class="ph-bold ph-clock-clockwise"></i> +<span x-text="student.extra_time"></span>m
                                                 </span>
                                             </template>
                                         </div>
@@ -863,8 +863,8 @@
                             
                             <template x-if="student.is_active">
                                 <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap justify-end gap-1.5">
-                                    <button @click="giveExtraTime(student.id, student.name)" class="text-xs font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-1.5 rounded-lg border border-indigo-500/20 flex items-center gap-1">
-                                        <i class="ph-bold ph-clock-plus"></i> +Waktu
+                                    <button @click="giveExtraTime(student.id, student.name)" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2.5 py-1.5 rounded-lg border border-indigo-500/20 flex items-center gap-1">
+                                        <i class="ph-bold ph-clock-clockwise"></i> +Waktu
                                     </button>
                                     <button @click="confirmForceSubmitStudent(student.id, student.name)" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 flex items-center gap-1">
                                         <i class="ph-bold ph-check-circle"></i> Selesai
