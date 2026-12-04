@@ -325,6 +325,7 @@ Route::middleware(['auth:student', CheckSebMode::class])->group(function () {
     // B. UJIAN SISWA (CBT)    
     Route::prefix('student/exam')->name('student.exam.')->group(function () {
         Route::get('/', [StudentExamController::class, 'index'])->name('index');   
+        Route::get('/csrf-token', [StudentExamController::class, 'csrfToken'])->name('csrf_token');
         
         // Upload Foto Kamera
         Route::post('/photo', [StudentExamController::class, 'uploadPhoto'])->name('photo');

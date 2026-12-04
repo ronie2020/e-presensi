@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcademicYear;
 use App\Models\SchoolClass;
 use App\Models\Subject;
 use App\Models\LmsAssignment;
@@ -20,6 +21,43 @@ use App\Traits\TeacherScopeTrait;
 class LmsGradeController extends Controller
 {
     use TeacherScopeTrait;
+
+    /**
+     * Helper: Tentukan rentang tanggal semester aktif berdasarkan data AcademicYear.
+     */
+    private function getActiveSemesterRange(): array
+    {
+        $activeYear = AcademicYear::active();
+        $now = Carbon::now();
+
+        if ($activeYear && preg_match('/(\d{4})\D+(\d{4})/', (string) $activeYear->name, $matches)) {
+            $startYear = (int) $matches[1];
+            $endYear = (int) $matches[2];
+            $semesterRaw = strtolower(trim((string) $activeYear->semester));
+            $isGanjil = in_array($semesterRaw, ['ganjil', '1'], true);
+
+            $start = $isGanjil
+                ? Carbon::create($startYear, 7, 1, 0, 0, 0)
+                : Carbon::create($endYear, 1, 1, 0, 0, 0);
+            $end = $isGanjil
+                ? Carbon::create($startYear, 12, 31, 23, 59, 59)
+                : Carbon::create($endYear, 6, 30, 23, 59, 59);
+
+            return [$start, $end, trim($activeYear->semester . ' ' . $activeYear->name)];
+        }
+
+        if ($now->month >= 7) {
+            $start = Carbon::create($now->year, 7, 1, 0, 0, 0);
+            $end = Carbon::create($now->year, 12, 31, 23, 59, 59);
+            $label = 'Ganjil ' . $now->year . '/' . ($now->year + 1);
+        } else {
+            $start = Carbon::create($now->year, 1, 1, 0, 0, 0);
+            $end = Carbon::create($now->year, 6, 30, 23, 59, 59);
+            $label = 'Genap ' . ($now->year - 1) . '/' . $now->year;
+        }
+
+        return [$start, $end, $label];
+    }
 
     /**
      * Helper: Ambil Data Nilai (Agar tidak duplikasi kode)
@@ -109,6 +147,9 @@ class LmsGradeController extends Controller
             } elseif ($period === 'monthly') {
                 $queryAssignments->whereMonth('created_at', Carbon::now()->month)
                                  ->whereYear('created_at', Carbon::now()->year);
+            } elseif ($period === 'semester') {
+                [$semesterStart, $semesterEnd] = $this->getActiveSemesterRange();
+                $queryAssignments->whereBetween('created_at', [$semesterStart, $semesterEnd]);
             }
 
             $rawAssignments = $queryAssignments->orderBy('created_at')->get();
@@ -181,6 +222,7 @@ class LmsGradeController extends Controller
         $subjects = $this->getScopedSubjects();
 
         $period = $request->period ?? 'semester';
+        [, , $activeSemesterLabel] = $this->getActiveSemesterRange();
         
         $data = $this->getGradeData($request->level_id, $request->class_id, $request->subject_id, $period);
 
@@ -190,7 +232,8 @@ class LmsGradeController extends Controller
             'selectedLevelId' => $request->level_id,
             'selectedClassId' => $request->class_id,
             'selectedSubjectId' => $request->subject_id,
-            'selectedPeriod' => $period
+            'selectedPeriod' => $period,
+            'activeSemesterLabel' => $activeSemesterLabel,
         ]));
     }
 

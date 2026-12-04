@@ -594,8 +594,13 @@
                         else if (rtt < 600) this.pingStatus = 'fair';
                         else this.pingStatus = 'poor';
 
-                        if (res.ok) {
+                        if (res.status === 419) {
+                            await this.refreshCsrfToken();
+                        } else if (res.ok) {
                             const data = await res.json();
+                            if (data.csrf_token) {
+                                document.querySelector('meta[name="csrf-token"]')?.setAttribute('content', data.csrf_token);
+                            }
                             if (data.messages && data.messages.length > 0) {
                                 this.handleIncomingMessages(data.messages);
                             }
@@ -744,7 +749,16 @@
                             timeout: 8000 // 8 detik toleransi
                         });
 
-                        if (response.status === 419 || response.status === 401) {
+                        if (response.status === 419) {
+                            const refreshed = await this.refreshCsrfToken();
+                            if (refreshed) {
+                                throw new Error('RETRY_WITH_NEW_TOKEN');
+                            }
+                            this.handleSessionExpired();
+                            throw new Error('SESSION_EXPIRED');
+                        }
+
+                        if (response.status === 401) {
                             this.handleSessionExpired();
                             throw new Error('SESSION_EXPIRED');
                         }
@@ -770,20 +784,38 @@
                     }
                 },
 
+                async refreshCsrfToken() {
+                    try {
+                        const res = await fetchWithTimeout("{{ route('student.exam.csrf_token') }}", {
+                            method: 'GET',
+                            headers: { 'Accept': 'application/json' },
+                            cache: 'no-store',
+                            timeout: 8000
+                        });
+                        if (!res.ok) return false;
+                        const data = await res.json();
+                        if (data.csrf_token) {
+                            document.querySelector('meta[name="csrf-token"]')?.setAttribute('content', data.csrf_token);
+                            return true;
+                        }
+                    } catch (e) {}
+                    return false;
+                },
+
                 handleSessionExpired() {
                     this.saveStatus = 'error';
                     Swal.fire({
                         icon: 'warning',
                         title: 'Sesi Terputus / Habis!',
-                        html: 'Sesi login Anda telah berakhir. Jawaban gagal disimpan ke server.<br><br><b>JANGAN TUTUP HALAMAN INI!</b><br>Silakan buka tab baru dan login kembali, lalu kembali ke tab ini dan sistem akan mencoba menyimpan ulang otomatis.',
+                        html: 'Sesi login Anda telah berakhir. Jawaban gagal disimpan ke server.<br><br><b>JANGAN TUTUP HALAMAN INI!</b><br>Silakan buka tab baru dan login kembali, lalu kembali ke tab ini dan klik tombol <b>Selesai</b> lagi.',
                         showCancelButton: true,
-                        confirmButtonText: '<i class="ph-bold ph-arrow-square-out"></i> Login di Tab Baru',
+                        confirmButtonText: '<i class="ph-bold ph-arrow-square-out"></i> Login Siswa di Tab Baru',
                         cancelButtonText: 'Tutup Peringatan',
                         confirmButtonColor: '#172554',
                         allowOutsideClick: false
                     }).then((result) => {
                         if (result.isConfirmed) {
-                            window.open("/login", "_blank");
+                            window.open("{{ route('student.login.cbt') }}", "_blank");
                         }
                     });
                 },
@@ -1131,12 +1163,13 @@
                         delete this.saveQueue[qId];
                     });
 
-                    // Kumpulkan seluruh jawaban yang belum tersinkron ke dalam 1 payload finish
+                    // Kumpulkan seluruh jawaban yang ada di layar agar 100% tersinkron saat finish (meski autosave sebelumnya sempat terlewat)
                     const pendingAnswers = {};
-                    if (this.examType !== 'google_form' && this.unsavedQuestions.size > 0) {
-                        this.unsavedQuestions.forEach(qId => {
-                            if (this.answers[qId] !== undefined && this.answers[qId] !== null && this.answers[qId] !== '') {
-                                pendingAnswers[qId] = this.answers[qId];
+                    if (this.examType !== 'google_form') {
+                        Object.keys(this.answers).forEach(qId => {
+                            const val = this.answers[qId];
+                            if (val !== undefined && val !== null && val !== '' && !(Array.isArray(val) && val.length === 0)) {
+                                pendingAnswers[qId] = val;
                             }
                         });
                     }
@@ -1147,8 +1180,9 @@
                     }
 
                     const finishUrl = "{{ route('student.exam.finish', ':id') }}".replace(':id', this.examId);
-                    const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-                    const maxRetries = 3;
+                    let token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                    const maxRetries = 4;
+                    let csrfRefreshedOnce = false;
 
                     for (let attempt = 1; attempt <= maxRetries; attempt++) {
                         try {
@@ -1163,8 +1197,17 @@
                                     forced: forced ? 1 : 0,
                                     pending_answers: pendingAnswers
                                 }),
-                                timeout: 15000
+                                timeout: 35000
                             });
+
+                            if (response.status === 419 && !csrfRefreshedOnce) {
+                                csrfRefreshedOnce = true;
+                                const refreshed = await this.refreshCsrfToken();
+                                if (refreshed) {
+                                    token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                                    continue;
+                                }
+                            }
 
                             if (response.status === 419 || response.status === 401) {
                                 this.saveStatus = prevStatus;
@@ -1352,7 +1395,7 @@
     x-init="initData(); startTimer(); initSecurity();"
     @online.window="isOnline = true; syncPendingAnswers(); Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Koneksi Pulih!', text: 'Jawaban tersinkronisasi otomatis ke server.', showConfirmButton: false, timer: 2500, customClass: {popup: 'rounded-2xl mb-4 bg-[#031d3d] text-white border border-white/10'} });"
     @offline.window="isOnline = false; Swal.fire({toast: true, position: 'bottom-end', icon: 'warning', title: 'Mode Offline Aktif (Aman)', text: 'Koneksi terputus sejenak. Tetap fokus mengerjakan, seluruh jawaban tersimpan aman di perangkat.', showConfirmButton: false, timer: 4500, customClass: {popup: 'rounded-2xl mb-4 bg-[#031d3d] text-white border border-white/10'} })"
-    @focus.window="syncPendingAnswers()">
+    @focus.window="if (saveStatus === 'error') { refreshCsrfToken().then(() => syncPendingAnswers()); } else { syncPendingAnswers(); }">
 
     {{-- AMBIENT GLOW EFFECTS --}}
     <div class="fixed top-0 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none -z-10"></div>

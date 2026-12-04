@@ -371,88 +371,143 @@ class StudentExamController extends Controller
 
     public function finish(Request $request, $exam_id)
     {
-        $session = CbtStudentExam::where('student_id', $this->getStudentId())
-            ->where('cbt_exam_id', $exam_id)
-            ->where('status', 'ongoing')
-            ->first();
+        $studentId = $this->getStudentId();
+        $lock = Cache::lock("cbt_finish_{$studentId}_{$exam_id}", 20);
 
-        if ($session) {
-            $exam = CbtExam::find($exam_id);
-            
-            // --- LOGIKA 75% WAKTU DINAMIS (Bypass jika forced/pelanggaran) ---
-            if (!$request->boolean('forced')) {
-                // PERBAIKAN TIMEZONE
-                $now = Carbon::now(config('app.timezone'));
-                $startTime = Carbon::parse($session->created_at)->timezone(config('app.timezone'));
-                
-                // Kalkulasi ulang batas waktu sesungguhnya
-                $duration = $exam->duration_minutes > 0 ? $exam->duration_minutes : 120;
-                $extraTime = (int) ($session->extra_time_minutes ?? 0);
-                $endTimeByDuration = $startTime->copy()->addMinutes($duration + $extraTime);
-                
-                if (!empty($exam->end_time)) {
-                    $endTimeBySchedule = Carbon::parse($exam->end_time)->timezone(config('app.timezone'))->addMinutes($extraTime);
-                    $finalEndTime = $endTimeByDuration->lessThan($endTimeBySchedule) ? $endTimeByDuration : $endTimeBySchedule;
-                } else {
-                    $finalEndTime = $endTimeByDuration;
-                }
+        try {
+            $lock->block(5);
+        } catch (\Throwable $e) {
+            // Jika lock sedang dipegang oleh request finish lain yang sedang berjalan, lanjutkan pengecekan status
+        }
 
-                // Hitung durasi EFEKTIF (detik) yang dimiliki siswa, lalu ambil 75%-nya
-                $effectiveDurationSeconds = $startTime->diffInSeconds($finalEndTime);
-                $secondsElapsed = $startTime->diffInSeconds($now);
-                
-                // Syarat: Siswa WAJIB mengerjakan 75% dari waktu yang tersedia bagi mereka
-                // Diberikan toleransi 30 detik untuk toleransi sinkronisasi clock client-server
-                $minimumSecondsRequired = ($effectiveDurationSeconds * 0.75) - 30;
+        try {
+            $session = CbtStudentExam::where('student_id', $studentId)
+                ->where('cbt_exam_id', $exam_id)
+                ->where('status', 'ongoing')
+                ->first();
 
-                // Mencegah error jika minimumSecondsRequired <= 0 (ujian tanpa batas waktu)
-                if ($minimumSecondsRequired > 0 && $secondsElapsed < $minimumSecondsRequired) {
-                    $remainingSec = ceil($minimumSecondsRequired - $secondsElapsed);
-                    $remainingMin = ceil($remainingSec / 60);
-                    $msg = 'Anda baru bisa menyelesaikan ujian setelah melewati 75% waktu pengerjaan. Sisa waktu tunggu: ' . ($remainingMin > 0 ? $remainingMin . ' menit' : $remainingSec . ' detik') . ' lagi.';
-                    if ($request->expectsJson()) {
-                        return response()->json(['status' => 'error', 'message' => $msg], 422);
+            if ($session) {
+                $exam = CbtExam::find($exam_id);
+                
+                // --- LOGIKA 75% WAKTU DINAMIS (Bypass jika forced/pelanggaran) ---
+                if (!$request->boolean('forced')) {
+                    // PERBAIKAN TIMEZONE
+                    $now = Carbon::now(config('app.timezone'));
+                    $startTime = Carbon::parse($session->created_at)->timezone(config('app.timezone'));
+                    
+                    // Kalkulasi ulang batas waktu sesungguhnya
+                    $duration = $exam->duration_minutes > 0 ? $exam->duration_minutes : 120;
+                    $extraTime = (int) ($session->extra_time_minutes ?? 0);
+                    $endTimeByDuration = $startTime->copy()->addMinutes($duration + $extraTime);
+                    
+                    if (!empty($exam->end_time)) {
+                        $endTimeBySchedule = Carbon::parse($exam->end_time)->timezone(config('app.timezone'))->addMinutes($extraTime);
+                        $finalEndTime = $endTimeByDuration->lessThan($endTimeBySchedule) ? $endTimeByDuration : $endTimeBySchedule;
+                    } else {
+                        $finalEndTime = $endTimeByDuration;
                     }
-                    return redirect()->route('student.exam.run', $exam_id)->with('error', $msg);
-                }
-            }
-            // --- AKHIR LOGIKA 75% ---
 
-            // Simpan sisa jawaban yang belum sempat tersinkron (jika dikirim sekaligus bersama finish)
-            $pendingAnswers = $request->input('pending_answers');
-            if (is_string($pendingAnswers)) {
-                $pendingAnswers = json_decode($pendingAnswers, true);
-            }
-            if (is_array($pendingAnswers) && !empty($pendingAnswers)) {
-                $now = now();
-                DB::transaction(function () use ($pendingAnswers, $session, $now) {
+                    // Hitung durasi EFEKTIF (detik) yang dimiliki siswa, lalu ambil 75%-nya
+                    $effectiveDurationSeconds = $startTime->diffInSeconds($finalEndTime);
+                    $secondsElapsed = $startTime->diffInSeconds($now);
+                    
+                    // Syarat: Siswa WAJIB mengerjakan 75% dari waktu yang tersedia bagi mereka
+                    // Diberikan toleransi 30 detik untuk toleransi sinkronisasi clock client-server
+                    $minimumSecondsRequired = ($effectiveDurationSeconds * 0.75) - 30;
+
+                    // Mencegah error jika minimumSecondsRequired <= 0 (ujian tanpa batas waktu)
+                    if ($minimumSecondsRequired > 0 && $secondsElapsed < $minimumSecondsRequired) {
+                        $remainingSec = ceil($minimumSecondsRequired - $secondsElapsed);
+                        $remainingMin = ceil($remainingSec / 60);
+                        $msg = 'Anda baru bisa menyelesaikan ujian setelah melewati 75% waktu pengerjaan. Sisa waktu tunggu: ' . ($remainingMin > 0 ? $remainingMin . ' menit' : $remainingSec . ' detik') . ' lagi.';
+                        if ($request->expectsJson()) {
+                            return response()->json(['status' => 'error', 'message' => $msg], 422);
+                        }
+                        return redirect()->route('student.exam.run', $exam_id)->with('error', $msg);
+                    }
+                }
+                // --- AKHIR LOGIKA 75% ---
+
+                // Simpan sisa jawaban yang belum sempat tersinkron secara batch (1 SELECT + 1 INSERT + update yang berubah saja)
+                $pendingAnswers = $request->input('pending_answers');
+                if (is_string($pendingAnswers)) {
+                    $pendingAnswers = json_decode($pendingAnswers, true);
+                }
+                if (is_array($pendingAnswers) && !empty($pendingAnswers)) {
+                    $now = now();
+                    $normalized = [];
                     foreach ($pendingAnswers as $questionId => $ansValue) {
-                        $answerToSave = is_array($ansValue) ? json_encode($ansValue) : $ansValue;
-                        CbtStudentAnswer::updateOrInsert(
-                            [
-                                'cbt_student_exam_id' => $session->id,
-                                'cbt_question_id' => $questionId,
-                            ],
-                            [
-                                'answer' => $answerToSave,
-                                'updated_at' => $now,
-                            ]
-                        );
+                        $qId = (int) $questionId;
+                        if ($qId <= 0) {
+                            continue;
+                        }
+                        $normalized[$qId] = is_array($ansValue) ? json_encode($ansValue) : (string) $ansValue;
                     }
-                });
+
+                    if (!empty($normalized)) {
+                        DB::transaction(function () use ($normalized, $session, $now) {
+                            $existing = DB::table('cbt_student_answers')
+                                ->where('cbt_student_exam_id', $session->id)
+                                ->whereIn('cbt_question_id', array_keys($normalized))
+                                ->get(['id', 'cbt_question_id', 'answer'])
+                                ->keyBy('cbt_question_id');
+
+                            $toInsert = [];
+                            foreach ($normalized as $qId => $answerStr) {
+                                if (!isset($existing[$qId])) {
+                                    $toInsert[] = [
+                                        'cbt_student_exam_id' => $session->id,
+                                        'cbt_question_id' => $qId,
+                                        'answer' => $answerStr,
+                                        'created_at' => $now,
+                                        'updated_at' => $now,
+                                    ];
+                                } elseif ((string) $existing[$qId]->answer !== $answerStr) {
+                                    DB::table('cbt_student_answers')
+                                        ->where('id', $existing[$qId]->id)
+                                        ->update([
+                                            'answer' => $answerStr,
+                                            'updated_at' => $now,
+                                        ]);
+                                }
+                            }
+
+                            if (!empty($toInsert)) {
+                                DB::table('cbt_student_answers')->insert($toInsert);
+                            }
+                        });
+                    }
+                }
+
+                return $this->finishProcess($session, $exam);
             }
 
-            return $this->finishProcess($session, $exam);
-        }
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'success',
+                    'redirect' => route('student.exam.index'),
+                ]);
+            }
 
-        if ($request->expectsJson()) {
-            return response()->json([
-                'status' => 'success',
-                'redirect' => route('student.exam.index'),
+            return redirect()->route('student.exam.index');
+        } catch (\Throwable $e) {
+            Log::error('CBT Finish Error: ' . $e->getMessage(), [
+                'student_id' => $studentId,
+                'exam_id' => $exam_id,
             ]);
-        }
 
-        return redirect()->route('student.exam.index');
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Terjadi gangguan sementara saat menyimpan hasil ujian. Silakan coba kirim ulang.',
+                ], 500);
+            }
+
+            return redirect()->route('student.exam.run', $exam_id)
+                ->with('error', 'Terjadi gangguan sementara saat menyimpan hasil ujian. Silakan coba lagi.');
+        } finally {
+            optional($lock)->release();
+        }
     }
 
     public function logViolation(Request $request)
@@ -516,11 +571,19 @@ class StudentExamController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'messages' => $messages
+                'messages' => $messages,
+                'csrf_token' => csrf_token(),
             ]);
         }
 
         return response()->json(['status' => 'error'], 404);
+    }
+
+    public function csrfToken()
+    {
+        return response()->json([
+            'csrf_token' => csrf_token(),
+        ]);
     }
 
     public function markMessageRead(Request $request)

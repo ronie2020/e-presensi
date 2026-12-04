@@ -7,7 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\QueryException;
 use Illuminate\Validation\Rule;
 
 // Import library Excel & Class Export/Import
@@ -285,11 +287,37 @@ class UserController extends Controller
             return redirect()->route('users.index')->with('error', 'Anda tidak memiliki wewenang menghapus sesama Administrator. Hubungi Superadmin.');
         }
 
-        if ($user->photo_path) {
-            Storage::disk('public')->delete($user->photo_path);
+        $photoPath = $user->photo_path;
+
+        try {
+            DB::transaction(function () use ($user) {
+                $fallbackUserId = Auth::id();
+
+                // Lepaskan atau alihkan referensi foreign key yang bersifat RESTRICT agar user dapat dihapus tanpa error
+                DB::table('student_permits')
+                    ->where('pic_teacher_id', $user->id)
+                    ->update(['pic_teacher_id' => null]);
+
+                DB::table('discipline_records')
+                    ->where('recorded_by_user_id', $user->id)
+                    ->update(['recorded_by_user_id' => $fallbackUserId]);
+
+                DB::table('teaching_sessions')
+                    ->where('teacher_id', $user->id)
+                    ->update(['teacher_id' => $fallbackUserId]);
+
+                $user->delete();
+            });
+        } catch (QueryException $e) {
+            return redirect()->route('users.index')->with(
+                'error',
+                'Gagal menghapus pengguna karena akun ini masih terhubung dengan data penting lain di sistem.'
+            );
         }
 
-        $user->delete();
+        if ($photoPath) {
+            Storage::disk('public')->delete($photoPath);
+        }
 
         return redirect()->route('users.index')->with('success', 'Pengguna berhasil dihapus.');
     }

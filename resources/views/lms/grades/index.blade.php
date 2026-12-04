@@ -48,11 +48,11 @@
                             </button>
                         @endif
                         @if((($selectedLevelId ?? false) || ($selectedClassId ?? false)) && ($selectedSubjectId ?? false) && isset($assignments) && $assignments->isNotEmpty())
-                            <a href="{{ route('lms.grades.export', ['level_id' => $selectedLevelId ?? '', 'class_id' => $selectedClassId ?? '', 'subject_id' => $selectedSubjectId]) }}" class="btn-export px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-500/30 hover:scale-[1.02] transition-all flex items-center gap-2 border border-white/20 active:scale-95">
+                            <a href="{{ route('lms.grades.export', ['level_id' => $selectedLevelId ?? '', 'class_id' => $selectedClassId ?? '', 'subject_id' => $selectedSubjectId, 'period' => $selectedPeriod ?? 'semester']) }}" class="btn-export px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-500/30 hover:scale-[1.02] transition-all flex items-center gap-2 border border-white/20 active:scale-95">
                                 <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
                                 <span>Export Excel</span>
                             </a>
-                            <a href="{{ route('lms.grades.print', ['level_id' => $selectedLevelId ?? '', 'class_id' => $selectedClassId ?? '', 'subject_id' => $selectedSubjectId]) }}" target="_blank" class="btn-print px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm border border-white/20 backdrop-blur-md hover:scale-[1.02] transition-all flex items-center gap-2 active:scale-95">
+                            <a href="{{ route('lms.grades.print', ['level_id' => $selectedLevelId ?? '', 'class_id' => $selectedClassId ?? '', 'subject_id' => $selectedSubjectId, 'period' => $selectedPeriod ?? 'semester']) }}" target="_blank" class="btn-print px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm border border-white/20 backdrop-blur-md hover:scale-[1.02] transition-all flex items-center gap-2 active:scale-95">
                                 <i class="ph-bold ph-printer text-base"></i>
                                 <span>Cetak PDF</span>
                             </a>
@@ -123,10 +123,11 @@
                             <label class="block text-[10px] font-bold text-sky-400 uppercase tracking-widest mb-2 ml-1">Periode Waktu <span class="text-rose-400">*</span></label>
                             <div class="relative group">
                                 <select name="period" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 font-bold text-white focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 h-14 px-5 appearance-none cursor-pointer transition-colors shadow-sm [color-scheme:dark]" required>
-                                    <option value="semester" {{ ($selectedPeriod ?? 'semester') == 'semester' ? 'selected' : '' }} class="bg-slate-900 text-white">Rekap Semester (Rapor)</option>
+                                    <option value="semester" {{ ($selectedPeriod ?? 'semester') == 'semester' ? 'selected' : '' }} class="bg-slate-900 text-white">Semester Aktif ({{ $activeSemesterLabel ?? 'Rapor' }})</option>
                                     <option value="monthly" {{ ($selectedPeriod ?? '') == 'monthly' ? 'selected' : '' }} class="bg-slate-900 text-white">Bulanan (Bulan Ini)</option>
                                     <option value="weekly" {{ ($selectedPeriod ?? '') == 'weekly' ? 'selected' : '' }} class="bg-slate-900 text-white">Mingguan (Minggu Ini)</option>
                                     <option value="daily" {{ ($selectedPeriod ?? '') == 'daily' ? 'selected' : '' }} class="bg-slate-900 text-white">Harian (Hari Ini)</option>
+                                    <option value="all" {{ ($selectedPeriod ?? '') == 'all' ? 'selected' : '' }} class="bg-slate-900 text-white">Semua Riwayat (Lintas Tahun)</option>
                                 </select>
                                 <div class="absolute inset-y-0 right-5 flex items-center pointer-events-none text-slate-500 group-focus-within:text-sky-400"><i class="ph-bold ph-caret-down text-lg"></i></div>
                             </div>
