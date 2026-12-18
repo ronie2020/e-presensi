@@ -16,6 +16,11 @@ use Illuminate\Support\Str;
 
 class ReportArchiveController extends Controller
 {
+    private function isGlobalManager($user): bool
+    {
+        return (bool) ($user && $user->hasAnyRole(['Superadmin', 'Admin', 'Kepala Sekolah']));
+    }
+
     /**
      * Ambil daftar kelas yang boleh diakses oleh pengguna (Admin/Kepsek atau Wali Kelas).
      */
@@ -25,7 +30,7 @@ class ReportArchiveController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        if ($user->hasAnyRole(['Superadmin', 'Admin', 'Kepala Sekolah'])) {
+        if ($this->isGlobalManager($user)) {
             return SchoolClass::orderBy('name', 'asc')->get();
         }
 
@@ -181,6 +186,7 @@ class ReportArchiveController extends Controller
 
         $isGradeSeven = $this->isGradeSevenClass($selectedClass);
         $isReleasedNow = $batch ? $batch->isReleasedNow() : false;
+        $canManageAllClasses = $this->isGlobalManager($user);
 
         return view('report_archives.index', [
             'accessibleClasses' => $accessibleClasses,
@@ -196,6 +202,7 @@ class ReportArchiveController extends Controller
             'uploadedCoverCount' => $uploadedCoverCount,
             'isGradeSeven' => $isGradeSeven,
             'isReleasedNow' => $isReleasedNow,
+            'canManageAllClasses' => $canManageAllClasses,
         ]);
     }
 
@@ -211,33 +218,67 @@ class ReportArchiveController extends Controller
             'is_published' => 'nullable|boolean',
             'release_at' => 'nullable|date',
             'notes' => 'nullable|string|max:1000',
+            'scope' => 'nullable|in:class,all',
         ]);
 
         $user = Auth::user();
         $classId = (int) $validated['class_id'];
-        $this->authorizeClassAccess($user, $classId);
+        $scope = $validated['scope'] ?? 'class';
 
         $semester = $this->normalizeSemester($validated['semester']);
+        $academicYear = trim($validated['academic_year']);
         $releaseAt = !empty($validated['release_at'])
             ? Carbon::parse($validated['release_at'], config('app.timezone'))
             : null;
+        $isPublished = $request->boolean('is_published');
+        $notes = $validated['notes'] ?? null;
+
+        if ($scope === 'all') {
+            if (!$this->isGlobalManager($user)) {
+                abort(403, 'Hanya Admin atau Kepala Sekolah yang dapat menerapkan pengaturan ke seluruh kelas.');
+            }
+
+            $allClassIds = SchoolClass::pluck('id');
+            foreach ($allClassIds as $targetClassId) {
+                ReportCardBatch::updateOrCreate(
+                    [
+                        'class_id' => $targetClassId,
+                        'academic_year' => $academicYear,
+                        'semester' => $semester,
+                    ],
+                    [
+                        'is_published' => $isPublished,
+                        'release_at' => $releaseAt,
+                        'notes' => $notes,
+                    ]
+                );
+            }
+
+            return redirect()->route('report-archives.index', [
+                'class_id' => $classId,
+                'academic_year' => $academicYear,
+                'semester' => $semester,
+            ])->with('success', 'Pengaturan jadwal pembagian rapor berhasil diterapkan ke seluruh kelas (' . $allClassIds->count() . ' kelas).');
+        }
+
+        $this->authorizeClassAccess($user, $classId);
 
         ReportCardBatch::updateOrCreate(
             [
                 'class_id' => $classId,
-                'academic_year' => trim($validated['academic_year']),
+                'academic_year' => $academicYear,
                 'semester' => $semester,
             ],
             [
-                'is_published' => $request->boolean('is_published'),
+                'is_published' => $isPublished,
                 'release_at' => $releaseAt,
-                'notes' => $validated['notes'] ?? null,
+                'notes' => $notes,
             ]
         );
 
         return redirect()->route('report-archives.index', [
             'class_id' => $classId,
-            'academic_year' => trim($validated['academic_year']),
+            'academic_year' => $academicYear,
             'semester' => $semester,
         ])->with('success', 'Pengaturan jadwal pembagian rapor berhasil disimpan.');
     }
@@ -521,13 +562,12 @@ class ReportArchiveController extends Controller
         $fallbackName = ($type === 'cover' ? 'cover-rapor-' : 'rapor-') . "{$studentSlug}-{$yearSlug}-{$file->semester}.pdf";
         $downloadName = $originalName ?: $fallbackName;
 
-        if ($request->boolean('download')) {
-            return Storage::disk('local')->download($path, $downloadName);
-        }
-
+        // Siswa hanya diizinkan melihat pratinjau (inline view), tidak diperbolehkan mengunduh file PDF.
         return response()->file(Storage::disk('local')->path($path), [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="' . addslashes($downloadName) . '"',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 }

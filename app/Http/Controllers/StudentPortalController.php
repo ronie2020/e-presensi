@@ -507,6 +507,11 @@ class StudentPortalController extends Controller
                 && now()->lessThan($file->batch->release_at);
         })->values();
 
+        $draftReportFiles = $archiveFiles->filter(function ($file) {
+            return !$file->isAccessibleByStudent()
+                && (!$file->batch || !$file->batch->is_published);
+        })->values();
+
         $data = [
             'student' => $student, 'isAlumni' => $isAlumni, 'tabs' => $tabs, 'today' => $today,
             'hadir' => $attStats['hadir'], 
@@ -560,7 +565,8 @@ class StudentPortalController extends Controller
             'upcomingAgendas' => $upcomingAgendas,
             'cbt_exam_results' => $cbt_exam_results,
             'releasedReportFiles' => $releasedReportFiles,
-            'scheduledReportFiles' => $scheduledReportFiles
+            'scheduledReportFiles' => $scheduledReportFiles,
+            'draftReportFiles' => $draftReportFiles
         ];
 
         return view('students.portal.show', $data);

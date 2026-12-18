@@ -2,15 +2,15 @@
     $targetStudent = isset($student) ? $student : (auth()->check() ? auth()->user()->student : null);
 @endphp
 
-{{-- BAGIAN 0: ARSIP RAPOR RESMI (PDF e-RAPOR KEMENDIKDASMEN) --}}
-@if((isset($releasedReportFiles) && $releasedReportFiles->isNotEmpty()) || (isset($scheduledReportFiles) && $scheduledReportFiles->isNotEmpty()))
-<div class="mb-8 space-y-4">
-    <div class="flex items-center justify-between gap-3">
+{{-- BAGIAN 0: ARSIP RAPOR RESMI (PDF e-RAPOR KEMENDIKDASMEN - MODE LIHAT SAJA) --}}
+@if((isset($releasedReportFiles) && $releasedReportFiles->isNotEmpty()) || (isset($scheduledReportFiles) && $scheduledReportFiles->isNotEmpty()) || (isset($draftReportFiles) && $draftReportFiles->isNotEmpty()))
+<div class="mb-8 space-y-4" x-data="portalReportPreview()">
+    <div class="flex flex-wrap items-center justify-between gap-3">
         <h3 class="text-lg font-black text-elevate-dark flex items-center gap-2">
-            <i class="ph-fill ph-file-pdf text-rose-500"></i> Arsip Rapor Resmi (PDF)
+            <i class="ph-fill ph-file-pdf text-rose-500"></i> Arsip Rapor Digital (Pratinjau)
         </h3>
-        <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-            Dokumen Resmi Sekolah
+        <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+            Hanya Lihat • Belum Bertanda Tangan Basah
         </span>
     </div>
 
@@ -40,29 +40,22 @@
 
                     <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
                         @if($rf->report_path)
-                            <a href="{{ route('portal.report_archive.download', ['file' => $rf->id, 'type' => 'report']) }}" target="_blank"
-                               class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition">
-                                <i class="ph-bold ph-eye"></i>
-                                <span>Lihat PDF Rapor</span>
-                            </a>
-                            <a href="{{ route('portal.report_archive.download', ['file' => $rf->id, 'type' => 'report', 'download' => 1]) }}"
-                               class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs flex items-center gap-1.5 transition">
-                                <i class="ph-bold ph-download-simple"></i>
-                                <span>Unduh Rapor</span>
-                            </a>
+                            <button type="button"
+                                    @click="openPreview('{{ route('portal.report_archive.download', ['file' => $rf->id, 'type' => 'report']) }}', 'Pratinjau Rapor TA {{ $rf->academic_year }} Semester {{ $rf->semester }}')"
+                                    class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition"
+                                    style="color: #ffffff !important;">
+                                <i class="ph-bold ph-eye" style="color: #ffffff !important;"></i>
+                                <span style="color: #ffffff !important;">Lihat Rapor</span>
+                            </button>
                         @endif
 
                         @if($rf->cover_path)
-                            <a href="{{ route('portal.report_archive.download', ['file' => $rf->id, 'type' => 'cover']) }}" target="_blank"
-                               class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center gap-1.5 transition">
+                            <button type="button"
+                                    @click="openPreview('{{ route('portal.report_archive.download', ['file' => $rf->id, 'type' => 'cover']) }}', 'Pratinjau Cover Rapor TA {{ $rf->academic_year }} Semester {{ $rf->semester }}')"
+                                    class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center gap-1.5 transition">
                                 <i class="ph-bold ph-book-bookmark"></i>
                                 <span>Lihat Cover</span>
-                            </a>
-                            <a href="{{ route('portal.report_archive.download', ['file' => $rf->id, 'type' => 'cover', 'download' => 1]) }}"
-                               class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-bold text-xs flex items-center gap-1.5 transition">
-                                <i class="ph-bold ph-download-simple"></i>
-                                <span>Unduh Cover</span>
-                            </a>
+                            </button>
                         @endif
                     </div>
                 </div>
@@ -77,13 +70,170 @@
                 <div>
                     <p class="font-black">Rapor PDF TA {{ $sf->academic_year }} Semester {{ $sf->semester }} Sudah Disiapkan</p>
                     <p class="text-xs text-amber-700 mt-0.5">
-                        Akan otomatis dibuka dan dapat diunduh pada <strong>{{ $sf->batch->release_at->timezone(config('app.timezone'))->translatedFormat('d F Y, H:i') }} WIB</strong>.
+                        Akan otomatis dibuka dan dapat dilihat pada <strong>{{ $sf->batch->release_at->timezone(config('app.timezone'))->translatedFormat('d F Y, H:i') }} WIB</strong>.
                     </p>
                 </div>
             </div>
         @endforeach
     @endif
+
+    @if(isset($draftReportFiles) && $draftReportFiles->isNotEmpty())
+        @foreach($draftReportFiles as $df)
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 flex items-center gap-3 text-xs sm:text-sm">
+                <i class="ph-fill ph-lock-key text-2xl text-slate-400 shrink-0"></i>
+                <div>
+                    <p class="font-black">Rapor PDF TA {{ $df->academic_year }} Semester {{ $df->semester }} Menunggu Publikasi</p>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        File rapor sudah diarsipkan oleh sekolah dan akan tampil setelah Wali Kelas / Admin mengaktifkan status publikasi di Arsip Rapor Digital.
+                    </p>
+                </div>
+            </div>
+        @endforeach
+    @endif
+
+    {{-- MODAL PRATINJAU PDF RAPOR (RESPONSIF HP & TANPA TOMBOL UNDUH) --}}
+    <template x-teleport="body">
+        <div x-show="pdfPreviewOpen" x-cloak style="display: none;"
+             class="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-6">
+            <div @click.away="closePreview()"
+                 class="bg-white rounded-none sm:rounded-3xl w-full max-w-5xl h-[100dvh] sm:h-[90vh] flex flex-col overflow-hidden shadow-2xl border-0 sm:border sm:border-slate-200">
+                <div class="px-4 sm:px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50 shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <h4 class="font-black text-slate-800 text-xs sm:text-base truncate" x-text="pdfPreviewTitle"></h4>
+                        <p class="text-[10px] sm:text-[11px] text-amber-700 font-semibold leading-tight">Mode Pratinjau Saja — Dokumen resmi bertanda tangan dibagikan oleh sekolah.</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" @click="changeZoom(-0.2)" class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm flex items-center justify-center" title="Perkecil">
+                            <i class="ph-bold ph-minus"></i>
+                        </button>
+                        <span class="text-[11px] font-mono font-bold text-slate-600 w-10 text-center" x-text="Math.round(zoomScale * 100) + '%'"></span>
+                        <button type="button" @click="changeZoom(0.2)" class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm flex items-center justify-center" title="Perbesar">
+                            <i class="ph-bold ph-plus"></i>
+                        </button>
+                        <button type="button" @click="closePreview()"
+                                class="ml-1 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 transition flex items-center justify-center shrink-0" title="Tutup">
+                            <i class="ph-bold ph-x text-base sm:text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 bg-slate-200/80 overflow-y-auto overflow-x-auto p-2 sm:p-4 relative" @contextmenu.prevent>
+                    <div x-show="loadingPdf" class="flex flex-col items-center justify-center h-full text-slate-600 gap-2">
+                        <i class="ph-bold ph-spinner animate-spin text-3xl text-sky-600"></i>
+                        <span class="text-xs font-bold">Memuat dokumen rapor...</span>
+                    </div>
+
+                    <div x-show="pdfError" x-cloak class="flex flex-col items-center justify-center h-full text-center p-6 gap-2">
+                        <i class="ph-duotone ph-warning-circle text-4xl text-rose-500"></i>
+                        <p class="text-sm font-bold text-slate-700" x-text="pdfError"></p>
+                    </div>
+
+                    <div id="portal-pdf-pages" class="flex flex-col items-center gap-3 w-full"></div>
+                </div>
+            </div>
+        </div>
+    </template>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script>
+    let portalActivePdfDoc = null;
+
+    function portalReportPreview() {
+        return {
+            pdfPreviewOpen: false,
+            pdfPreviewTitle: '',
+            pdfUrl: '',
+            loadingPdf: false,
+            pdfError: '',
+            zoomScale: 1,
+
+            async openPreview(url, title) {
+                this.pdfPreviewTitle = title;
+                this.pdfUrl = url;
+                this.pdfPreviewOpen = true;
+                this.loadingPdf = true;
+                this.pdfError = '';
+                this.zoomScale = 1;
+                portalActivePdfDoc = null;
+
+                await this.$nextTick();
+                const container = document.getElementById('portal-pdf-pages');
+                if (container) container.innerHTML = '';
+
+                if (!window.pdfjsLib) {
+                    this.loadingPdf = false;
+                    this.pdfError = 'Penampil PDF belum siap. Silakan muat ulang halaman.';
+                    return;
+                }
+
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+                try {
+                    const res = await fetch(url, { credentials: 'same-origin' });
+                    if (!res.ok) throw new Error('Gagal memuat dokumen (' + res.status + ')');
+                    const buffer = await res.arrayBuffer();
+
+                    try {
+                        portalActivePdfDoc = await window.pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
+                    } catch (workerErr) {
+                        portalActivePdfDoc = await window.pdfjsLib.getDocument({ data: buffer.slice(0), disableWorker: true }).promise;
+                    }
+
+                    await this.renderAllPages();
+                } catch (e) {
+                    console.error('Portal PDF preview error:', e);
+                    this.pdfError = 'Tidak dapat menampilkan dokumen rapor saat ini (' + (e?.message || 'Error') + ').';
+                } finally {
+                    this.loadingPdf = false;
+                }
+            },
+
+            async renderAllPages() {
+                if (!portalActivePdfDoc) return;
+                const container = document.getElementById('portal-pdf-pages');
+                if (!container) return;
+                container.innerHTML = '';
+
+                const containerWidth = Math.max(280, (container.parentElement?.clientWidth || window.innerWidth) - 24);
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                for (let pageNum = 1; pageNum <= portalActivePdfDoc.numPages; pageNum++) {
+                    const page = await portalActivePdfDoc.getPage(pageNum);
+                    const unscaled = page.getViewport({ scale: 1 });
+                    const fitScale = containerWidth / unscaled.width;
+                    const displayScale = fitScale * this.zoomScale;
+                    const viewport = page.getViewport({ scale: displayScale * dpr });
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.floor(viewport.width);
+                    canvas.height = Math.floor(viewport.height);
+                    canvas.style.width = Math.floor(unscaled.width * displayScale) + 'px';
+                    canvas.style.height = Math.floor(unscaled.height * displayScale) + 'px';
+                    canvas.className = 'bg-white shadow-lg rounded-lg max-w-none';
+
+                    const ctx = canvas.getContext('2d');
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+                    container.appendChild(canvas);
+                }
+            },
+
+            async changeZoom(delta) {
+                const next = Math.max(0.75, Math.min(2.2, Number((this.zoomScale + delta).toFixed(2))));
+                if (next === this.zoomScale) return;
+                this.zoomScale = next;
+                await this.renderAllPages();
+            },
+
+            closePreview() {
+                this.pdfPreviewOpen = false;
+                this.pdfUrl = '';
+                portalActivePdfDoc = null;
+                const container = document.getElementById('portal-pdf-pages');
+                if (container) container.innerHTML = '';
+            }
+        };
+    }
+</script>
 @endif
 
 {{-- BAGIAN 1: NILAI SEMESTER BERJALAN (Bawaan Sistem) --}}

@@ -27,58 +27,58 @@
             {{-- HERO & FILTER BAR --}}
             <div class="relative rounded-[2.25rem] bg-gradient-to-br from-[#0d52a1] via-[#031d3d] to-[#021124] p-6 sm:p-8 text-white shadow-2xl border border-white/15 overflow-hidden">
                 <div class="absolute -top-20 -right-20 w-72 h-72 bg-sky-400/20 rounded-full blur-[90px] pointer-events-none"></div>
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                     <div class="space-y-2 max-w-2xl">
                         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-sky-300 text-[11px] font-bold uppercase tracking-wider">
                             <i class="ph-bold ph-file-pdf text-sky-300"></i>
                             <span>Arsip e-Rapor Kemendikdasmen</span>
                         </div>
-                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
+                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white" style="color: #ffffff !important;">
                             Arsip Rapor &amp; Leger Kelas {{ $selectedClass->name }}
                         </h1>
-                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed" style="color: #cbd5e1 !important;">
                             Unggah PDF rapor siswa (satuan atau gabungan 1 kelas otomatis pecah per siswa), cover depan khusus kelas 7, file leger kelas, serta atur jadwal buka akses siswa.
                         </p>
                     </div>
 
-                    <form action="{{ route('report-archives.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/15 w-full lg:w-auto">
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1">Tahun Ajaran</label>
-                            <select name="academic_year" class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3 focus:ring-sky-400 focus:border-sky-400">
+                    <form action="{{ route('report-archives.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap xl:flex-nowrap items-end gap-3 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/15 w-full xl:w-auto shrink-0">
+                        <div class="min-w-[130px]">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1" style="color: #bae6fd !important;">Tahun Ajaran</label>
+                            <select name="academic_year" class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3 focus:ring-sky-400 focus:border-sky-400 cursor-pointer">
                                 @foreach($academicYears as $yearOption)
                                     <option value="{{ $yearOption }}" {{ $selectedYear === $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
                                 @endforeach
                             </select>
                         </div>
 
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1">Semester</label>
-                            <select name="semester" class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3 focus:ring-sky-400 focus:border-sky-400">
+                        <div class="min-w-[105px]">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1" style="color: #bae6fd !important;">Semester</label>
+                            <select name="semester" class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3 focus:ring-sky-400 focus:border-sky-400 cursor-pointer">
                                 <option value="Ganjil" {{ $selectedSemester === 'Ganjil' ? 'selected' : '' }}>Ganjil</option>
                                 <option value="Genap" {{ $selectedSemester === 'Genap' ? 'selected' : '' }}>Genap</option>
                             </select>
                         </div>
 
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1">Kelas</label>
+                        <div class="min-w-[95px]">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1" style="color: #bae6fd !important;">Kelas</label>
                             @if($accessibleClasses->count() > 1)
-                                <select name="class_id" class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3 focus:ring-sky-400 focus:border-sky-400">
+                                <select name="class_id" class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3 focus:ring-sky-400 focus:border-sky-400 cursor-pointer">
                                     @foreach($accessibleClasses as $cls)
                                         <option value="{{ $cls->id }}" {{ $selectedClass->id === $cls->id ? 'selected' : '' }}>{{ $cls->name }}</option>
                                     @endforeach
                                 </select>
                             @else
                                 <input type="hidden" name="class_id" value="{{ $selectedClass->id }}">
-                                <div class="rounded-xl bg-slate-900/70 border border-white/15 text-white text-xs font-bold py-2.5 px-3">
+                                <div class="rounded-xl bg-slate-900/70 border border-white/15 text-white text-xs font-bold py-2.5 px-3" style="color: #ffffff !important;">
                                     {{ $selectedClass->name }}
                                 </div>
                             @endif
                         </div>
 
-                        <div class="flex items-end">
-                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-1.5">
-                                <i class="ph-bold ph-funnel"></i>
-                                <span>Tampilkan</span>
+                        <div class="sm:col-span-2 lg:col-span-1">
+                            <button type="submit" class="w-full py-2.5 px-5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-1.5 whitespace-nowrap" style="color: #ffffff !important;">
+                                <i class="ph-bold ph-funnel" style="color: #ffffff !important;"></i>
+                                <span style="color: #ffffff !important;">Tampilkan</span>
                             </button>
                         </div>
                     </form>
@@ -218,7 +218,7 @@
                                 </div>
                             </div>
                             <input type="datetime-local" name="release_at" x-model="releaseAt"
-                                   class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900/90 text-slate-800 dark:text-white text-sm font-semibold px-3.5 py-2.5 focus:ring-sky-500 focus:border-sky-500 [color-scheme:dark]">
+                                   class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900/90 text-slate-800 dark:text-white text-sm font-semibold px-3.5 py-2.5 focus:ring-sky-500 focus:border-sky-500 dark:[color-scheme:dark]">
                             <p class="text-[11px] text-slate-400 mt-1">Kosongkan tanggal jika ingin langsung bisa dibuka siswa saat dicentang Publikasikan.</p>
                         </div>
 
@@ -228,10 +228,24 @@
                                       class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900/90 text-slate-800 dark:text-white text-xs px-3.5 py-2 focus:ring-sky-500 focus:border-sky-500">{{ old('notes', optional($batch)->notes) }}</textarea>
                         </div>
 
-                        <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2">
-                            <i class="ph-bold ph-floppy-disk"></i>
-                            <span>Simpan Pengaturan Rilis</span>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                            <button type="submit" name="scope" value="class"
+                                    class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2"
+                                    style="color: #ffffff !important;">
+                                <i class="ph-bold ph-floppy-disk" style="color: #ffffff !important;"></i>
+                                <span style="color: #ffffff !important;">Simpan Kelas {{ $selectedClass->name }}</span>
+                            </button>
+
+                            @if(!empty($canManageAllClasses))
+                                <button type="submit" name="scope" value="all"
+                                        onclick="return confirm('Terapkan pengaturan publikasi & jadwal rilis ini ke SELURUH KELAS pada TA {{ $selectedYear }} Semester {{ $selectedSemester }}?')"
+                                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold text-xs shadow-lg shadow-amber-500/25 transition flex items-center justify-center gap-2"
+                                        style="color: #ffffff !important;">
+                                    <i class="ph-bold ph-globe-hemisphere-east" style="color: #ffffff !important;"></i>
+                                    <span style="color: #ffffff !important;">Terapkan ke Seluruh Kelas</span>
+                                </button>
+                            @endif
+                        </div>
                     </form>
                 </div>
 
