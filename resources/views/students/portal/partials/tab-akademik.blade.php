@@ -2,6 +2,90 @@
     $targetStudent = isset($student) ? $student : (auth()->check() ? auth()->user()->student : null);
 @endphp
 
+{{-- BAGIAN 0: ARSIP RAPOR RESMI (PDF e-RAPOR KEMENDIKDASMEN) --}}
+@if((isset($releasedReportFiles) && $releasedReportFiles->isNotEmpty()) || (isset($scheduledReportFiles) && $scheduledReportFiles->isNotEmpty()))
+<div class="mb-8 space-y-4">
+    <div class="flex items-center justify-between gap-3">
+        <h3 class="text-lg font-black text-elevate-dark flex items-center gap-2">
+            <i class="ph-fill ph-file-pdf text-rose-500"></i> Arsip Rapor Resmi (PDF)
+        </h3>
+        <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Dokumen Resmi Sekolah
+        </span>
+    </div>
+
+    @if(isset($releasedReportFiles) && $releasedReportFiles->isNotEmpty())
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @foreach($releasedReportFiles as $rf)
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200/80 p-5 flex flex-col justify-between gap-4 hover:border-sky-300 transition-colors">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-black uppercase tracking-wider">
+                                TA {{ $rf->academic_year }} • Semester {{ $rf->semester }}
+                            </span>
+                            <h4 class="text-base font-black text-slate-800 mt-2">
+                                Rapor {{ optional($rf->schoolClass)->name ? 'Kelas ' . $rf->schoolClass->name : 'Semester ' . $rf->semester }}
+                            </h4>
+                            @if($rf->report_page_count)
+                                <p class="text-xs text-slate-500 mt-0.5">{{ $rf->report_page_count }} halaman PDF</p>
+                            @endif
+                            @if(optional($rf->batch)->notes)
+                                <p class="text-xs text-slate-500 mt-1.5 italic">"{{ $rf->batch->notes }}"</p>
+                            @endif
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shrink-0">
+                            <i class="ph-duotone ph-file-pdf text-2xl"></i>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                        @if($rf->report_path)
+                            <a href="{{ route('portal.report_archive.download', ['file' => $rf->id, 'type' => 'report']) }}" target="_blank"
+                               class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-eye"></i>
+                                <span>Lihat PDF Rapor</span>
+                            </a>
+                            <a href="{{ route('portal.report_archive.download', ['file' => $rf->id, 'type' => 'report', 'download' => 1]) }}"
+                               class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-download-simple"></i>
+                                <span>Unduh Rapor</span>
+                            </a>
+                        @endif
+
+                        @if($rf->cover_path)
+                            <a href="{{ route('portal.report_archive.download', ['file' => $rf->id, 'type' => 'cover']) }}" target="_blank"
+                               class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-book-bookmark"></i>
+                                <span>Lihat Cover</span>
+                            </a>
+                            <a href="{{ route('portal.report_archive.download', ['file' => $rf->id, 'type' => 'cover', 'download' => 1]) }}"
+                               class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-bold text-xs flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-download-simple"></i>
+                                <span>Unduh Cover</span>
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    @if(isset($scheduledReportFiles) && $scheduledReportFiles->isNotEmpty())
+        @foreach($scheduledReportFiles as $sf)
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-3 text-xs sm:text-sm">
+                <i class="ph-fill ph-clock-countdown text-2xl text-amber-500 shrink-0"></i>
+                <div>
+                    <p class="font-black">Rapor PDF TA {{ $sf->academic_year }} Semester {{ $sf->semester }} Sudah Disiapkan</p>
+                    <p class="text-xs text-amber-700 mt-0.5">
+                        Akan otomatis dibuka dan dapat diunduh pada <strong>{{ $sf->batch->release_at->timezone(config('app.timezone'))->translatedFormat('d F Y, H:i') }} WIB</strong>.
+                    </p>
+                </div>
+            </div>
+        @endforeach
+    @endif
+</div>
+@endif
+
 {{-- BAGIAN 1: NILAI SEMESTER BERJALAN (Bawaan Sistem) --}}
 <div class="mb-8">
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">

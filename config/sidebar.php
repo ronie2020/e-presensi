@@ -26,6 +26,13 @@ return [
                 'roles' => ['Superadmin', 'Wali Kelas', 'Admin', 'Kepala Sekolah'] 
             ],
             [
+                'name' => 'Arsip Rapor Digital',
+                'route' => 'report-archives.index',
+                'active_check' => 'report-archives.*',
+                'icon' => 'ph-file-pdf',
+                'roles' => ['Superadmin', 'Admin', 'Kepala Sekolah', 'Wali Kelas']
+            ],
+            [
                 'name' => 'Rekap Penggunaan Aplikasi',
                 'route' => 'system-analytics.index',
                 'active_check' => 'system-analytics.*',

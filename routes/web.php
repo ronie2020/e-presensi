@@ -26,6 +26,7 @@ use App\Http\Controllers\AttendanceSiswaController;
 use App\Http\Controllers\DisciplineController;
 use App\Http\Controllers\DisciplineTypeController;
 use App\Http\Controllers\GradeController;
+use App\Http\Controllers\ReportArchiveController;
 use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\ExtracurricularController;
 use App\Http\Controllers\ReportController;
@@ -165,6 +166,9 @@ Route::get('/portal/{student_id}', [StudentPortalController::class, 'show'])->na
 Route::get('/portal/student/{id}/card', [StudentPortalController::class, 'printCard'])->name('portal.card');
 Route::get('/portal/{id}/biodata', [StudentPortalController::class, 'biodata'])->name('portal.biodata');
 Route::get('/portal/{id}/report-card', [StudentPortalController::class, 'printReportCard'])->name('portal.report_card');
+Route::get('/portal/report-archive/{file}/{type}', [ReportArchiveController::class, 'studentDownload'])
+    ->whereIn('type', ['report', 'cover'])
+    ->name('portal.report_archive.download');
 Route::get('/kelulusan', [GraduationController::class, 'index'])->name('graduation.index');
 Route::post('/kelulusan/cek', [GraduationController::class, 'check'])->name('graduation.check');
 Route::get('/kelulusan/cetak/{id}', [GraduationController::class, 'printSkl'])->name('graduation.print');
@@ -362,6 +366,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/homeroom/dashboard', [\App\Http\Controllers\HomeroomController::class, 'index'])->name('homeroom.dashboard');
     Route::get('/homeroom/print', [\App\Http\Controllers\HomeroomController::class, 'print'])->name('homeroom.print');
     Route::get('/homeroom/export', [\App\Http\Controllers\HomeroomController::class, 'export'])->name('homeroom.export'); 
+    Route::prefix('report-archives')->name('report-archives.')->group(function () {
+        Route::get('/', [ReportArchiveController::class, 'index'])->name('index');
+        Route::post('/release', [ReportArchiveController::class, 'updateRelease'])->name('release');
+        Route::post('/leger', [ReportArchiveController::class, 'uploadLeger'])->name('leger.upload');
+        Route::get('/leger/{batch}/download', [ReportArchiveController::class, 'downloadLeger'])->name('leger.download');
+        Route::delete('/leger/{batch}', [ReportArchiveController::class, 'deleteLeger'])->name('leger.delete');
+        Route::post('/student-file', [ReportArchiveController::class, 'uploadStudentFile'])->name('student-file.upload');
+        Route::get('/student-file/{file}/{type}', [ReportArchiveController::class, 'previewAdminFile'])
+            ->whereIn('type', ['report', 'cover'])
+            ->name('student-file.preview');
+        Route::delete('/student-file/{file}/{type}', [ReportArchiveController::class, 'deleteStudentFile'])
+            ->whereIn('type', ['report', 'cover'])
+            ->name('student-file.delete');
+    });
     Route::get('/admin/bk/early-warning', [\App\Http\Controllers\BkTeacherController::class, 'earlyWarning'])->name('admin.bk.early_warning');
     // =========================================================================
     

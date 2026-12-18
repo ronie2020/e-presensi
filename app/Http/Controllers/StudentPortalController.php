@@ -34,6 +34,7 @@ use App\Models\CbtExam;
 use App\Models\CbtStudentExam; 
 use App\Models\AcademicCalendar;
 use App\Models\AcademicYear;
+use App\Models\StudentReportFile;
 use App\Models\StudentPointHistory;
 use Illuminate\Support\Facades\Storage;
 
@@ -484,6 +485,28 @@ class StudentPortalController extends Controller
             'perpustakaan' => ['icon' => 'books', 'label' => 'E-Library'], 
         ]);
 
+        $archiveFiles = StudentReportFile::with(['batch', 'schoolClass'])
+            ->where('student_id', $student->id)
+            ->orderByDesc('academic_year')
+            ->orderByDesc('id')
+            ->get()
+            ->filter(function ($file) {
+                return !empty($file->report_path) || !empty($file->cover_path);
+            })
+            ->values();
+
+        $releasedReportFiles = $archiveFiles->filter(function ($file) {
+            return $file->isAccessibleByStudent();
+        })->values();
+
+        $scheduledReportFiles = $archiveFiles->filter(function ($file) {
+            return !$file->isAccessibleByStudent()
+                && $file->batch
+                && $file->batch->is_published
+                && $file->batch->release_at
+                && now()->lessThan($file->batch->release_at);
+        })->values();
+
         $data = [
             'student' => $student, 'isAlumni' => $isAlumni, 'tabs' => $tabs, 'today' => $today,
             'hadir' => $attStats['hadir'], 
@@ -535,7 +558,9 @@ class StudentPortalController extends Controller
             'pendingTasks' => $pendingTasks,
             'calendarEvents' => $calendarEvents,
             'upcomingAgendas' => $upcomingAgendas,
-            'cbt_exam_results' => $cbt_exam_results
+            'cbt_exam_results' => $cbt_exam_results,
+            'releasedReportFiles' => $releasedReportFiles,
+            'scheduledReportFiles' => $scheduledReportFiles
         ];
 
         return view('students.portal.show', $data);
