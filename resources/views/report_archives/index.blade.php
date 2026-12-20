@@ -33,17 +33,17 @@
                             <i class="ph-bold ph-file-pdf text-sky-300"></i>
                             <span>Arsip e-Rapor Kemendikdasmen</span>
                         </div>
-                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white" style="color: #ffffff !important;">
+                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
                             Arsip Rapor &amp; Leger Kelas {{ $selectedClass->name }}
                         </h1>
-                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed" style="color: #cbd5e1 !important;">
+                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
                             Unggah PDF rapor siswa (satuan atau gabungan 1 kelas otomatis pecah per siswa), cover depan khusus kelas 7, file leger kelas, serta atur jadwal buka akses siswa.
                         </p>
                     </div>
 
                     <form action="{{ route('report-archives.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap xl:flex-nowrap items-end gap-3 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/15 w-full xl:w-auto shrink-0">
                         <div class="min-w-[130px]">
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1" style="color: #bae6fd !important;">Tahun Ajaran</label>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1">Tahun Ajaran</label>
                             <select name="academic_year" class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3 focus:ring-sky-400 focus:border-sky-400 cursor-pointer">
                                 @foreach($academicYears as $yearOption)
                                     <option value="{{ $yearOption }}" {{ $selectedYear === $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
@@ -52,7 +52,7 @@
                         </div>
 
                         <div class="min-w-[105px]">
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1" style="color: #bae6fd !important;">Semester</label>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1">Semester</label>
                             <select name="semester" class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3 focus:ring-sky-400 focus:border-sky-400 cursor-pointer">
                                 <option value="Ganjil" {{ $selectedSemester === 'Ganjil' ? 'selected' : '' }}>Ganjil</option>
                                 <option value="Genap" {{ $selectedSemester === 'Genap' ? 'selected' : '' }}>Genap</option>
@@ -60,7 +60,7 @@
                         </div>
 
                         <div class="min-w-[95px]">
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1" style="color: #bae6fd !important;">Kelas</label>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-1">Kelas</label>
                             @if($accessibleClasses->count() > 1)
                                 <select name="class_id" class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3 focus:ring-sky-400 focus:border-sky-400 cursor-pointer">
                                     @foreach($accessibleClasses as $cls)
@@ -69,7 +69,7 @@
                                 </select>
                             @else
                                 <input type="hidden" name="class_id" value="{{ $selectedClass->id }}">
-                                <div class="rounded-xl bg-slate-900/70 border border-white/15 text-white text-xs font-bold py-2.5 px-3" style="color: #ffffff !important;">
+                                <div class="rounded-xl bg-slate-900/70 border border-white/15 text-white text-xs font-bold py-2.5 px-3">
                                     {{ $selectedClass->name }}
                                 </div>
                             @endif

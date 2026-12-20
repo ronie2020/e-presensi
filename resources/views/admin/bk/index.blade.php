@@ -100,13 +100,13 @@
 
                     {{-- Quick Action --}}
                     <div class="hidden md:block">
-                        <div class="bg-[#031d3d]/90 backdrop-blur-md border border-white/20 rounded-2xl p-4 flex items-center gap-4 shadow-xl" style="background-color: rgba(3, 29, 61, 0.85) !important;">
+                        <div class="bg-[#031d3d]/90 backdrop-blur-md border border-white/20 rounded-2xl p-4 flex items-center gap-4 shadow-xl">
                             <div class="p-3 bg-sky-500/20 rounded-xl text-sky-300 shadow-inner border border-sky-400/25">
                                 <i class="ph-duotone ph-calendar-check text-2xl"></i>
                             </div>
                             <div>
-                                <div class="text-xs text-sky-300 font-bold uppercase tracking-wider" style="color: #7dd3fc !important;">Hari Ini</div>
-                                <div class="text-lg font-black text-white" style="color: #ffffff !important;">{{ now()->translatedFormat('l, d F Y') }}</div>
+                                <div class="text-xs text-sky-300 font-bold uppercase tracking-wider">Hari Ini</div>
+                                <div class="text-lg font-black text-white">{{ now()->translatedFormat('l, d F Y') }}</div>
                             </div>
                         </div>
                     </div>

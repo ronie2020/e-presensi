@@ -68,29 +68,29 @@
                     
                     {{-- KUMPULAN TOMBOL NAVIGASI ATAS --}}
                     <div class="flex flex-wrap gap-3 mb-6 justify-center lg:justify-start">
-                        <a href="{{ route('dashboard') }}" class="group bg-white/10 hover:bg-white/20 text-white px-5 py-3 rounded-xl font-bold text-sm backdrop-blur-md border border-white/20 transition-all flex items-center gap-2 shadow-sm w-fit" style="color: #ffffff !important;">
+                        <a href="{{ route('dashboard') }}" class="group bg-white/10 hover:bg-white/20 text-white px-5 py-3 rounded-xl font-bold text-sm backdrop-blur-md border border-white/20 transition-all flex items-center gap-2 shadow-sm w-fit">
                             <i class="ph-bold ph-arrow-left text-lg text-sky-300 group-hover:-translate-x-1 transition-transform"></i>
-                            <span style="color: #ffffff !important;">Kembali ke Dashboard</span>
+                            <span>Kembali ke Dashboard</span>
                         </a>
                         
                         {{-- TOMBOL LEADERBOARD SISWA TERAJIN --}}
-                        <a href="{{ route('teacher.habits.leaderboard') }}" class="group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white px-5 py-3 rounded-xl font-bold text-sm border border-white/20 transition-all flex items-center gap-2 shadow-lg shadow-orange-500/25 w-fit" style="color: #ffffff !important;">
-                            <i class="ph-fill ph-trophy text-lg group-hover:scale-110 transition-transform" style="color: #ffffff !important;"></i>
-                            <span style="color: #ffffff !important;">Siswa Terajin</span>
+                        <a href="{{ route('teacher.habits.leaderboard') }}" class="group bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white px-5 py-3 rounded-xl font-bold text-sm border border-white/20 transition-all flex items-center gap-2 shadow-lg shadow-orange-500/25 w-fit">
+                            <i class="ph-fill ph-trophy text-lg group-hover:scale-110 transition-transform"></i>
+                            <span>Siswa Terajin</span>
                         </a>
                     </div>
 
-                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-sky-300 text-[10px] font-black uppercase tracking-[0.2em] mb-5 backdrop-blur-md shadow-sm" style="color: #7dd3fc !important;">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-sky-300 text-[10px] font-black uppercase tracking-[0.2em] mb-5 backdrop-blur-md shadow-sm">
                         <span class="relative flex h-2 w-2">
                           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
                           <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-400"></span>
                         </span>
                         Sistem Monitoring Karakter
                     </div>
-                    <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-4 leading-tight" style="color: #ffffff !important;">
+                    <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-4 leading-tight">
                         Pantau <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#56bbf1] via-sky-200 to-[#38bdf8]">Kebiasaan</span> Siswa
                     </h1>
-                    <p class="text-slate-300 text-sm md:text-base max-w-xl leading-relaxed font-medium" style="color: #e2e8f0 !important;">
+                    <p class="text-slate-300 text-sm md:text-base max-w-xl leading-relaxed font-medium">
                         Kelola dan tinjau perkembangan karakter siswa secara real-time. Berikan apresiasi terbaik untuk setiap langkah kecil mereka.
                     </p>
                 </div>

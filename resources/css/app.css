@@ -112,39 +112,87 @@ html:not(.dark) main .bg-elevate-gradient-card {
     color: #0f172a !important;
 }
 
-/* Pertahankan kontras teks putih pada Hero Banner Berwarna (Gradients & Solid Colors) */
-html:not(.dark) [class*="from-[#0d52a1]"],
-html:not(.dark) [class*="from-[#0d52a1]"] h1,
-html:not(.dark) [class*="from-[#0d52a1]"] h2,
-html:not(.dark) [class*="from-[#0d52a1]"] h3,
-html:not(.dark) [class*="from-[#0d52a1]"] p:not([class*="text-slate-900"]),
-html:not(.dark) [class*="from-[#0d52a1]"] span.text-white,
-html:not(.dark) [class*="from-[#0d52a1]"] span.text-slate-100,
-html:not(.dark) [class*="from-[#0d52a1]"] span.text-slate-200,
-html:not(.dark) [class*="from-[#0d52a1]"] .text-slate-200,
-html:not(.dark) [class*="from-[#0d52a1]"] .text-slate-300,
-html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-300,
-html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-200,
-html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-100,
-html:not(.dark) .bg-elevate-gradient-main,
+/* Hero Banner Light Mode (Dominan Putih Bersih & Aksen Biru Lembut yang Serasi) */
+html:not(.dark) div[class*="from-[#0d52a1]"],
+html:not(.dark) section[class*="from-[#0d52a1]"],
+html:not(.dark) .bg-elevate-gradient-main {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fbff 55%, #eff6ff 100%) !important;
+    border-color: #dbeafe !important;
+    box-shadow: 0 20px 45px -15px rgba(13, 82, 161, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.04) !important;
+    color: #0f172a !important;
+}
+
+html:not(.dark) div[class*="from-[#0d52a1]"] h1,
+html:not(.dark) div[class*="from-[#0d52a1]"] h2,
+html:not(.dark) div[class*="from-[#0d52a1]"] h3,
+html:not(.dark) section[class*="from-[#0d52a1]"] h1,
+html:not(.dark) section[class*="from-[#0d52a1]"] h2,
+html:not(.dark) section[class*="from-[#0d52a1]"] h3,
 html:not(.dark) .bg-elevate-gradient-main h1,
 html:not(.dark) .bg-elevate-gradient-main h2,
-html:not(.dark) .bg-elevate-gradient-main h3,
+html:not(.dark) .bg-elevate-gradient-main h3 {
+    color: #0f172a !important;
+}
+
+html:not(.dark) div[class*="from-[#0d52a1]"] p,
+html:not(.dark) section[class*="from-[#0d52a1]"] p,
 html:not(.dark) .bg-elevate-gradient-main p {
-    color: #ffffff !important;
+    color: #475569 !important;
 }
 
-html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-300,
-html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-200,
-html:not(.dark) [class*="from-[#0d52a1]"] .text-sky-100 {
-    color: #7dd3fc !important;
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-clip-text,
+html:not(.dark) section[class*="from-[#0d52a1]"] .bg-clip-text,
+html:not(.dark) .bg-elevate-gradient-main .bg-clip-text {
+    background-image: linear-gradient(to right, #0d52a1, #0284c7, #0ea5e9) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
 }
 
-html:not(.dark) [class*="from-[#0d52a1]"] .text-slate-300,
-html:not(.dark) [class*="from-[#0d52a1]"] .text-slate-200 {
-    color: #e2e8f0 !important;
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]):not(a[class*="bg-gradient-to-"] *):not(button[class*="bg-gradient-to-"] *):not([class*="bg-sky-5"] *):not([class*="bg-sky-6"] *):not([class*="bg-blue-6"] *):not([class*="bg-emerald-6"] *):not([class*="bg-amber-5"] *),
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-slate-100,
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-slate-200,
+html:not(.dark) section[class*="from-[#0d52a1]"] .text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]):not(a[class*="bg-gradient-to-"] *):not(button[class*="bg-gradient-to-"] *),
+html:not(.dark) section[class*="from-[#0d52a1]"] .text-slate-100,
+html:not(.dark) section[class*="from-[#0d52a1]"] .text-slate-200,
+html:not(.dark) .bg-elevate-gradient-main .text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]),
+html:not(.dark) .bg-elevate-gradient-main .text-slate-100,
+html:not(.dark) .bg-elevate-gradient-main .text-slate-200 {
+    color: #0f172a !important;
 }
 
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-slate-300,
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-slate-400,
+html:not(.dark) section[class*="from-[#0d52a1]"] .text-slate-300,
+html:not(.dark) section[class*="from-[#0d52a1]"] .text-slate-400,
+html:not(.dark) .bg-elevate-gradient-main .text-slate-300,
+html:not(.dark) .bg-elevate-gradient-main .text-slate-400 {
+    color: #475569 !important;
+}
+
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-sky-300,
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-sky-200,
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-sky-100,
+html:not(.dark) section[class*="from-[#0d52a1]"] .text-sky-300,
+html:not(.dark) section[class*="from-[#0d52a1]"] .text-sky-200,
+html:not(.dark) section[class*="from-[#0d52a1]"] .text-sky-100,
+html:not(.dark) .bg-elevate-gradient-main .text-sky-300,
+html:not(.dark) .bg-elevate-gradient-main .text-sky-200,
+html:not(.dark) .bg-elevate-gradient-main .text-sky-100 {
+    color: #0284c7 !important;
+}
+
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-emerald-300,
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-emerald-200 {
+    color: #059669 !important;
+}
+
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-amber-300,
+html:not(.dark) div[class*="from-[#0d52a1]"] .text-amber-200 {
+    color: #b45309 !important;
+}
+
+/* Chips, pill, dan kartu di dalam Hero Banner saat Light Mode -> Putih Bersih */
 html:not(.dark) main .bg-elevate-dark .bg-white\/10,
 html:not(.dark) main .bg-elevate-dark .bg-white\/5,
 html:not(.dark) main .bg-elevate-dark .bg-white\/15,
@@ -152,34 +200,45 @@ html:not(.dark) main .bg-elevate-dark .bg-white\/20,
 html:not(.dark) .bg-elevate-dark .bg-white\/10,
 html:not(.dark) .bg-elevate-dark .bg-white\/5,
 html:not(.dark) .bg-elevate-dark .bg-white\/15,
-html:not(.dark) .bg-elevate-dark .bg-white\/20,
-html:not(.dark) main [class*="from-[#0d52a1]"] .bg-white\/10,
-html:not(.dark) main [class*="from-[#0d52a1]"] .bg-white\/5,
-html:not(.dark) main [class*="from-[#0d52a1]"] .bg-white\/15,
-html:not(.dark) main [class*="from-[#0d52a1]"] .bg-white\/20,
-html:not(.dark) [class*="from-[#0d52a1]"] .bg-white\/10,
-html:not(.dark) [class*="from-[#0d52a1]"] .bg-white\/5,
-html:not(.dark) [class*="from-[#0d52a1]"] .bg-white\/15,
-html:not(.dark) [class*="from-[#0d52a1]"] .bg-white\/20 {
+html:not(.dark) .bg-elevate-dark .bg-white\/20 {
     background-color: rgba(255, 255, 255, 0.12) !important;
     border-color: rgba(255, 255, 255, 0.2) !important;
     color: #ffffff !important;
 }
 
-/* Pertahankan kartu showcase gelap transparan di dalam Hero Banner saat Light Mode */
-html:not(.dark) main [class*="from-[#0d52a1]"] .bg-\[\#031d3d\]\/90,
-html:not(.dark) main [class*="from-[#0d52a1]"] .bg-\[\#021124\]\/90,
-html:not(.dark) main [class*="from-[#0d52a1]"] .bg-\[\#021124\]\/80,
-html:not(.dark) main [class*="from-[#0d52a1]"] .bg-slate-900\/80,
-html:not(.dark) main [class*="from-[#0d52a1]"] .bg-slate-800\/80,
-html:not(.dark) [class*="from-[#0d52a1]"] .bg-\[\#031d3d\]\/90,
-html:not(.dark) [class*="from-[#0d52a1]"] .bg-\[\#021124\]\/90,
-html:not(.dark) [class*="from-[#0d52a1]"] .bg-\[\#021124\]\/80,
-html:not(.dark) [class*="from-[#0d52a1]"] .bg-slate-900\/80,
-html:not(.dark) [class*="from-[#0d52a1]"] .bg-slate-800\/80 {
-    background-color: rgba(3, 29, 61, 0.85) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
-    color: #ffffff !important;
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-white\/10,
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-white\/5,
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-white\/15,
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-white\/20,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-white\/10,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-white\/5,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-white\/15,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-white\/20 {
+    background-color: #ffffff !important;
+    border-color: #dbeafe !important;
+    color: #1e293b !important;
+    box-shadow: 0 2px 10px -2px rgba(13, 82, 161, 0.08) !important;
+}
+
+/* Kartu showcase & floating bubbles di dalam Hero Banner saat Light Mode -> Putih Bersih */
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-\[\#031d3d\]\/90,
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-\[\#021124\]\/90,
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-\[\#021124\]\/80,
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-slate-900\/80,
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-slate-900\/90,
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-slate-900\/70,
+html:not(.dark) main div[class*="from-[#0d52a1]"] .bg-slate-800\/80,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-\[\#031d3d\]\/90,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-\[\#021124\]\/90,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-\[\#021124\]\/80,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-slate-900\/80,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-slate-900\/90,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-slate-900\/70,
+html:not(.dark) div[class*="from-[#0d52a1]"] .bg-slate-800\/80 {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 12px 30px -10px rgba(13, 82, 161, 0.14) !important;
 }
 
 /* Teks putih/terang di atas kartu/konten putih -> ubah menjadi gelap berbobot */

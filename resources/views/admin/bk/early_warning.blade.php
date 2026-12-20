@@ -29,9 +29,9 @@
                         <p class="text-slate-300 text-sm md:text-base font-medium leading-relaxed">Daftar kasus siswa yang ditangkap otomatis oleh sistem berdasarkan akumulasi absen dan poin kedisiplinan. Segera tindak lanjuti.</p>
                     </div>
                     <div class="shrink-0">
-                        <a href="{{ route('admin.bk.index') }}" class="px-5 py-3 bg-white/10 hover:bg-white/20 text-white text-sm font-bold rounded-2xl border border-white/20 transition-all flex items-center gap-2 shadow-lg backdrop-blur-md active:scale-95" style="color: #ffffff !important;">
+                        <a href="{{ route('admin.bk.index') }}" class="px-5 py-3 bg-white/10 hover:bg-white/20 text-white text-sm font-bold rounded-2xl border border-white/20 transition-all flex items-center gap-2 shadow-lg backdrop-blur-md active:scale-95">
                             <i class="ph-bold ph-list-dashes text-sky-300"></i>
-                            <span style="color: #ffffff !important;">Lihat Semua Antrean BK</span>
+                            <span>Lihat Semua Antrean BK</span>
                         </a>
                     </div>
                 </div>

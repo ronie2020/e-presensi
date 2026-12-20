@@ -196,56 +196,56 @@
                 </div>
                 
                 {{-- FILTER CONTROLS --}}
-                <div class="flex flex-col gap-3 w-full md:w-auto md:min-w-[340px] filter-group no-print">
+                <div class="flex flex-col gap-3 w-full lg:w-auto lg:min-w-[430px] filter-group no-print">
                     <div class="flex items-center justify-between bg-white/5 backdrop-blur-xl rounded-2xl p-1.5 border border-white/15 mb-1 relative shadow-sm hover:border-white/25 transition-colors">
                         <div x-show="loadingTarget === 'date'" class="absolute inset-0 bg-[#031d3d]/80 backdrop-blur-sm rounded-2xl flex items-center justify-center z-10">
                             <i class="ph-bold ph-spinner animate-spin text-elevate-accent text-xl"></i>
                         </div>
 
-                        <button @click="changeDate(-1)" :disabled="loading" aria-label="Tanggal Sebelumnya" class="p-2.5 hover:bg-white/10 rounded-xl text-slate-300 hover:text-white transition-all disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-elevate-accent/30 active:scale-95">
+                        <button @click="changeDate(-1)" :disabled="loading" aria-label="Tanggal Sebelumnya" class="p-2.5 hover:bg-white/10 rounded-xl text-slate-300 hover:text-white transition-all disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-elevate-accent/30 active:scale-95 shrink-0">
                             <i class="ph-bold ph-caret-left"></i>
                         </button>
                         <div class="relative group/date flex-1 mx-2">
-                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none z-10">
                                 <i class="ph-bold ph-calendar text-slate-400 group-hover/date:text-elevate-accent transition-colors"></i>
                             </div>
                             <input type="date" x-model="date" aria-label="Pilih Tanggal" @change="loading = true; loadingTarget = 'date'; updateFilter(period)" 
-                                class="w-full bg-transparent border-none text-white text-xs font-bold text-center focus:ring-0 cursor-pointer py-2">
+                                class="w-full bg-transparent border-none text-white text-xs font-bold focus:ring-0 cursor-pointer py-2 pl-10 pr-2 rounded-xl">
                         </div>
-                        <button @click="changeDate(1)" :disabled="loading" aria-label="Tanggal Berikutnya" class="p-2.5 hover:bg-white/10 rounded-xl text-slate-300 hover:text-white transition-all disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-elevate-accent/30 active:scale-95">
+                        <button @click="changeDate(1)" :disabled="loading" aria-label="Tanggal Berikutnya" class="p-2.5 hover:bg-white/10 rounded-xl text-slate-300 hover:text-white transition-all disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-elevate-accent/30 active:scale-95 shrink-0">
                             <i class="ph-bold ph-caret-right"></i>
                         </button>
                     </div>
 
-                    <div class="bg-white/5 backdrop-blur-xl p-1.5 rounded-2xl flex border border-white/15 shadow-sm overflow-x-auto hover:border-white/25 transition-colors">
+                    <div class="bg-white/5 backdrop-blur-xl p-1.5 rounded-2xl flex items-center gap-1 border border-white/15 shadow-sm overflow-x-auto hover:border-white/25 transition-colors">
                         <button @click="updateFilter('today')" :disabled="loading"
                             :class="period === 'today' ? 'bg-gradient-to-r from-elevate-primary to-sky-600 text-white shadow-lg border-elevate-accent/50' : 'text-slate-300 hover:bg-white/10 hover:text-white border-transparent'" 
-                            class="flex-1 py-3 px-3 md:px-4 text-[10px] md:text-xs font-black uppercase tracking-widest rounded-xl transition-all duration-300 flex justify-center items-center gap-1.5 whitespace-nowrap border focus:outline-none active:scale-95">
+                            class="flex-1 py-2.5 px-2.5 md:px-3.5 text-[10px] md:text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 flex justify-center items-center gap-1.5 whitespace-nowrap border focus:outline-none active:scale-95">
                             <i x-show="loading && loadingTarget === 'today'" class="ph-bold ph-spinner animate-spin"></i>
                             <span x-text="(loading && loadingTarget === 'today') ? '' : 'Harian'"></span>
                         </button>
 
                         <button @click="updateFilter('week')" :disabled="loading"
                             :class="period === 'week' ? 'bg-gradient-to-r from-elevate-primary to-sky-600 text-white shadow-lg border-elevate-accent/50' : 'text-slate-300 hover:bg-white/10 hover:text-white border-transparent'" 
-                            class="flex-1 py-3 px-3 md:px-4 text-[10px] md:text-xs font-black uppercase tracking-widest rounded-xl transition-all duration-300 flex justify-center items-center gap-1.5 whitespace-nowrap border focus:outline-none active:scale-95">
+                            class="flex-1 py-2.5 px-2.5 md:px-3.5 text-[10px] md:text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 flex justify-center items-center gap-1.5 whitespace-nowrap border focus:outline-none active:scale-95">
                             <i x-show="loading && loadingTarget === 'week'" class="ph-bold ph-spinner animate-spin"></i>
                             <span x-text="(loading && loadingTarget === 'week') ? '' : 'Mingguan'"></span>
                         </button>
 
                         <button @click="updateFilter('month')" :disabled="loading"
                             :class="period === 'month' ? 'bg-gradient-to-r from-elevate-primary to-sky-600 text-white shadow-lg border-elevate-accent/50' : 'text-slate-300 hover:bg-white/10 hover:text-white border-transparent'" 
-                            class="flex-1 py-3 px-3 md:px-4 text-[10px] md:text-xs font-black uppercase tracking-widest rounded-xl transition-all duration-300 flex justify-center items-center gap-1.5 whitespace-nowrap border focus:outline-none active:scale-95">
+                            class="flex-1 py-2.5 px-2.5 md:px-3.5 text-[10px] md:text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 flex justify-center items-center gap-1.5 whitespace-nowrap border focus:outline-none active:scale-95">
                             <i x-show="loading && loadingTarget === 'month'" class="ph-bold ph-spinner animate-spin"></i>
                             <span x-text="(loading && loadingTarget === 'month') ? '' : 'Bulanan'"></span>
                         </button>
                         
                         {{-- Tombol Refresh Cepat --}}
-                        <button type="button" @click="window.location.reload()" class="ml-1 bg-white/10 text-white p-3 rounded-xl hover:bg-white/20 border border-white/15 focus:outline-none active:scale-95 transition-all shadow-md flex items-center justify-center gap-2" title="Segarkan Data Real-Time" aria-label="Segarkan Data">
+                        <button type="button" @click="window.location.reload()" class="shrink-0 bg-white/10 text-white p-2.5 rounded-xl hover:bg-white/20 border border-white/15 focus:outline-none active:scale-95 transition-all shadow-md flex items-center justify-center" title="Segarkan Data Real-Time" aria-label="Segarkan Data">
                             <i class="ph-bold ph-arrows-clockwise text-lg text-sky-300" :class="loading ? 'animate-spin' : ''"></i>
                         </button>
                         
                         {{-- Tombol Cetak / Export PDF --}}
-                        <a href="{{ route('reports.printDaily', ['date' => $date]) }}" target="_blank" class="ml-1 bg-white/10 text-white p-3 rounded-xl hover:bg-white/20 border border-white/15 focus:outline-none active:scale-95 transition-all shadow-md flex items-center justify-center gap-2" title="Cetak Laporan Harian" aria-label="Cetak Laporan">
+                        <a href="{{ route('reports.printDaily', ['date' => $date]) }}" target="_blank" class="shrink-0 bg-white/10 text-white p-2.5 rounded-xl hover:bg-white/20 border border-white/15 focus:outline-none active:scale-95 transition-all shadow-md flex items-center justify-center" title="Cetak Laporan Harian" aria-label="Cetak Laporan">
                             <i class="ph-bold ph-printer text-lg text-elevate-accent"></i>
                         </a>
                     </div>

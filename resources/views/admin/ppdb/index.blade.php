@@ -84,10 +84,10 @@
                             <span>Daftar Pendaftar</span>
                             <i class="ph-bold ph-arrow-down group-hover:translate-y-1 transition-transform"></i>
                         </button>
-                        <a href="{{ route('ppdb.create') }}" target="_blank" class="bg-white/10 hover:bg-white/20 border border-white/15 hover:border-sky-400/40 text-white px-5 py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm backdrop-blur-md active:scale-95" style="color: #ffffff !important;">
+                        <a href="{{ route('ppdb.create') }}" target="_blank" class="bg-white/10 hover:bg-white/20 border border-white/15 hover:border-sky-400/40 text-white px-5 py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm backdrop-blur-md active:scale-95">
                             <i class="ph-bold ph-globe text-lg text-sky-400"></i>
-                            <span style="color: #ffffff !important;">Portal Publik PPDB</span>
-                            <i class="ph-bold ph-arrow-up-right text-xs" style="color: #ffffff !important;"></i>
+                            <span>Portal Publik PPDB</span>
+                            <i class="ph-bold ph-arrow-up-right text-xs"></i>
                         </a>
                     </div>
                 </div>
@@ -99,18 +99,18 @@
                     <div class="absolute -bottom-6 -left-6 w-48 h-48 rounded-full border border-sky-400/15 pointer-events-none"></div>
 
                     {{-- Floating Status Bubbles (Ref 1) --}}
-                    <div class="absolute -top-3 right-4 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#031d3d]/90 border border-white/20 text-white text-[11px] font-bold shadow-xl backdrop-blur-md" style="background-color: rgba(3, 29, 61, 0.92) !important; color: #ffffff !important;">
+                    <div class="absolute -top-3 right-4 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#031d3d]/90 border border-white/20 text-white text-[11px] font-bold shadow-xl backdrop-blur-md">
                         <i class="ph-bold ph-users text-sky-400"></i>
-                        <span style="color: #ffffff !important;">{{ $stats['total'] ?? 0 }} Pendaftar</span>
+                        <span>{{ $stats['total'] ?? 0 }} Pendaftar</span>
                     </div>
 
-                    <div class="absolute -bottom-3 left-4 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#031d3d]/90 border border-white/20 text-white text-[11px] font-bold shadow-xl backdrop-blur-md" style="background-color: rgba(3, 29, 61, 0.92) !important; color: #ffffff !important;">
+                    <div class="absolute -bottom-3 left-4 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#031d3d]/90 border border-white/20 text-white text-[11px] font-bold shadow-xl backdrop-blur-md">
                         <i class="ph-bold ph-check-circle text-emerald-400"></i>
-                        <span style="color: #ffffff !important;">{{ $stats['accepted'] ?? 0 }} Diterima</span>
+                        <span>{{ $stats['accepted'] ?? 0 }} Diterima</span>
                     </div>
 
                     {{-- Specular Frosted Schedule Card --}}
-                    <div class="bg-[#031d3d]/90 backdrop-blur-2xl p-6 sm:p-7 rounded-[2rem] border border-white/20 shadow-2xl relative overflow-hidden" style="background-color: rgba(3, 29, 61, 0.9) !important;">
+                    <div class="bg-[#031d3d]/90 backdrop-blur-2xl p-6 sm:p-7 rounded-[2rem] border border-white/20 shadow-2xl relative overflow-hidden">
                         {{-- Top rim light --}}
                         <div class="absolute inset-0 rounded-[2rem] pointer-events-none border-t border-l border-white/25"></div>
 
@@ -119,12 +119,12 @@
                                 <i class="ph-duotone ph-clock text-xl"></i>
                             </div>
                             <div>
-                                <h3 class="text-base font-black text-white leading-tight" style="color: #ffffff !important;">Jadwal Pengumuman</h3>
-                                <p class="text-slate-300 text-xs font-medium" style="color: #e2e8f0 !important;">Kapan hasil seleksi dapat dilihat publik.</p>
+                                <h3 class="text-base font-black text-white leading-tight">Jadwal Pengumuman</h3>
+                                <p class="text-slate-300 text-xs font-medium">Kapan hasil seleksi dapat dilihat publik.</p>
                             </div>
                         </div>
                         
-                        <div class="my-4 p-4 rounded-2xl bg-[#021124]/80 border border-white/15 relative z-10 shadow-inner" style="background-color: rgba(2, 17, 36, 0.85) !important; border-color: rgba(255, 255, 255, 0.15) !important;">
+                        <div class="my-4 p-4 rounded-2xl bg-[#021124]/80 border border-white/15 relative z-10 shadow-inner">
                             @if($isSet)
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border {{ $isPast ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'bg-sky-500/20 text-sky-300 border-sky-400/30' }}">
@@ -132,7 +132,7 @@
                                     </span>
                                     <i class="ph-bold ph-calendar-check text-sky-400"></i>
                                 </div>
-                                <p class="text-white text-base sm:text-lg font-black tracking-wide font-mono" style="color: #ffffff !important;">
+                                <p class="text-white text-base sm:text-lg font-black tracking-wide font-mono">
                                     {{ $announcementTime->translatedFormat('d M Y, H:i') }} WIB
                                 </p>
                             @else
