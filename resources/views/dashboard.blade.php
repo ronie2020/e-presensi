@@ -34,15 +34,15 @@
         }
         html:not(.dark) .fluent-card {
             background: #ffffff !important;
-            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
+            box-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.03) !important;
             border: 1px solid #e2e8f0 !important;
             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
             color: #0f172a !important;
         }
         html:not(.dark) .fluent-card:hover {
-            box-shadow: 0 12px 30px -4px rgba(13, 82, 161, 0.12) !important;
+            box-shadow: 0 18px 40px -10px rgba(132, 122, 248, 0.18) !important;
             transform: translateY(-3px);
-            border-color: #cbd5e1 !important;
+            border-color: #c7d2fe !important;
         }
         html.dark .fluent-modal {
             background: #031d3d !important;

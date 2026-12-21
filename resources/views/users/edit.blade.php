@@ -47,7 +47,7 @@
                                 @if($user->photo_path)
                                     <img src="{{ asset('storage/' . $user->photo_path) }}" class="w-full h-full object-cover">
                                 @else
-                                    <div class="w-full h-full bg-[#031d3d] flex items-center justify-center text-[#56bbf1] text-3xl font-black">
+                                    <div class="w-full h-full bg-gradient-to-br from-[#74c7ff] to-[#8d78f8] text-white dark:bg-[#031d3d] dark:bg-none dark:text-[#56bbf1] flex items-center justify-center text-3xl font-black">
                                         {{ substr($user->name, 0, 2) }}
                                     </div>
                                 @endif
@@ -130,12 +130,12 @@
                                 <div>
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Nama Lengkap</label>
                                     <input type="text" name="name" value="{{ old('name', $user->name) }}" required
-                                           class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors [color-scheme:dark]">
+                                           class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors dark:[color-scheme:dark]">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Email Login</label>
                                     <input type="email" name="email" value="{{ old('email', $user->email) }}" required
-                                           class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors [color-scheme:dark]">
+                                           class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors dark:[color-scheme:dark]">
                                 </div>
                                 
                                 {{-- AREA MULTI-SELECT ROLE (CHECKBOX) - HANYA ADMIN YANG BISA LIHAT & UBAH --}}
@@ -182,19 +182,19 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">NIP (Opsional)</label>
-                                    <input type="text" name="nip" value="{{ old('nip', $user->nip) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors [color-scheme:dark]">
+                                    <input type="text" name="nip" value="{{ old('nip', $user->nip) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors dark:[color-scheme:dark]">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Pangkat/Golongan</label>
-                                    <input type="text" name="pangkat" value="{{ old('pangkat', $user->pangkat) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors [color-scheme:dark]">
+                                    <input type="text" name="pangkat" value="{{ old('pangkat', $user->pangkat) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors dark:[color-scheme:dark]">
                                 </div>
                                 <div class="md:col-span-2">
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Jabatan / Mapel Utama</label>
-                                    <input type="text" name="position" value="{{ old('position', $user->position) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors [color-scheme:dark]">
+                                    <input type="text" name="position" value="{{ old('position', $user->position) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors dark:[color-scheme:dark]">
                                 </div>
                                 <div class="md:col-span-2">
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Bio Singkat (Slogan)</label>
-                                    <textarea name="bio" rows="2" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-medium text-white py-3.5 px-4 transition-colors [color-scheme:dark]">{{ old('bio', $user->bio) }}</textarea>
+                                    <textarea name="bio" rows="2" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-medium text-white py-3.5 px-4 transition-colors dark:[color-scheme:dark]">{{ old('bio', $user->bio) }}</textarea>
                                 </div>
                                 <div class="md:col-span-2">
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Foto Profil Baru</label>
@@ -214,16 +214,16 @@
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Tempat Lahir</label>
-                                        <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir', $user->tempat_lahir) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors [color-scheme:dark]">
+                                        <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir', $user->tempat_lahir) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors dark:[color-scheme:dark]">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Tanggal Lahir</label>
-                                        <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir', $user->tanggal_lahir) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors [color-scheme:dark]">
+                                        <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir', $user->tanggal_lahir) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors dark:[color-scheme:dark]">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Jenis Kelamin</label>
                                         <div class="relative">
-                                            <select name="jenis_kelamin" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 pl-4 pr-10 appearance-none cursor-pointer transition-colors [color-scheme:dark]">
+                                            <select name="jenis_kelamin" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 pl-4 pr-10 appearance-none cursor-pointer transition-colors dark:[color-scheme:dark]">
                                                 <option value="" class="bg-slate-900 text-white">Pilih...</option>
                                                 <option value="Laki-laki" class="bg-slate-900 text-white" {{ old('jenis_kelamin', $user->jenis_kelamin) == 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
                                                 <option value="Perempuan" class="bg-slate-900 text-white" {{ old('jenis_kelamin', $user->jenis_kelamin) == 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
@@ -233,24 +233,24 @@
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Agama</label>
-                                        <input type="text" name="agama" value="{{ old('agama', $user->agama) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors [color-scheme:dark]">
+                                        <input type="text" name="agama" value="{{ old('agama', $user->agama) }}" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors dark:[color-scheme:dark]">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Status Pernikahan</label>
-                                        <input type="text" name="status_pernikahan" value="{{ old('status_pernikahan', $user->status_pernikahan) }}" placeholder="Belum / Sudah Menikah" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors placeholder:text-slate-500 [color-scheme:dark]">
+                                        <input type="text" name="status_pernikahan" value="{{ old('status_pernikahan', $user->status_pernikahan) }}" placeholder="Belum / Sudah Menikah" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors placeholder:text-slate-500 dark:[color-scheme:dark]">
                                     </div>
                                     <div class="md:col-span-2">
                                         <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Alamat Lengkap</label>
-                                        <textarea name="alamat" rows="2" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-medium text-white py-3.5 px-4 transition-colors [color-scheme:dark]">{{ old('alamat', $user->alamat) }}</textarea>
+                                        <textarea name="alamat" rows="2" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-medium text-white py-3.5 px-4 transition-colors dark:[color-scheme:dark]">{{ old('alamat', $user->alamat) }}</textarea>
                                     </div>
                                     
                                     {{-- Keahlian & Hobi (Card Khusus) --}}
                                     <div class="md:col-span-2 bg-white/5 p-6 rounded-2xl border border-white/10 mt-2">
                                         <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Keahlian (Pisahkan dengan koma)</label>
-                                        <input type="text" name="keahlian" value="{{ old('keahlian', $user->keahlian) }}" placeholder="Cth: Desain Grafis, Microsoft Office, Mengajar Matematika" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors mb-5 shadow-sm placeholder:text-slate-500 [color-scheme:dark]">
+                                        <input type="text" name="keahlian" value="{{ old('keahlian', $user->keahlian) }}" placeholder="Cth: Desain Grafis, Microsoft Office, Mengajar Matematika" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors mb-5 shadow-sm placeholder:text-slate-500 dark:[color-scheme:dark]">
                                         
                                         <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Hobi (Pisahkan dengan koma)</label>
-                                        <input type="text" name="hobi" value="{{ old('hobi', $user->hobi) }}" placeholder="Cth: Membaca Buku, Traveling, Menulis" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors shadow-sm placeholder:text-slate-500 [color-scheme:dark]">
+                                        <input type="text" name="hobi" value="{{ old('hobi', $user->hobi) }}" placeholder="Cth: Membaca Buku, Traveling, Menulis" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 px-4 transition-colors shadow-sm placeholder:text-slate-500 dark:[color-scheme:dark]">
                                     </div>
                                 </div>
                             </div>
@@ -269,28 +269,28 @@
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Nomor WhatsApp</label>
                                     <div class="relative">
                                         <i class="ph-fill ph-whatsapp-logo absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400 text-lg pointer-events-none"></i>
-                                        <input type="text" name="phone" value="{{ old('phone', $user->phone) }}" class="w-full pl-11 rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 transition-colors shadow-sm placeholder:text-slate-500 [color-scheme:dark]" placeholder="081234567890">
+                                        <input type="text" name="phone" value="{{ old('phone', $user->phone) }}" class="w-full pl-11 rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 transition-colors shadow-sm placeholder:text-slate-500 dark:[color-scheme:dark]" placeholder="081234567890">
                                     </div>
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Instagram Link</label>
                                     <div class="relative">
                                         <i class="ph-fill ph-instagram-logo absolute left-4 top-1/2 -translate-y-1/2 text-rose-400 text-lg pointer-events-none"></i>
-                                        <input type="text" name="instagram" value="{{ old('instagram', $user->instagram) }}" class="w-full pl-11 rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 transition-colors shadow-sm placeholder:text-slate-500 [color-scheme:dark]" placeholder="https://instagram.com/username">
+                                        <input type="text" name="instagram" value="{{ old('instagram', $user->instagram) }}" class="w-full pl-11 rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 transition-colors shadow-sm placeholder:text-slate-500 dark:[color-scheme:dark]" placeholder="https://instagram.com/username">
                                     </div>
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">TikTok Link</label>
                                     <div class="relative">
                                         <i class="ph-fill ph-tiktok-logo absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 text-lg pointer-events-none"></i>
-                                        <input type="text" name="tiktok" value="{{ old('tiktok', $user->tiktok) }}" class="w-full pl-11 rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 transition-colors shadow-sm placeholder:text-slate-500 [color-scheme:dark]" placeholder="https://tiktok.com/@username">
+                                        <input type="text" name="tiktok" value="{{ old('tiktok', $user->tiktok) }}" class="w-full pl-11 rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 transition-colors shadow-sm placeholder:text-slate-500 dark:[color-scheme:dark]" placeholder="https://tiktok.com/@username">
                                     </div>
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-black text-sky-400 uppercase tracking-widest mb-2 ml-1">Facebook Link</label>
                                     <div class="relative">
                                         <i class="ph-fill ph-facebook-logo absolute left-4 top-1/2 -translate-y-1/2 text-sky-400 text-lg pointer-events-none"></i>
-                                        <input type="text" name="facebook" value="{{ old('facebook', $user->facebook) }}" class="w-full pl-11 rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 transition-colors shadow-sm placeholder:text-slate-500 [color-scheme:dark]" placeholder="https://facebook.com/username">
+                                        <input type="text" name="facebook" value="{{ old('facebook', $user->facebook) }}" class="w-full pl-11 rounded-2xl border border-white/10 bg-slate-900/80 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 font-bold text-white py-3.5 transition-colors shadow-sm placeholder:text-slate-500 dark:[color-scheme:dark]" placeholder="https://facebook.com/username">
                                     </div>
                                 </div>
                             </div>
@@ -313,11 +313,11 @@
                             <div x-show="showPassword" style="display: none;" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-900/50 p-6 rounded-2xl border border-white/10">
                                 <div>
                                     <label class="block text-[10px] font-black text-rose-400 uppercase tracking-widest mb-2 ml-1">Password Baru</label>
-                                    <input type="password" name="password" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20 font-bold text-white py-3.5 px-4 transition-colors shadow-sm [color-scheme:dark]">
+                                    <input type="password" name="password" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20 font-bold text-white py-3.5 px-4 transition-colors shadow-sm dark:[color-scheme:dark]">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-black text-rose-400 uppercase tracking-widest mb-2 ml-1">Konfirmasi Password Baru</label>
-                                    <input type="password" name="password_confirmation" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20 font-bold text-white py-3.5 px-4 transition-colors shadow-sm [color-scheme:dark]">
+                                    <input type="password" name="password_confirmation" class="w-full rounded-2xl border border-white/10 bg-slate-900/80 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20 font-bold text-white py-3.5 px-4 transition-colors shadow-sm dark:[color-scheme:dark]">
                                 </div>
                             </div>
                         </div>

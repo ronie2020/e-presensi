@@ -14,9 +14,19 @@ html:not(.dark) {
 }
 
 html:not(.dark) body {
-    background-color: #f8fafc !important;
+    background: linear-gradient(135deg, #f3f5f9 0%, #e7ebf2 100%) fixed !important;
+    background-color: #eef1f6 !important;
     color: #0f172a !important;
     font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+html:not(.dark) main .bg-slate-50.min-h-screen,
+html:not(.dark) main .bg-slate-100.min-h-screen,
+html:not(.dark) main div[class*="min-h-screen"].bg-slate-50,
+html:not(.dark) main div[class*="min-h-screen"].bg-\[\#020b18\],
+html:not(.dark) main div[class*="min-h-screen"].bg-\[\#021124\],
+html:not(.dark) main div[class*="min-h-screen"].bg-slate-950 {
+    background-color: transparent !important;
 }
 
 /* Adaptasi halaman & kartu yang masih memakai class gelap hardcoded */
@@ -112,13 +122,13 @@ html:not(.dark) main .bg-elevate-gradient-card {
     color: #0f172a !important;
 }
 
-/* Hero Banner Light Mode (Dominan Putih Bersih & Aksen Biru Lembut yang Serasi) */
+/* Hero Banner Light Mode (Soft Frost White & Aksen Sky-to-Violet sesuai Referensi Desain) */
 html:not(.dark) div[class*="from-[#0d52a1]"],
 html:not(.dark) section[class*="from-[#0d52a1]"],
 html:not(.dark) .bg-elevate-gradient-main {
-    background: linear-gradient(135deg, #ffffff 0%, #f8fbff 55%, #eff6ff 100%) !important;
-    border-color: #dbeafe !important;
-    box-shadow: 0 20px 45px -15px rgba(13, 82, 161, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.04) !important;
+    background: linear-gradient(135deg, #ffffff 0%, #fafbff 60%, #f3f5ff 100%) !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 18px 42px -14px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.03) !important;
     color: #0f172a !important;
 }
 
@@ -143,19 +153,22 @@ html:not(.dark) .bg-elevate-gradient-main p {
 html:not(.dark) div[class*="from-[#0d52a1]"] .bg-clip-text,
 html:not(.dark) section[class*="from-[#0d52a1]"] .bg-clip-text,
 html:not(.dark) .bg-elevate-gradient-main .bg-clip-text {
-    background-image: linear-gradient(to right, #0d52a1, #0284c7, #0ea5e9) !important;
+    background-image: linear-gradient(90deg, #4da8ff 0%, #7b7df9 55%, #9370f5 100%) !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;
     color: transparent !important;
 }
 
 html:not(.dark) div[class*="from-[#0d52a1]"] .text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]):not(a[class*="bg-gradient-to-"] *):not(button[class*="bg-gradient-to-"] *):not([class*="bg-sky-5"] *):not([class*="bg-sky-6"] *):not([class*="bg-blue-6"] *):not([class*="bg-emerald-6"] *):not([class*="bg-amber-5"] *),
+html:not(.dark) div[class*="from-[#0d52a1]"] .\!text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]):not(a[class*="bg-gradient-to-"] *):not(button[class*="bg-gradient-to-"] *),
 html:not(.dark) div[class*="from-[#0d52a1]"] .text-slate-100,
 html:not(.dark) div[class*="from-[#0d52a1]"] .text-slate-200,
 html:not(.dark) section[class*="from-[#0d52a1]"] .text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]):not(a[class*="bg-gradient-to-"] *):not(button[class*="bg-gradient-to-"] *),
+html:not(.dark) section[class*="from-[#0d52a1]"] .\!text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]):not(a[class*="bg-gradient-to-"] *):not(button[class*="bg-gradient-to-"] *),
 html:not(.dark) section[class*="from-[#0d52a1]"] .text-slate-100,
 html:not(.dark) section[class*="from-[#0d52a1]"] .text-slate-200,
 html:not(.dark) .bg-elevate-gradient-main .text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]),
+html:not(.dark) .bg-elevate-gradient-main .\!text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]),
 html:not(.dark) .bg-elevate-gradient-main .text-slate-100,
 html:not(.dark) .bg-elevate-gradient-main .text-slate-200 {
     color: #0f172a !important;
@@ -179,7 +192,7 @@ html:not(.dark) section[class*="from-[#0d52a1]"] .text-sky-100,
 html:not(.dark) .bg-elevate-gradient-main .text-sky-300,
 html:not(.dark) .bg-elevate-gradient-main .text-sky-200,
 html:not(.dark) .bg-elevate-gradient-main .text-sky-100 {
-    color: #0284c7 !important;
+    color: #6366f1 !important;
 }
 
 html:not(.dark) div[class*="from-[#0d52a1]"] .text-emerald-300,
@@ -214,10 +227,50 @@ html:not(.dark) div[class*="from-[#0d52a1]"] .bg-white\/10,
 html:not(.dark) div[class*="from-[#0d52a1]"] .bg-white\/5,
 html:not(.dark) div[class*="from-[#0d52a1]"] .bg-white\/15,
 html:not(.dark) div[class*="from-[#0d52a1]"] .bg-white\/20 {
-    background-color: #ffffff !important;
-    border-color: #dbeafe !important;
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
     color: #1e293b !important;
-    box-shadow: 0 2px 10px -2px rgba(13, 82, 161, 0.08) !important;
+    box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Sidebar & Aksen Tombol Utama Light Mode (Sky-to-Violet Gradient #74c7ff -> #8d78f8) */
+html:not(.dark) nav {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 8px 0 32px -12px rgba(15, 23, 42, 0.08) !important;
+}
+
+html:not(.dark) nav a.active {
+    background: linear-gradient(135deg, #74c7ff 0%, #8d78f8 100%) !important;
+    color: #ffffff !important;
+    border-left-color: transparent !important;
+    box-shadow: 0 10px 24px -6px rgba(132, 122, 248, 0.45) !important;
+}
+
+html:not(.dark) nav a.active *,
+html:not(.dark) nav a.active i {
+    color: #ffffff !important;
+    filter: none !important;
+}
+
+html:not(.dark) nav a:not(.active):hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+html:not(.dark) a[class*="from-elevate-"],
+html:not(.dark) button[class*="from-elevate-"],
+html:not(.dark) a[class*="from-[#0d52a1]"],
+html:not(.dark) button[class*="from-[#0d52a1]"],
+html:not(.dark) a[class*="from-sky-"][class*="to-blue-"],
+html:not(.dark) button[class*="from-sky-"][class*="to-blue-"],
+html:not(.dark) a[class*="from-sky-"][class*="to-[#0d52a1]"],
+html:not(.dark) button[class*="from-sky-"][class*="to-[#0d52a1]"],
+html:not(.dark) .bg-elevate-primary {
+    background: linear-gradient(135deg, #74c7ff 0%, #8d78f8 100%) !important;
+    border-color: rgba(141, 120, 248, 0.35) !important;
+    box-shadow: 0 10px 24px -6px rgba(132, 122, 248, 0.42) !important;
+    color: #ffffff !important;
 }
 
 /* Kartu showcase & floating bubbles di dalam Hero Banner saat Light Mode -> Putih Bersih */
@@ -244,8 +297,12 @@ html:not(.dark) div[class*="from-[#0d52a1]"] .bg-slate-800\/80 {
 /* Teks putih/terang di atas kartu/konten putih -> ubah menjadi gelap berbobot */
 html:not(.dark) main :not([class*="from-[#0d52a1]"]):not([class*="bg-gradient-to"]):not([class*="bg-sky-5"]):not([class*="bg-sky-6"]):not([class*="bg-emerald-5"]):not([class*="bg-emerald-6"]):not([class*="bg-rose-5"]):not([class*="bg-rose-6"]):not([class*="bg-amber-5"]):not([class*="bg-blue-6"]):not([class*="bg-indigo-6"]):not(.bg-elevate-primary):not(.bg-elevate-dark) > .text-white,
 html:not(.dark) main .text-white:not([class*="from-[#0d52a1]"] *):not(.bg-elevate-dark *):not(a.bg-gradient-to-r):not(button.bg-gradient-to-r):not(.bg-elevate-primary):not(.bg-elevate-dark):not([class*="bg-sky-5"]):not([class*="bg-sky-6"]):not([class*="bg-emerald-5"]):not([class*="bg-emerald-6"]):not([class*="bg-rose-5"]):not([class*="bg-rose-6"]):not([class*="bg-amber-5"]):not([class*="bg-blue-6"]):not([class*="bg-indigo-6"]),
+html:not(.dark) main .\!text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]):not(a[class*="bg-gradient-to-"] *):not(button[class*="bg-gradient-to-"] *):not(.bg-elevate-primary):not(.bg-elevate-dark):not([class*="bg-sky-5"]):not([class*="bg-sky-6"]):not([class*="bg-emerald-5"]):not([class*="bg-emerald-6"]):not([class*="bg-rose-5"]):not([class*="bg-rose-6"]):not([class*="bg-amber-5"]):not([class*="bg-blue-6"]):not([class*="bg-indigo-6"]),
 html:not(.dark) main .text-slate-100:not([class*="from-[#0d52a1]"] *),
 html:not(.dark) main .text-slate-200:not([class*="from-[#0d52a1]"] *),
+html:not(.dark) header .text-white:not(a[class*="bg-gradient-to-"]):not(button[class*="bg-gradient-to-"]),
+html:not(.dark) header .text-slate-100,
+html:not(.dark) header .text-slate-200,
 html:not(.dark) nav .text-white:not(a.bg-gradient-to-r):not(button.bg-gradient-to-r):not(.bg-elevate-primary):not(.bg-elevate-dark),
 html:not(.dark) nav .text-slate-100,
 html:not(.dark) nav .text-slate-200 {
@@ -256,6 +313,8 @@ html:not(.dark) main .text-slate-300:not([class*="from-[#0d52a1]"] *):not(.bg-el
 html:not(.dark) main .text-sky-200:not([class*="from-[#0d52a1]"] *):not(.bg-elevate-dark *):not([class*="from-elevate-dark"] *),
 html:not(.dark) main .text-white\/70:not([class*="from-[#0d52a1]"] *):not(.bg-elevate-dark *):not([class*="from-elevate-dark"] *),
 html:not(.dark) main .text-white\/80:not([class*="from-[#0d52a1]"] *):not(.bg-elevate-dark *):not([class*="from-elevate-dark"] *),
+html:not(.dark) header .text-slate-300,
+html:not(.dark) header .text-slate-400,
 html:not(.dark) nav .text-slate-300,
 html:not(.dark) nav .text-white\/70 {
     color: #475569 !important;
@@ -266,7 +325,8 @@ html:not(.dark) main .text-slate-400:not([class*="from-[#0d52a1]"] *):not(.bg-el
     color: #64748b !important;
 }
 
-/* Pastikan teks pastel (-200/-300) di atas kartu putih Light Mode tetap tajam & terbaca */
+/* Pastikan teks pastel (-200/-300/-400) di atas kartu putih Light Mode tetap tajam & terbaca */
+html:not(.dark) main .text-sky-400:not([class*="from-[#0d52a1]"] *):not([class*="bg-sky-6"] *):not([class*="bg-gradient-to"] *),
 html:not(.dark) main .text-sky-300:not([class*="from-[#0d52a1]"] *):not([class*="bg-sky-6"] *):not([class*="bg-gradient-to"] *),
 html:not(.dark) main .text-sky-200:not([class*="from-[#0d52a1]"] *):not([class*="bg-sky-6"] *):not([class*="bg-gradient-to"] *) {
     color: #0284c7 !important;

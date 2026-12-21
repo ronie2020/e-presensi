@@ -115,8 +115,8 @@
             >
                 <x-slot:showcaseStats>
                     <div class="text-center">
-                        <div id="clock" class="text-2xl sm:text-3xl font-black !text-white font-mono tracking-widest leading-none drop-shadow" style="color: #ffffff !important;">00:00:00</div>
-                        <span class="text-[9px] font-bold uppercase tracking-widest text-[#56bbf1] mt-1.5 block">Waktu Server (WIB)</span>
+                        <div id="clock" class="text-2xl sm:text-3xl font-black text-white font-mono tracking-widest leading-none">00:00:00</div>
+                        <span class="text-[9px] font-bold uppercase tracking-widest text-indigo-600 dark:text-[#56bbf1] mt-1.5 block">Waktu Server (WIB)</span>
                     </div>
                 </x-slot:showcaseStats>
             </x-hero-section>

@@ -204,17 +204,17 @@
                         </div>
 
                         {{-- Core Clock Card --}}
-                        <div class="relative z-10 backdrop-blur-xl border p-6 sm:p-7 rounded-[2.5rem] shadow-2xl flex items-center justify-between gap-6 min-w-[280px] group-hover:border-sky-400/40 transition-all" style="background-color: rgba(3, 29, 61, 0.88) !important; border-color: rgba(255, 255, 255, 0.2) !important;">
+                        <div class="relative z-10 bg-[#031d3d]/90 backdrop-blur-xl border border-white/20 p-6 sm:p-7 rounded-[2.5rem] shadow-2xl flex items-center justify-between gap-6 min-w-[280px] group-hover:border-sky-400/40 transition-all">
                             <div>
-                                <h3 class="text-xs font-bold !text-slate-300 uppercase tracking-widest mb-1 flex items-center gap-2">
-                                    <i class="ph-bold ph-calendar-blank !text-sky-400"></i> Waktu Sekarang
+                                <h3 class="text-xs font-bold text-slate-300 uppercase tracking-widest mb-1 flex items-center gap-2">
+                                    <i class="ph-bold ph-calendar-blank text-sky-300"></i> Waktu Sekarang
                                 </h3>
-                                <div id="clockDate" class="!text-white text-sm font-bold" style="color: #ffffff !important;">...</div>
+                                <div id="clockDate" class="text-white text-sm font-bold">...</div>
                             </div>
 
-                            <div class="text-right px-5 py-3.5 rounded-2xl border shrink-0 shadow-sm" style="background-color: rgba(2, 17, 36, 0.9) !important; border-color: rgba(255, 255, 255, 0.15) !important;">
-                                <div id="clockTime" class="text-3xl sm:text-4xl font-black !text-white digital-clock tracking-tight leading-none" style="color: #ffffff !important;">00:00:00</div>
-                                <div class="text-[10px] font-black !text-sky-400 mt-1.5 uppercase tracking-widest text-right">WIB / GMT+7</div>
+                            <div class="text-right px-5 py-3.5 rounded-2xl bg-[#021124]/80 border border-white/15 shrink-0 shadow-sm">
+                                <div id="clockTime" class="text-3xl sm:text-4xl font-black text-white digital-clock tracking-tight leading-none">00:00:00</div>
+                                <div class="text-[10px] font-black text-sky-300 mt-1.5 uppercase tracking-widest text-right">WIB / GMT+7</div>
                             </div>
                         </div>
                     </div>
