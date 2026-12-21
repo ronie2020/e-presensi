@@ -14,8 +14,8 @@ html:not(.dark) {
 }
 
 html:not(.dark) body {
-    background: linear-gradient(135deg, #f3f5f9 0%, #e7ebf2 100%) fixed !important;
-    background-color: #eef1f6 !important;
+    background: linear-gradient(135deg, #f8fafc 0%, #eef5fc 100%) fixed !important;
+    background-color: #f4f8fc !important;
     color: #0f172a !important;
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
@@ -122,13 +122,13 @@ html:not(.dark) main .bg-elevate-gradient-card {
     color: #0f172a !important;
 }
 
-/* Hero Banner Light Mode (Soft Frost White & Aksen Sky-to-Violet sesuai Referensi Desain) */
+/* Hero Banner Light Mode (Putih Bersih & Biru Langit Cerah - Senada Portal SIMADU) */
 html:not(.dark) div[class*="from-[#0d52a1]"],
 html:not(.dark) section[class*="from-[#0d52a1]"],
 html:not(.dark) .bg-elevate-gradient-main {
-    background: linear-gradient(135deg, #ffffff 0%, #fafbff 60%, #f3f5ff 100%) !important;
-    border-color: #e2e8f0 !important;
-    box-shadow: 0 18px 42px -14px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.03) !important;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fbff 60%, #edf6ff 100%) !important;
+    border-color: #dbeafe !important;
+    box-shadow: 0 18px 42px -14px rgba(13, 82, 161, 0.10), 0 4px 12px -2px rgba(15, 23, 42, 0.03) !important;
     color: #0f172a !important;
 }
 
@@ -153,7 +153,7 @@ html:not(.dark) .bg-elevate-gradient-main p {
 html:not(.dark) div[class*="from-[#0d52a1]"] .bg-clip-text,
 html:not(.dark) section[class*="from-[#0d52a1]"] .bg-clip-text,
 html:not(.dark) .bg-elevate-gradient-main .bg-clip-text {
-    background-image: linear-gradient(90deg, #4da8ff 0%, #7b7df9 55%, #9370f5 100%) !important;
+    background-image: linear-gradient(90deg, #0d52a1 0%, #0284c7 55%, #38bdf8 100%) !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;
     color: transparent !important;
@@ -192,7 +192,7 @@ html:not(.dark) section[class*="from-[#0d52a1]"] .text-sky-100,
 html:not(.dark) .bg-elevate-gradient-main .text-sky-300,
 html:not(.dark) .bg-elevate-gradient-main .text-sky-200,
 html:not(.dark) .bg-elevate-gradient-main .text-sky-100 {
-    color: #6366f1 !important;
+    color: #0284c7 !important;
 }
 
 html:not(.dark) div[class*="from-[#0d52a1]"] .text-emerald-300,
@@ -233,18 +233,18 @@ html:not(.dark) div[class*="from-[#0d52a1]"] .bg-white\/20 {
     box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05) !important;
 }
 
-/* Sidebar & Aksen Tombol Utama Light Mode (Sky-to-Violet Gradient #74c7ff -> #8d78f8) */
+/* Sidebar & Aksen Tombol Utama Light Mode (Biru Langit Cerah #56bbf1 -> #0284c7) */
 html:not(.dark) nav {
     background-color: #ffffff !important;
     border-color: #e2e8f0 !important;
-    box-shadow: 8px 0 32px -12px rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 8px 0 32px -12px rgba(13, 82, 161, 0.08) !important;
 }
 
 html:not(.dark) nav a.active {
-    background: linear-gradient(135deg, #74c7ff 0%, #8d78f8 100%) !important;
+    background: linear-gradient(135deg, #56bbf1 0%, #0284c7 100%) !important;
     color: #ffffff !important;
     border-left-color: transparent !important;
-    box-shadow: 0 10px 24px -6px rgba(132, 122, 248, 0.45) !important;
+    box-shadow: 0 10px 24px -6px rgba(14, 165, 233, 0.40) !important;
 }
 
 html:not(.dark) nav a.active *,
@@ -254,7 +254,7 @@ html:not(.dark) nav a.active i {
 }
 
 html:not(.dark) nav a:not(.active):hover {
-    background-color: #f1f5f9 !important;
+    background-color: #f0f9ff !important;
     color: #0f172a !important;
 }
 
@@ -267,9 +267,9 @@ html:not(.dark) button[class*="from-sky-"][class*="to-blue-"],
 html:not(.dark) a[class*="from-sky-"][class*="to-[#0d52a1]"],
 html:not(.dark) button[class*="from-sky-"][class*="to-[#0d52a1]"],
 html:not(.dark) .bg-elevate-primary {
-    background: linear-gradient(135deg, #74c7ff 0%, #8d78f8 100%) !important;
-    border-color: rgba(141, 120, 248, 0.35) !important;
-    box-shadow: 0 10px 24px -6px rgba(132, 122, 248, 0.42) !important;
+    background: linear-gradient(135deg, #56bbf1 0%, #0284c7 100%) !important;
+    border-color: rgba(14, 165, 233, 0.35) !important;
+    box-shadow: 0 10px 24px -6px rgba(14, 165, 233, 0.36) !important;
     color: #ffffff !important;
 }
 

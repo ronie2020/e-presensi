@@ -47,7 +47,7 @@
                                 @if($user->photo_path)
                                     <img src="{{ asset('storage/' . $user->photo_path) }}" class="w-full h-full object-cover">
                                 @else
-                                    <div class="w-full h-full bg-gradient-to-br from-[#74c7ff] to-[#8d78f8] text-white dark:bg-[#031d3d] dark:bg-none dark:text-[#56bbf1] flex items-center justify-center text-3xl font-black">
+                                    <div class="w-full h-full bg-gradient-to-br from-[#56bbf1] to-[#0284c7] text-white dark:bg-[#031d3d] dark:bg-none dark:text-[#56bbf1] flex items-center justify-center text-3xl font-black">
                                         {{ substr($user->name, 0, 2) }}
                                     </div>
                                 @endif

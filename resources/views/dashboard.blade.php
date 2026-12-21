@@ -40,9 +40,9 @@
             color: #0f172a !important;
         }
         html:not(.dark) .fluent-card:hover {
-            box-shadow: 0 18px 40px -10px rgba(132, 122, 248, 0.18) !important;
+            box-shadow: 0 18px 40px -10px rgba(14, 165, 233, 0.16) !important;
             transform: translateY(-3px);
-            border-color: #c7d2fe !important;
+            border-color: #bae6fd !important;
         }
         html.dark .fluent-modal {
             background: #031d3d !important;
