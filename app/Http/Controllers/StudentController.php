@@ -16,6 +16,7 @@ use App\Exports\AttendanceExport;
 use Maatwebsite\Excel\Validators\ValidationException;
 use App\Models\AcademicYear;
 use App\Models\GradeRecord;
+use App\Models\StudentReportFile;
 
 // IMPORT FORM REQUEST YANG BARU DIBUAT
 use App\Http\Requests\StoreStudentRequest;
@@ -314,9 +315,17 @@ class StudentController extends Controller
         }
 
         $classes = SchoolClass::orderBy('name', 'asc')->get();
+        $reportArchives = StudentReportFile::with(['schoolClass', 'batch', 'uploader'])
+            ->where('student_id', $student->id)
+            ->orderByDesc('academic_year')
+            ->orderByRaw("CASE WHEN semester = 'Genap' THEN 2 ELSE 1 END DESC")
+            ->orderByDesc('updated_at')
+            ->get();
+
         return view('students.edit', [
             'student' => $student,
-            'classes' => $classes
+            'classes' => $classes,
+            'reportArchives' => $reportArchives,
         ]);
     }
     

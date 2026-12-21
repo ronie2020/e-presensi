@@ -104,8 +104,11 @@
             <div class="bg-gradient-to-br from-[#031d3d]/90 via-[#021124]/95 to-[#021124] rounded-[2.5rem] shadow-2xl shadow-black/50 border border-white/15 overflow-hidden backdrop-blur-xl" x-data="{ tab: 'pribadi' }">
                 
                 {{-- TAB NAVIGATION --}}
+                @php
+                    $reportArchiveCount = isset($reportArchives) ? $reportArchives->count() : 0;
+                @endphp
                 <div class="bg-[#021124]/80 border-b border-white/10 px-4 sm:px-6 pt-4 flex gap-2 overflow-x-auto custom-scrollbar">
-                    @foreach(['pribadi' => ['A. Pribadi', 'ph-user'], 'tempat_tinggal' => ['B. Alamat', 'ph-house-line'], 'kesehatan' => ['C. Kesehatan', 'ph-heartbeat'], 'pendidikan' => ['D. Pendidikan', 'ph-graduation-cap'], 'orangtua' => ['E. Ortu & Wali', 'ph-users'], 'tamat' => ['F. Mutasi & Tamat', 'ph-file-arrow-up']] as $key => [$label, $icon])
+                    @foreach(['pribadi' => ['A. Pribadi', 'ph-user'], 'tempat_tinggal' => ['B. Alamat', 'ph-house-line'], 'kesehatan' => ['C. Kesehatan', 'ph-heartbeat'], 'pendidikan' => ['D. Pendidikan', 'ph-graduation-cap'], 'orangtua' => ['E. Ortu & Wali', 'ph-users'], 'tamat' => ['F. Mutasi & Tamat', 'ph-file-arrow-up'], 'rapor' => ['G. Arsip Rapor', 'ph-file-pdf']] as $key => [$label, $icon])
                         <button type="button" @click="tab = '{{ $key }}'" 
                             :class="{ 
                                 'bg-gradient-to-r from-[#0d52a1] to-sky-600 text-white shadow-lg border-sky-400/40 border-b-transparent ring-1 ring-sky-400/40': tab === '{{ $key }}', 
@@ -113,13 +116,18 @@
                             }" 
                             class="px-4 sm:px-5 py-3 rounded-t-xl border-t border-x font-bold text-xs sm:text-sm whitespace-nowrap transition-all relative z-10 flex items-center gap-2">
                             <i class="ph-bold {{ $icon }} text-base" :class="{ 'text-sky-300': tab === '{{ $key }}', 'text-slate-400': tab !== '{{ $key }}' }"></i>
-                            {{ $label }}
+                            <span>{{ $label }}</span>
+                            @if($key === 'rapor' && $reportArchiveCount > 0)
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                                    {{ $reportArchiveCount }}
+                                </span>
+                            @endif
                         </button>
                     @endforeach
                 </div>
 
                 {{-- FORM UPDATE --}}
-                <form id="edit-student-form" action="{{ route('students.update', array_merge(['student' => $student->id], request()->query())) }}" method="POST" enctype="multipart/form-data" class="p-6 sm:p-8 md:p-10">
+                <form id="edit-student-form" x-show="tab !== 'rapor'" action="{{ route('students.update', array_merge(['student' => $student->id], request()->query())) }}" method="POST" enctype="multipart/form-data" class="p-6 sm:p-8 md:p-10">
                     @csrf
                     @method('PUT')
                     
@@ -703,6 +711,134 @@
                     </div>
 
                 </form>
+
+                {{-- TAB G: ARSIP RAPOR KEMENDIKDASMEN (READ-ONLY PREVIEW & UNDUH) --}}
+                <div x-show="tab === 'rapor'" x-cloak style="display: none;" class="p-6 sm:p-8 md:p-10 space-y-6">
+                    @php
+                        $currentUser = auth()->user();
+                        $canPreviewReportArchive = $currentUser && (
+                            $currentUser->hasAnyRole(['Superadmin', 'Admin', 'Kepala Sekolah', 'TU']) ||
+                            ($student->class && (int) $student->class->homeroom_teacher_id === (int) $currentUser->id)
+                        );
+                        $canOpenReportArchiveManager = $currentUser && (
+                            $currentUser->hasAnyRole(['Superadmin', 'Admin', 'Kepala Sekolah']) ||
+                            ($student->class && (int) $student->class->homeroom_teacher_id === (int) $currentUser->id)
+                        );
+                    @endphp
+
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-white/10">
+                        <div>
+                            <h3 class="text-lg font-black text-white flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30 flex items-center justify-center">
+                                    <i class="ph-duotone ph-file-pdf text-xl"></i>
+                                </span>
+                                <span>Arsip Rapor Digital (e-Rapor Kemendikdasmen)</span>
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
+                                Riwayat PDF rapor siswa yang diunggah wali kelas per semester dari kelas VII hingga kelas IX.
+                            </p>
+                        </div>
+
+                        @if($canOpenReportArchiveManager && $student->class_id)
+                            <a href="{{ route('report-archives.index', ['class_id' => $student->class_id]) }}"
+                               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0d52a1] to-sky-600 text-white font-bold text-xs shadow-lg transition-all active:scale-95 shrink-0">
+                                <i class="ph-bold ph-folder-open text-base"></i>
+                                <span>Kelola Arsip Rapor Kelas</span>
+                            </a>
+                        @endif
+                    </div>
+
+                    @if(!isset($reportArchives) || $reportArchives->isEmpty())
+                        <div class="rounded-3xl border border-dashed border-white/15 bg-white/5 p-10 text-center">
+                            <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/10 border border-sky-400/20 text-sky-400 flex items-center justify-center mb-4">
+                                <i class="ph-duotone ph-files text-3xl"></i>
+                            </div>
+                            <h4 class="text-base font-black text-white">Belum Ada Arsip Rapor</h4>
+                            <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto mt-1.5">
+                                Wali kelas belum mengunggah file PDF e-Rapor Kemendikdasmen untuk siswa ini.
+                            </p>
+                        </div>
+                    @else
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            @foreach($reportArchives as $archive)
+                                @php
+                                    $isReleased = $archive->isAccessibleByStudent();
+                                    $hasReportFile = !empty($archive->report_path);
+                                    $hasCoverFile = !empty($archive->cover_path);
+                                    $canAccessThisArchive = $canPreviewReportArchive || ($currentUser && $archive->schoolClass && (int) $archive->schoolClass->homeroom_teacher_id === (int) $currentUser->id);
+                                @endphp
+                                <div class="rounded-3xl border border-white/15 bg-white/5 p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm hover:border-sky-400/40 transition-all">
+                                    <div class="space-y-3">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <div>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 text-[11px] font-black uppercase tracking-wider">
+                                                        TA {{ $archive->academic_year }} • {{ $archive->semester }}
+                                                    </span>
+                                                    <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-slate-200 text-[11px] font-bold">
+                                                        Kelas {{ $archive->schoolClass->name ?? '-' }}
+                                                    </span>
+                                                </div>
+                                                <h4 class="text-sm sm:text-base font-black text-white mt-2.5 break-all">
+                                                    {{ $archive->report_original_name ?: 'Rapor-' . $student->name . '.pdf' }}
+                                                </h4>
+                                            </div>
+
+                                            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border {{ $isReleased ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' : 'bg-amber-500/15 text-amber-300 border-amber-400/30' }}">
+                                                <i class="ph-fill {{ $isReleased ? 'ph-lock-open' : 'ph-lock' }}"></i>
+                                                {{ $isReleased ? 'Rilis Siswa' : 'Draft' }}
+                                            </span>
+                                        </div>
+
+                                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-400">
+                                            @if($archive->report_page_count)
+                                                <span class="inline-flex items-center gap-1">
+                                                    <i class="ph-bold ph-files text-sky-400"></i>
+                                                    {{ $archive->report_page_count }} Halaman
+                                                </span>
+                                            @endif
+                                            <span class="inline-flex items-center gap-1">
+                                                <i class="ph-bold ph-user-circle text-sky-400"></i>
+                                                {{ $archive->uploader->name ?? 'Wali Kelas' }}
+                                            </span>
+                                            <span class="inline-flex items-center gap-1">
+                                                <i class="ph-bold ph-clock text-sky-400"></i>
+                                                {{ $archive->updated_at ? $archive->updated_at->translatedFormat('d M Y, H:i') : '-' }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
+                                        @if($canAccessThisArchive && $hasReportFile)
+                                            <a href="{{ route('report-archives.student-file.preview', ['file' => $archive->id, 'type' => 'report']) }}" target="_blank"
+                                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0d52a1] to-sky-600 text-white text-xs font-bold shadow-sm transition-all active:scale-95">
+                                                <i class="ph-bold ph-eye"></i>
+                                                <span>Lihat Rapor</span>
+                                            </a>
+                                            <a href="{{ route('report-archives.student-file.preview', ['file' => $archive->id, 'type' => 'report', 'download' => 1]) }}"
+                                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold transition-all active:scale-95">
+                                                <i class="ph-bold ph-download-simple"></i>
+                                                <span>Unduh</span>
+                                            </a>
+                                        @elseif(!$hasReportFile)
+                                            <span class="text-xs font-semibold text-amber-300">File rapor utama belum tersedia (hanya cover).</span>
+                                        @else
+                                            <span class="text-xs font-semibold text-slate-400">Pratinjau dibatasi untuk Admin, TU, dan Wali Kelas terkait.</span>
+                                        @endif
+
+                                        @if($canAccessThisArchive && $hasCoverFile)
+                                            <a href="{{ route('report-archives.student-file.preview', ['file' => $archive->id, 'type' => 'cover']) }}" target="_blank"
+                                               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold transition-all active:scale-95">
+                                                <i class="ph-bold ph-book-open"></i>
+                                                <span>Cover</span>
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
 
                 {{-- Form Tersembunyi untuk Verifikasi & Reset Foto/Face ID --}}
                 <form id="form-edit-verify-face" action="{{ route('students.face.verify', $student->id) }}" method="POST" class="hidden">

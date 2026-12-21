@@ -465,7 +465,18 @@ class ReportArchiveController extends Controller
             abort(404);
         }
 
-        $this->authorizeClassAccess(Auth::user(), (int) $file->class_id);
+        $user = Auth::user();
+        $studentCurrentClassId = (int) optional($file->student)->class_id;
+
+        if (!$this->isGlobalManager($user) && !$user->hasRole('TU')) {
+            $accessible = $this->resolveAccessibleClasses($user);
+            $hasAccess = $accessible->contains('id', (int) $file->class_id)
+                || ($studentCurrentClassId > 0 && $accessible->contains('id', $studentCurrentClassId));
+
+            if (!$hasAccess) {
+                abort(403, 'Anda tidak memiliki hak akses untuk melihat arsip rapor siswa ini.');
+            }
+        }
 
         $path = $type === 'report' ? $file->report_path : $file->cover_path;
         $originalName = $type === 'report' ? $file->report_original_name : $file->cover_original_name;
