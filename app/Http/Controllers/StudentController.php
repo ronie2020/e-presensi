@@ -322,10 +322,37 @@ class StudentController extends Controller
             ->orderByDesc('updated_at')
             ->get();
 
+        $attendanceSummary = $student->attendances()
+            ->where('type', 'Masuk')
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $profile360 = [
+            'attendance' => [
+                'hadir' => (int) ($attendanceSummary['Hadir'] ?? 0),
+                'terlambat' => (int) ($attendanceSummary['Terlambat'] ?? 0),
+                'sakit' => (int) ($attendanceSummary['Sakit'] ?? 0),
+                'izin' => (int) ($attendanceSummary['Izin'] ?? 0),
+                'alfa' => (int) ($attendanceSummary['Alfa'] ?? 0),
+            ],
+            'violation_points' => (int) $student->getCleanViolationPoints(),
+            'discipline_count' => $student->disciplineRecords()->count(),
+            'bk_count' => $student->bkSessions()->count(),
+            'habit_count' => $student->habits()->count(),
+            'achievement_count' => $student->achievements()->count(),
+            'class_histories' => $student->classHistories()
+                ->with(['schoolClass', 'fromClass'])
+                ->orderByDesc('created_at')
+                ->limit(6)
+                ->get(),
+        ];
+
         return view('students.edit', [
             'student' => $student,
             'classes' => $classes,
             'reportArchives' => $reportArchives,
+            'profile360' => $profile360,
         ]);
     }
     

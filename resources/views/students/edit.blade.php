@@ -108,7 +108,7 @@
                     $reportArchiveCount = isset($reportArchives) ? $reportArchives->count() : 0;
                 @endphp
                 <div class="bg-[#021124]/80 border-b border-white/10 px-4 sm:px-6 pt-4 flex gap-2 overflow-x-auto custom-scrollbar">
-                    @foreach(['pribadi' => ['A. Pribadi', 'ph-user'], 'tempat_tinggal' => ['B. Alamat', 'ph-house-line'], 'kesehatan' => ['C. Kesehatan', 'ph-heartbeat'], 'pendidikan' => ['D. Pendidikan', 'ph-graduation-cap'], 'orangtua' => ['E. Ortu & Wali', 'ph-users'], 'tamat' => ['F. Mutasi & Tamat', 'ph-file-arrow-up'], 'rapor' => ['G. Arsip Rapor', 'ph-file-pdf']] as $key => [$label, $icon])
+                    @foreach(['pribadi' => ['A. Pribadi', 'ph-user'], 'tempat_tinggal' => ['B. Alamat', 'ph-house-line'], 'kesehatan' => ['C. Kesehatan', 'ph-heartbeat'], 'pendidikan' => ['D. Pendidikan', 'ph-graduation-cap'], 'orangtua' => ['E. Ortu & Wali', 'ph-users'], 'tamat' => ['F. Mutasi & Tamat', 'ph-file-arrow-up'], 'rapor' => ['G. Arsip Rapor', 'ph-file-pdf'], 'ringkasan' => ['H. Ringkasan 360°', 'ph-chart-pie-slice']] as $key => [$label, $icon])
                         <button type="button" @click="tab = '{{ $key }}'" 
                             :class="{ 
                                 'bg-gradient-to-r from-[#0d52a1] to-sky-600 text-white shadow-lg border-sky-400/40 border-b-transparent ring-1 ring-sky-400/40': tab === '{{ $key }}', 
@@ -127,7 +127,7 @@
                 </div>
 
                 {{-- FORM UPDATE --}}
-                <form id="edit-student-form" x-show="tab !== 'rapor'" action="{{ route('students.update', array_merge(['student' => $student->id], request()->query())) }}" method="POST" enctype="multipart/form-data" class="p-6 sm:p-8 md:p-10">
+                <form id="edit-student-form" x-show="tab !== 'rapor' && tab !== 'ringkasan'" action="{{ route('students.update', array_merge(['student' => $student->id], request()->query())) }}" method="POST" enctype="multipart/form-data" class="p-6 sm:p-8 md:p-10">
                     @csrf
                     @method('PUT')
                     
@@ -838,6 +838,133 @@
                             @endforeach
                         </div>
                     @endif
+                </div>
+
+                {{-- TAB H: RINGKASAN PROFIL 360° SISWA --}}
+                <div x-show="tab === 'ringkasan'" x-cloak style="display: none;" class="p-5 sm:p-8 md:p-10 space-y-6">
+                    @php
+                        $p360 = $profile360 ?? [];
+                        $att = $p360['attendance'] ?? ['hadir' => 0, 'terlambat' => 0, 'sakit' => 0, 'izin' => 0, 'alfa' => 0];
+                        $totalAbsenMasuk = $att['hadir'] + $att['terlambat'] + $att['sakit'] + $att['izin'] + $att['alfa'];
+                        $persenHadir = $totalAbsenMasuk > 0 ? round((($att['hadir'] + $att['terlambat']) / $totalAbsenMasuk) * 100) : 0;
+                    @endphp
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+                        <div>
+                            <h3 class="text-lg font-black text-white flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30 flex items-center justify-center">
+                                    <i class="ph-duotone ph-chart-pie-slice text-xl"></i>
+                                </span>
+                                <span>Ringkasan Profil 360° Siswa</span>
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
+                                Gambaran terpadu kehadiran, kedisiplinan, konseling BK, pembiasaan karakter, prestasi, dan riwayat kelas.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <a href="{{ route('students.show', $student->id) }}" target="_blank"
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold transition-all">
+                                <i class="ph-bold ph-printer"></i>
+                                <span>Cetak Buku Induk</span>
+                            </a>
+                            <button type="button" @click="tab = 'rapor'"
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0d52a1] to-sky-600 text-white text-xs font-bold shadow-sm transition-all">
+                                <i class="ph-bold ph-file-pdf"></i>
+                                <span>Lihat Arsip Rapor ({{ $reportArchiveCount }})</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- KARTU RINGKASAN UTAMA (RESPONSIVE MOBILE-FIRST) --}}
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-5">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Kehadiran Masuk</div>
+                            <div class="text-2xl sm:text-3xl font-black text-white mt-1">{{ $persenHadir }}%</div>
+                            <div class="text-[11px] text-slate-400 mt-1">{{ $att['hadir'] + $att['terlambat'] }} dari {{ $totalAbsenMasuk }} hari</div>
+                        </div>
+
+                        <div class="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-5">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Poin Pelanggaran</div>
+                            <div class="text-2xl sm:text-3xl font-black text-white mt-1">{{ $p360['violation_points'] ?? 0 }}</div>
+                            <div class="text-[11px] text-slate-400 mt-1">{{ $p360['discipline_count'] ?? 0 }} catatan • {{ $p360['bk_count'] ?? 0 }} sesi BK</div>
+                        </div>
+
+                        <div class="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-5">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">7 Kebiasaan &amp; Prestasi</div>
+                            <div class="text-2xl sm:text-3xl font-black text-white mt-1">{{ $p360['habit_count'] ?? 0 }}</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Entri kebiasaan • {{ $p360['achievement_count'] ?? 0 }} prestasi</div>
+                        </div>
+
+                        <div class="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-5">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Arsip e-Rapor</div>
+                            <div class="text-2xl sm:text-3xl font-black text-white mt-1">{{ $reportArchiveCount }}</div>
+                            <div class="text-[11px] text-slate-400 mt-1">Status: {{ $student->status === 'graduated' ? 'Alumni' : 'Siswa Aktif' }}</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        {{-- RINCIAN PRESENSI --}}
+                        <div class="rounded-3xl border border-white/15 bg-white/5 p-5 sm:p-6 space-y-4">
+                            <h4 class="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+                                <i class="ph-bold ph-calendar-check text-sky-400"></i>
+                                <span>Rekap Presensi Masuk</span>
+                            </h4>
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+                                <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                                    <div class="text-lg font-black text-emerald-300">{{ $att['hadir'] }}</div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Hadir</div>
+                                </div>
+                                <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                                    <div class="text-lg font-black text-amber-300">{{ $att['terlambat'] }}</div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Terlambat</div>
+                                </div>
+                                <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                                    <div class="text-lg font-black text-sky-300">{{ $att['sakit'] }}</div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Sakit</div>
+                                </div>
+                                <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+                                    <div class="text-lg font-black text-blue-300">{{ $att['izin'] }}</div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Izin</div>
+                                </div>
+                                <div class="rounded-xl border border-white/10 bg-white/5 p-3 col-span-2 sm:col-span-1">
+                                    <div class="text-lg font-black text-rose-300">{{ $att['alfa'] }}</div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Alfa</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- RIWAYAT KELAS & MUTASI --}}
+                        <div class="rounded-3xl border border-white/15 bg-white/5 p-5 sm:p-6 space-y-4">
+                            <h4 class="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+                                <i class="ph-bold ph-path text-sky-400"></i>
+                                <span>Riwayat Kelas &amp; Mutasi</span>
+                            </h4>
+                            @if(empty($p360['class_histories']) || $p360['class_histories']->isEmpty())
+                                <p class="text-xs text-slate-400">
+                                    Belum ada riwayat perpindahan atau kenaikan kelas yang tercatat. Kelas saat ini: <strong class="text-white">{{ $student->schoolClass->name ?? '-' }}</strong>.
+                                </p>
+                            @else
+                                <div class="space-y-2.5">
+                                    @foreach($p360['class_histories'] as $history)
+                                        <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs">
+                                            <div>
+                                                <span class="font-bold text-white">
+                                                    {{ $history->fromClass->name ?? 'Awal' }} &rarr; {{ $history->schoolClass->name ?? ($history->action_type ?? '-') }}
+                                                </span>
+                                                <span class="block text-[11px] text-slate-400">
+                                                    {{ $history->academic_year ?? '-' }} • {{ ucfirst($history->action_type ?? 'Mutasi') }}
+                                                </span>
+                                            </div>
+                                            <span class="text-[11px] text-slate-400 shrink-0">
+                                                {{ $history->created_at ? $history->created_at->translatedFormat('d M Y') : '-' }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </div>
                 </div>
 
                 {{-- Form Tersembunyi untuk Verifikasi & Reset Foto/Face ID --}}

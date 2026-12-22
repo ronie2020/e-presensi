@@ -8,9 +8,18 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- INJEKSI TEMA MICROSOFT ELEVATE UNTUK HALAMAN STANDALONE -->
+    <!-- INJEKSI TEMA DUAL-THEME (LIGHT PUTIH & ELEVATE DARK) UNTUK HALAMAN STANDALONE -->
     <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        } catch (e) {}
+
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -99,23 +108,23 @@
         }
     </style>
 </head>
-<body class="min-h-screen py-8 text-slate-100 bg-[#020b18] font-sans relative overflow-x-hidden">
+<body class="min-h-screen py-6 sm:py-8 px-3 sm:px-0 text-slate-900 dark:text-slate-100 bg-[#f4f8fc] dark:bg-[#020b18] font-sans relative overflow-x-hidden">
 
    <!-- DEKORASI BACKGROUND HANYA DI WEB -->
-    <div class="fixed top-0 left-0 w-full h-96 bg-gradient-to-b from-[#0d52a1]/20 via-[#031d3d]/10 to-transparent pointer-events-none no-print -z-10 blur-3xl"></div>
+    <div class="fixed top-0 left-0 w-full h-96 bg-gradient-to-b from-sky-200/30 via-sky-100/10 to-transparent dark:from-[#0d52a1]/20 dark:via-[#031d3d]/10 dark:to-transparent pointer-events-none no-print -z-10 blur-3xl"></div>
 
     <!-- TOOLBAR AKSI (TIDAK TERCETAK) -->
-    <div class="max-w-[210mm] mx-auto mb-6 flex flex-col sm:flex-row justify-between items-center gap-4 no-print bg-gradient-to-r from-[#031d3d]/90 via-[#021124]/95 to-[#031d3d]/90 backdrop-blur-xl p-4 rounded-2xl shadow-2xl border border-white/10 sticky top-4 z-50">
+    <div class="max-w-[210mm] mx-auto mb-6 flex flex-col sm:flex-row justify-between items-center gap-4 no-print bg-white/95 dark:bg-gradient-to-r dark:from-[#031d3d]/90 dark:via-[#021124]/95 dark:to-[#031d3d]/90 backdrop-blur-xl p-4 rounded-2xl shadow-lg dark:shadow-2xl border border-slate-200 dark:border-white/10 sticky top-4 z-50">
         <div>
-            <h2 class="font-black text-white flex items-center gap-2 text-base">
-                <i class="ph-bold ph-archive text-sky-400 text-xl"></i> Lembar Buku Induk
+            <h2 class="font-black text-slate-900 dark:text-white flex items-center gap-2 text-base">
+                <i class="ph-bold ph-archive text-sky-600 dark:text-sky-400 text-xl"></i> Lembar Buku Induk
             </h2>
-            <p class="text-xs text-slate-400 font-bold ml-7">{{ $student->name }} ({{ $student->nis ?? '-' }})</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-bold ml-7">{{ $student->name }} ({{ $student->nis ?? '-' }})</p>
         </div>
 
         <div class="flex flex-wrap gap-3 items-center">
-            <button onclick="window.close()" class="px-4 py-2.5 bg-slate-900/80 border border-white/10 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-2 group transition-all">
-                <i class="ph-bold ph-x group-hover:-rotate-90 transition-transform text-rose-400"></i> Tutup
+            <button onclick="window.close()" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center gap-2 group transition-all">
+                <i class="ph-bold ph-x group-hover:-rotate-90 transition-transform text-rose-500 dark:text-rose-400"></i> Tutup
             </button>
             
             <a href="{{ route('students.edit', $student->id) }}" class="px-4 py-2.5 bg-sky-500/10 border border-sky-400/30 text-sky-300 rounded-xl text-xs font-bold hover:bg-sky-500/20 flex items-center gap-2 transition-all">
