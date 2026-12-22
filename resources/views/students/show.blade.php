@@ -86,7 +86,7 @@
         @media print {
             @page {
                 size: A4 portrait; /* Bisa diganti Folio/F4 jika diperlukan */
-                margin: 10mm; 
+                margin: 9mm 10mm; 
             }
             body {
                 background-color: white !important;
@@ -94,9 +94,19 @@
                 padding: 0;
             }
             .no-print { display: none !important; }
+            .header-section {
+                margin-top: 8px !important;
+                margin-bottom: 4px !important;
+                padding: 3px 8px !important;
+                break-after: avoid;
+                page-break-after: avoid;
+            }
+            .table-induk td {
+                padding: 2px 5px !important;
+            }
             /* Mencegah elemen terpotong di tengah kertas */
-            .print-break-inside-avoid { page-break-inside: avoid; }
-            .print-break-before { page-break-before: always; }
+            .print-break-inside-avoid { break-inside: avoid; page-break-inside: avoid; }
+            .print-break-before { break-before: page; page-break-before: always; }
             
             .a4-paper-container {
                 box-shadow: none !important;
@@ -219,18 +229,20 @@
             </table>
 
             <!-- D. PENDIDIKAN -->
-            <div class="header-section print-break-inside-avoid">D. KETERANGAN PENDIDIKAN SEBELUMNYA</div>
-            <table class="table-induk print-break-inside-avoid">
-                <tr><td class="label-col">20. Asal Sekolah Dasar (SD/MI)</td><td class="separator">:</td><td class="value-col">{{ $student->school_origin ?? '-' }}</td></tr>
-                <tr><td class="label-col">21. No. Ijazah / Tanggal</td><td class="separator">:</td><td class="value-col">{{ $student->prev_diploma_no ?? '-' }} @if($student->prev_exam_date) / {{ \Carbon\Carbon::parse($student->prev_exam_date)->format('d-m-Y') }} @endif</td></tr>
-                <tr><td class="label-col">22. Diterima di Sekolah ini Tgl</td><td class="separator">:</td><td class="value-col">{{ $student->accepted_date ? \Carbon\Carbon::parse($student->accepted_date)->translatedFormat('d F Y') : '-' }}</td></tr>
-                <tr><td class="label-col">23. Pindahan Dari Sekolah</td><td class="separator">:</td><td class="value-col">{{ $student->transfer_from_school ?? '-' }}</td></tr>
-            </table>           
+            <div class="print-break-inside-avoid">
+                <div class="header-section">D. KETERANGAN PENDIDIKAN SEBELUMNYA</div>
+                <table class="table-induk">
+                    <tr><td class="label-col">20. Asal Sekolah Dasar (SD/MI)</td><td class="separator">:</td><td class="value-col">{{ $student->school_origin ?? '-' }}</td></tr>
+                    <tr><td class="label-col">21. No. Ijazah / Tanggal</td><td class="separator">:</td><td class="value-col">{{ $student->prev_diploma_no ?? '-' }} @if($student->prev_exam_date) / {{ \Carbon\Carbon::parse($student->prev_exam_date)->format('d-m-Y') }} @endif</td></tr>
+                    <tr><td class="label-col">22. Diterima di Sekolah ini Tgl</td><td class="separator">:</td><td class="value-col">{{ $student->accepted_date ? \Carbon\Carbon::parse($student->accepted_date)->translatedFormat('d F Y') : '-' }}</td></tr>
+                    <tr><td class="label-col">23. Pindahan Dari Sekolah</td><td class="separator">:</td><td class="value-col">{{ $student->transfer_from_school ?? '-' }}</td></tr>
+                </table>
+            </div>
 
-            <!-- =============== HALAMAN 2: DATA ORTU & PERKEMBANGAN =============== -->
+            <!-- =============== DATA ORTU & PERKEMBANGAN =============== -->
             
             <!-- E. ORANG TUA & WALI -->
-            <div class="header-section print-break-before">E. KETERANGAN ORANG TUA & WALI</div>
+            <div class="header-section">E. KETERANGAN ORANG TUA & WALI</div>
             <table class="table-induk">
                 <!-- AYAH -->
                 <tr><td colspan="3" class="sub-header">Data Ayah Kandung</td></tr>
@@ -262,34 +274,38 @@
             </table>           
 
             <!-- F. MENINGGALKAN SEKOLAH -->
-            <div class="header-section print-break-inside-avoid">F. KETERANGAN MENINGGALKAN SEKOLAH</div>
-            <table class="table-induk print-break-inside-avoid">
-                <!-- TAMAT -->
-                <tr><td colspan="3" class="sub-header">A. Tamat Belajar</td></tr>
-                <tr><td class="label-col">43. Tanggal Tamat</td><td class="separator">:</td><td class="value-col">{{ $student->graduated_date ? \Carbon\Carbon::parse($student->graduated_date)->translatedFormat('d F Y') : '-' }}</td></tr>
-                <tr><td class="label-col">44. Nomor Ijazah</td><td class="separator">:</td><td class="value-col">{{ $student->graduated_diploma_no ?? '-' }}</td></tr>
-                <tr><td class="label-col">45. Melanjutkan Ke</td><td class="separator">:</td><td class="value-col">{{ $student->continuing_to_school ?? '-' }}</td></tr>
-                <tr><td class="label-col">46. Alamat Sekolah Lanjutan</td><td class="separator">:</td><td class="value-col">{{ $student->continuing_school_address ?? '-' }}</td></tr>
+            <div class="print-break-inside-avoid">
+                <div class="header-section">F. KETERANGAN MENINGGALKAN SEKOLAH</div>
+                <table class="table-induk">
+                    <!-- TAMAT -->
+                    <tr><td colspan="3" class="sub-header">A. Tamat Belajar</td></tr>
+                    <tr><td class="label-col">43. Tanggal Tamat</td><td class="separator">:</td><td class="value-col">{{ $student->graduated_date ? \Carbon\Carbon::parse($student->graduated_date)->translatedFormat('d F Y') : '-' }}</td></tr>
+                    <tr><td class="label-col">44. Nomor Ijazah</td><td class="separator">:</td><td class="value-col">{{ $student->graduated_diploma_no ?? '-' }}</td></tr>
+                    <tr><td class="label-col">45. Melanjutkan Ke</td><td class="separator">:</td><td class="value-col">{{ $student->continuing_to_school ?? '-' }}</td></tr>
+                    <tr><td class="label-col">46. Alamat Sekolah Lanjutan</td><td class="separator">:</td><td class="value-col">{{ $student->continuing_school_address ?? '-' }}</td></tr>
 
-                <!-- PINDAH -->
-                <tr><td colspan="3" class="sub-header">B. Pindah Sekolah (Mutasi)</td></tr>
-                <tr><td class="label-col">47. Tanggal Pindah</td><td class="separator">:</td><td class="value-col">{{ $student->leaving_date ? \Carbon\Carbon::parse($student->leaving_date)->translatedFormat('d F Y') : '-' }}</td></tr>
-                <tr><td class="label-col">48. Dari Kelas</td><td class="separator">:</td><td class="value-col">{{ $student->leaving_class ?? '-' }}</td></tr>
-                <tr><td class="label-col">49. Ke Sekolah</td><td class="separator">:</td><td class="value-col">{{ $student->leaving_to_school ?? '-' }}</td></tr>
-                <tr><td class="label-col">50. Alasan Pindah</td><td class="separator">:</td><td class="value-col">{{ $student->leaving_reason ?? '-' }}</td></tr>
+                    <!-- PINDAH -->
+                    <tr><td colspan="3" class="sub-header">B. Pindah Sekolah (Mutasi)</td></tr>
+                    <tr><td class="label-col">47. Tanggal Pindah</td><td class="separator">:</td><td class="value-col">{{ $student->leaving_date ? \Carbon\Carbon::parse($student->leaving_date)->translatedFormat('d F Y') : '-' }}</td></tr>
+                    <tr><td class="label-col">48. Dari Kelas</td><td class="separator">:</td><td class="value-col">{{ $student->leaving_class ?? '-' }}</td></tr>
+                    <tr><td class="label-col">49. Ke Sekolah</td><td class="separator">:</td><td class="value-col">{{ $student->leaving_to_school ?? '-' }}</td></tr>
+                    <tr><td class="label-col">50. Alasan Pindah</td><td class="separator">:</td><td class="value-col">{{ $student->leaving_reason ?? '-' }}</td></tr>
 
-                <!-- PUTUS -->
-                <tr><td colspan="3" class="sub-header">C. Putus Sekolah</td></tr>
-                <tr><td class="label-col">51. Tanggal / Alasan Putus</td><td class="separator">:</td><td class="value-col">{{ $student->dropout_date ? \Carbon\Carbon::parse($student->dropout_date)->translatedFormat('d F Y') : '-' }} / {{ $student->dropout_reason ?? '-' }}</td></tr>
-            </table>
+                    <!-- PUTUS -->
+                    <tr><td colspan="3" class="sub-header">C. Putus Sekolah</td></tr>
+                    <tr><td class="label-col">51. Tanggal / Alasan Putus</td><td class="separator">:</td><td class="value-col">{{ $student->dropout_date ? \Carbon\Carbon::parse($student->dropout_date)->translatedFormat('d F Y') : '-' }} / {{ $student->dropout_reason ?? '-' }}</td></tr>
+                </table>
+            </div>
 
             <!-- G. LAIN-LAIN -->
-            <div class="header-section print-break-inside-avoid">G. LAIN-LAIN (PRESTASI & BEASISWA)</div>
-            <table class="table-induk print-break-inside-avoid">
-                <tr><td class="label-col">52. Prestasi Siswa</td><td class="separator">:</td><td class="value-col">{{ $student->achievements ?? '-' }}</td></tr>
-                <tr><td class="label-col">53. Beasiswa</td><td class="separator">:</td><td class="value-col">{{ $student->scholarship_info ?? '-' }}</td></tr>
-                <tr><td class="label-col">54. Catatan Penting</td><td class="separator">:</td><td class="value-col">{{ $student->general_notes ?? '-' }}</td></tr>
-            </table>
+            <div class="print-break-inside-avoid">
+                <div class="header-section">G. LAIN-LAIN (PRESTASI & BEASISWA)</div>
+                <table class="table-induk">
+                    <tr><td class="label-col">52. Prestasi Siswa</td><td class="separator">:</td><td class="value-col">{{ $student->achievements ?? '-' }}</td></tr>
+                    <tr><td class="label-col">53. Beasiswa</td><td class="separator">:</td><td class="value-col">{{ $student->scholarship_info ?? '-' }}</td></tr>
+                    <tr><td class="label-col">54. Catatan Penting</td><td class="separator">:</td><td class="value-col">{{ $student->general_notes ?? '-' }}</td></tr>
+                </table>
+            </div>
 
             <!-- H. PRESTASI BELAJAR (RAPORT) & I. ABSENSI (DIGABUNGKAN AGAR RAPI) -->
             <div class="header-section print-break-before" style="margin-top: 20px;">H. PERKEMBANGAN SISWA (RAPORT & KEHADIRAN)</div>
