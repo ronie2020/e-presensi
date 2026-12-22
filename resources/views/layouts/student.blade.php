@@ -200,5 +200,14 @@
     <x-student-help-widget />
 
     @stack('scripts')
+
+    <script>
+        if ('serviceWorker' in navigator && window.isSecureContext) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('{{ asset('sw-siswa.js') }}')
+                    .catch(err => console.warn('PWA Service Worker (Siswa) gagal:', err));
+            });
+        }
+    </script>
 </body>
 </html>

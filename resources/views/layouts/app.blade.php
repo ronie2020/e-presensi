@@ -7,6 +7,13 @@
 
         <title>{{ config('app.name', 'SIMADU-Netila') }}</title>
 
+        <!-- PWA META TAGS (GURU/ADMIN) -->
+        <link rel="manifest" href="{{ asset('manifest-guru.json') }}">
+        <meta name="theme-color" content="#021124">
+        <link rel="apple-touch-icon" href="{{ asset('icons/icon-guru-192x192.png') }}">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -294,5 +301,14 @@
         <x-student-help-widget />
 
         @stack('scripts')
+
+        <script>
+            if ('serviceWorker' in navigator && window.isSecureContext) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('{{ asset('sw-guru.js') }}')
+                        .catch(err => console.warn('PWA Service Worker (Guru) gagal:', err));
+                });
+            }
+        </script>
     </body>
 </html>

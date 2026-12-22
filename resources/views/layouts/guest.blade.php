@@ -285,7 +285,7 @@
             // Pastikan dijalankan di environment yang aman (HTTPS atau localhost)
             if ('serviceWorker' in navigator && window.isSecureContext) {
                 window.addEventListener('load', () => {                 
-                    navigator.serviceWorker.register('/sw-guru.js')
+                    navigator.serviceWorker.register('{{ asset('sw-guru.js') }}')
                         .then(registration => {
                             console.log('PWA Service Worker (Guru) berhasil didaftarkan.');
                         })

@@ -326,9 +326,9 @@
     </script>
 
     <script>
-        if ('serviceWorker' in navigator) {
+        if ('serviceWorker' in navigator && window.isSecureContext) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
+                navigator.serviceWorker.register('{{ asset('sw-siswa.js') }}')
                     .catch(err => console.log('PWA ServiceWorker gagal: ', err));
             });
         }

@@ -1,6 +1,7 @@
-const CACHE_NAME = 'simadu-lakbok-cache-v1';
+const CACHE_NAME = 'simadu-lakbok-cache-v2';
 const urlsToCache = [
-    '/offline-guru.html'
+    './offline-siswa.html',
+    './images/logo.png'
 ];
 
 // 1. Install Service Worker & Simpan Cache
@@ -43,7 +44,7 @@ self.addEventListener('fetch', event => {
                     return response;
                 }
                 if (event.request.mode === 'navigate') {
-                    return caches.match('/offline-guru.html');
+                    return caches.match('./offline-siswa.html');
                 }
             });
         })

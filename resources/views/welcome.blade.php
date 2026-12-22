@@ -24,8 +24,9 @@
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#021124">
+    <link rel="manifest" href="{{ asset('manifest-siswa.json') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/icons/icon-siswa-192x192.png') }}">
 
     <meta name="description" content="Website Resmi SMP Negeri 3 Lakbok. Informasi akademik, kesiswaan, dan prestasi sekolah terkini.">
     <meta property="og:title" content="SMP Negeri 3 Lakbok - Website Resmi Netila Berjaya">
@@ -309,6 +310,15 @@
 
 {{-- Scripts JS --}}
 @include('landing.scripts')
+
+<script>
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('{{ asset('sw-siswa.js') }}')
+                .catch(err => console.warn('PWA Service Worker gagal:', err));
+        });
+    }
+</script>
 
 </body>
 </html>

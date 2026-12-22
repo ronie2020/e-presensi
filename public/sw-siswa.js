@@ -1,7 +1,7 @@
-const CACHE_NAME = 'netila-pwa-cache-v1';
+const CACHE_NAME = 'netila-pwa-cache-v2';
 const urlsToCache = [
-    '/offline.html',
-    '/images/logo.png', // Logo sekolah untuk halaman offline
+    './offline-siswa.html',
+    './images/logo.png', // Logo sekolah untuk halaman offline
 ];
 
 // 1. Install Service Worker & Simpan Cache
@@ -48,7 +48,7 @@ self.addEventListener('fetch', event => {
                 // Jika offline dan yang direquest adalah halaman web (navigate)
                 // Tampilkan halaman offline fallback
                 if (event.request.mode === 'navigate') {
-                    return caches.match('/offline.html');
+                    return caches.match('./offline-siswa.html');
                 }
             });
         })
