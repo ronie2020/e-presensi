@@ -1,23 +1,36 @@
-<div class="space-y-8 animate-in fade-in duration-500 font-sans">
+<div id="portal-rmd-lb" class="space-y-8 animate-in fade-in duration-500 font-sans">
+    <style>
+        #portal-rmd-lb .rmd-portal-navy {
+            background: linear-gradient(135deg, #0f2a56 0%, #1b4a8c 55%, #0f2a56 100%) !important;
+            color: #ffffff !important;
+        }
+        #portal-rmd-lb .rmd-portal-navy p,
+        #portal-rmd-lb .rmd-portal-navy span {
+            color: #ffffff !important;
+        }
+        #portal-rmd-lb .rmd-portal-navy .rmd-gold {
+            color: #fde68a !important;
+        }
+    </style>
     
     {{-- 1. HEADER ROYAL (Konsep Kejuaraan Elevate) --}}
-    <div class="bg-gradient-to-br from-elevate-dark via-[#1e2f4f] to-elevate-dark rounded-[2.5rem] p-8 md:p-10 text-white shadow-2xl shadow-elevate-dark/20 relative overflow-hidden flex flex-col items-center text-center border border-elevate-primary/30">
+    <div class="rmd-portal-navy rounded-[2.5rem] p-8 md:p-10 text-white shadow-2xl shadow-[#0f2a56]/20 relative overflow-hidden flex flex-col items-center text-center border border-sky-400/20">
         <!-- Dekorasi Background -->
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full overflow-hidden pointer-events-none">
-            <div class="absolute top-[-50%] left-[-20%] w-[140%] h-[100%] bg-gradient-to-b from-elevate-primary/30 to-transparent rounded-[100%] blur-3xl"></div>
+            <div class="absolute top-[-50%] left-[-20%] w-[140%] h-[100%] bg-gradient-to-b from-sky-400/20 to-transparent rounded-[100%] blur-3xl"></div>
             <i class="ph-fill ph-trophy text-[250px] text-white/5 absolute top-10 left-1/2 -translate-x-1/2"></i>
         </div>
 
         <!-- Konten -->
         <div class="relative z-10 max-w-lg mx-auto">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-elevate-peach-light/20 border border-elevate-peach/30 backdrop-blur-md mb-4 shadow-sm">
-                <i class="ph-fill ph-sparkle text-elevate-peach animate-pulse"></i>
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md mb-4 shadow-sm">
+                <i class="ph-fill ph-sparkle rmd-gold animate-pulse"></i>
                 <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-white">Fastabiqul Khairat</span>
             </div>
-            <h3 class="text-3xl md:text-4xl font-black tracking-tight mb-2 text-transparent bg-clip-text bg-gradient-to-r from-elevate-peach-light via-white to-elevate-peach-light drop-shadow-sm">
+            <h3 class="text-3xl md:text-4xl font-black tracking-tight mb-2 text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-amber-200 drop-shadow-sm">
                 Papan Juara Kebaikan
             </h3>
-            <p class="!text-slate-200 text-sm leading-relaxed">
+            <p class="text-slate-200 text-sm leading-relaxed">
                 "Dan bagi tiap-tiap umat ada kiblatnya sendiri yang ia menghadap kepadanya. Maka berlomba-lombalah kamu dalam kebaikan." (QS. Al-Baqarah: 148)
             </p>
         </div>

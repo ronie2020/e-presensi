@@ -40,6 +40,16 @@ class StudentAuthController extends Controller
         return view('auth.login-cbt', compact('activeExams'));
     }
 
+    public function showRamadanEntry()
+    {
+        if (Auth::guard('student')->check()) {
+            return redirect()->route('student.ramadan.index');
+        }
+
+        $setting = RamadanLogController::getSetting();
+        return view('ramadan.entry', compact('setting'));
+    }
+
     /**
      * Proses Login Siswa
      */
@@ -63,6 +73,7 @@ class StudentAuthController extends Controller
         // 3. Proses Login
         Auth::guard('student')->login($student);
         $request->session()->regenerate();
+        session(['portal_role' => 'student']);
 
         // Cek Status Alumni
         if ($student->status === 'graduated') {
@@ -82,6 +93,10 @@ class StudentAuthController extends Controller
         
         if ($intended === 'lms') {
             return redirect()->route('students.learning.index')->with('success', 'Selamat datang di Ruang Belajar.');
+        }
+
+        if ($intended === 'ramadan') {
+            return redirect()->route('student.ramadan.index')->with('success', 'Selamat datang di Jurnal Ramadhan, ' . $student->name . '!');
         }
 
         // 5. DEFAULT REDIRECT: Langsung ke Portal Siswa tab Ringkasan

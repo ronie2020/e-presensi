@@ -171,6 +171,7 @@ Route::get('/portal/report-archive/{file}/{type}', [ReportArchiveController::cla
     ->name('portal.report_archive.download');
 
 // --- HALAMAN ORANG TUA RAMADHAN (Pantau & Tanda Tangan) ---
+Route::get('/ramadan', [StudentAuthController::class, 'showRamadanEntry'])->name('ramadan.entry');
 Route::prefix('ramadan/orang-tua')->name('ramadan.parent.')->group(function () {
     Route::get('/', [RamadanLogController::class, 'parentIndex'])->name('index');
     Route::post('/cek', [RamadanLogController::class, 'parentLookup'])->name('lookup');

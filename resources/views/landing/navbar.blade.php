@@ -20,6 +20,7 @@
         ['label' => 'Info PPDB',            'icon' => 'ph-student',         'url' => route('ppdb.create'),          'keywords' => 'ppdb pendaftaran siswa baru daftar penerimaan'],
         ['label' => 'Hasil Seleksi PPDB',   'icon' => 'ph-check-circle',    'url' => route('ppdb.check'),           'keywords' => 'kelulusan pengumuman hasil seleksi ppdb daftar ulang'],
         ['label' => 'Ujian Online (CBT)',   'icon' => 'ph-monitor-play',    'url' => route('student.login.cbt'),    'keywords' => 'cbt ujian asesmen tes online soal'],
+        ['label' => 'Jurnal Ramadhan',      'icon' => 'ph-moon-stars',      'url' => route('ramadan.entry'),        'keywords' => 'ramadan ramadhan jurnal mutabaah ibadah puasa'],
         ['label' => 'Scan Presensi',        'icon' => 'ph-qr-code',         'url' => route('kiosk.show'),           'keywords' => 'presensi absen kehadiran kiosk qr barcode scan'],
         ['label' => 'Katalog Perpustakaan', 'icon' => 'ph-books',           'url' => route('library.catalogue'),    'keywords' => 'buku perpustakaan katalog pustaka ebook literasi'],
         ['label' => 'Kelulusan Kelas 9 (SKL)', 'icon' => 'ph-certificate',  'url' => route('graduation.index'),     'keywords' => 'kelulusan skl surat keterangan lulus kelas 9'],

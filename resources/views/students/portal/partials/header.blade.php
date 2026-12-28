@@ -1,4 +1,4 @@
-<div class="bg-elevate-dark/95 backdrop-blur-2xl rounded-[2.5rem] shadow-2xl shadow-black/50 overflow-hidden mb-8 border border-white/20 relative group">
+<div class="portal-hero-dark bg-elevate-dark/95 backdrop-blur-2xl rounded-[2.5rem] shadow-2xl shadow-black/50 overflow-hidden mb-8 border border-white/20 relative group">
     
     <!-- Top Glowing Accent Line -->
     <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-transparent via-elevate-accent to-transparent opacity-80 z-20"></div>
@@ -65,7 +65,7 @@
         <div class="flex-1 min-w-0 w-full md:pb-3">
             
             <!-- BARIS 1: Nama (Full Width) -->
-            <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight mb-2 break-words capitalize text-center md:text-left">
+            <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight mb-2 break-words capitalize text-center md:text-left" style="color: #ffffff !important;">
                 {{ strtolower($student->name) }}
             </h1>
             
@@ -119,6 +119,12 @@
                         <a href="{{ route('student.face.index') }}" class="inline-flex items-center bg-sky-500/30 hover:bg-sky-500/50 backdrop-blur-md px-3 sm:px-4 py-1.5 rounded-full text-white border border-sky-400/50 font-bold transition-all shadow-sm" title="Daftarkan Wajah untuk Absensi Kiosk & Scan">
                             <i class="ph-fill ph-user-focus mr-1.5 text-base text-sky-300"></i> Rekam Face ID
                         </a>
+                    @endif
+
+                    @if(($portalRole ?? session('portal_role', 'student')) === 'parent')
+                        <span class="inline-flex items-center bg-amber-500/25 backdrop-blur-md px-3 sm:px-4 py-1.5 rounded-full text-amber-100 border border-amber-400/40 font-bold shadow-sm">
+                            <i class="ph-fill ph-users-three mr-1.5 text-base text-amber-300"></i> Mode Orang Tua / Wali
+                        </span>
                     @endif
                 @endif
             </div>

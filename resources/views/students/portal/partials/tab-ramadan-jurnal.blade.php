@@ -1,20 +1,45 @@
-<div x-data="{
+<div id="portal-rmd-wrap" x-data="{
         showDetail: false,
     }" class="space-y-8 animate-in fade-in duration-500 font-sans">
+
+    <style>
+        #portal-rmd-wrap .rmd-portal-navy {
+            background: linear-gradient(90deg, #0f2a56 0%, #1b4a8c 55%, #1e5cb3 100%) !important;
+            color: #ffffff !important;
+        }
+        #portal-rmd-wrap .rmd-portal-navy h2,
+        #portal-rmd-wrap .rmd-portal-navy h3,
+        #portal-rmd-wrap .rmd-portal-navy p,
+        #portal-rmd-wrap .rmd-portal-navy span:not(.rmd-gold):not(.rmd-sky) {
+            color: #ffffff !important;
+        }
+        #portal-rmd-wrap .rmd-portal-navy .rmd-sky {
+            color: #dbeafe !important;
+        }
+        #portal-rmd-wrap .rmd-portal-navy .rmd-gold {
+            color: #fde68a !important;
+        }
+        #portal-rmd-wrap .rmd-cal-head {
+            background-color: #0f2a56 !important;
+            color: #fde68a !important;
+        }
+        #portal-rmd-wrap .rmd-cal-head span {
+            color: #fde68a !important;
+        }
+    </style>
     
-    {{-- 1. LOGIKA & KONFIGURASI PHP --}}
+    {{-- 1. LOGIKA & KONFIGURASI PHP (SINKRON DENGAN /student/ramadan/tracker) --}}
     @php
-        // Menggunakan Config atau Default
-        $ramadanStartStr = config('school.ramadan_start', '2026-02-19');
-        $startRamadan = \Carbon\Carbon::parse($ramadanStartStr); 
-        $currentDate = \Carbon\Carbon::parse($today); 
-        
-        // Hitung Hari ke-berapa (Hijriyah Logic Sederhana)
-        $ramadanDay = intval($startRamadan->diffInDays($currentDate)) + 1;
-        $isBeforeRamadan = $currentDate->lt($startRamadan);
-        
-        // Menggunakan var dari controller
-        $isRamadanEnded = $isRamadanEnded ?? false;
+        $ramadanSetting = $ramadanSetting ?? \App\Http\Controllers\RamadanLogController::getSetting();
+        $ramadanStartStr = \App\Http\Controllers\RamadanLogController::getStartDate();
+        $startRamadan = \Carbon\Carbon::parse($ramadanStartStr, 'Asia/Jakarta')->startOfDay();
+        $currentDate = \Carbon\Carbon::parse($today, 'Asia/Jakarta')->startOfDay();
+        $totalRamadanDays = (int) ($ramadanSetting->total_days ?: 30);
+
+        $isBeforeRamadan = $isBeforeRamadan ?? $currentDate->lt($startRamadan);
+        $ramadanDay = $ramadanDay ?? ($isBeforeRamadan ? 0 : min($totalRamadanDays, intval($startRamadan->diffInDays($currentDate)) + 1));
+        $isRamadanEnded = $isRamadanEnded ?? !$ramadanSetting->is_open;
+        $hijriLabel = $ramadanSetting->hijri_label ?? '1448 H / 2027 M';
         
         // --- LOGIKA PROGRESS HARIAN (ASLI) ---
         $totalTarget = 13; 
@@ -83,7 +108,7 @@
 
         {{-- CONTENT WIDGET --}}
         <div x-show="!isLoading" 
-             class="bg-gradient-to-b from-elevate-dark to-elevate-primary rounded-t-[3rem] rounded-b-[2rem] p-6 text-white shadow-xl shadow-elevate-dark/20 relative overflow-hidden group border-b-4 border-elevate-peach"
+             class="rmd-portal-navy rounded-t-[3rem] rounded-b-[2rem] p-6 text-white shadow-xl shadow-[#0f2a56]/20 relative overflow-hidden group border-b-4 border-amber-300"
              style="display: none;">
             
             <!-- Ornament Background (Islamic Pattern) -->
@@ -116,8 +141,8 @@
                         </template>
                     </div>
                     <h3 class="text-2xl md:text-4xl font-serif text-white tracking-wide mb-1" x-text="nextEventName">...</h3>
-                    <p class="text-slate-300 text-xs font-medium font-mono">
-                        <i class="ph-bold ph-hourglass-medium text-elevate-peach"></i> <span x-text="countdown">00:00:00</span>
+                    <p class="rmd-sky text-xs font-medium font-mono">
+                        <i class="ph-bold ph-hourglass-medium rmd-gold"></i> <span x-text="countdown">00:00:00</span>
                     </p>
                 </div>
 
@@ -162,18 +187,18 @@
                 <!-- Frame Kalender -->
                 <div class="w-40 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden transform group-hover:rotate-2 transition-transform duration-500">
                     <!-- Bagian Atas -->
-                    <div class="bg-elevate-dark h-12 flex items-center justify-center relative">
+                    <div class="rmd-cal-head h-12 flex items-center justify-center relative">
                         <div class="absolute top-[-10px] w-4 h-4 rounded-full bg-slate-800 border-2 border-white z-20"></div> <!-- Lubang paku -->
-                        <span class="text-elevate-peach font-black uppercase tracking-[0.2em] text-[10px] mt-2">RAMADHAN</span>
+                        <span class="rmd-gold font-black uppercase tracking-[0.2em] text-[10px] mt-2">RAMADHAN</span>
                     </div>
                     
                     <!-- Bagian Tengah (Angka Tanggal) -->
-                    <div class="h-32 flex flex-col items-center justify-center bg-white relative">
-                        <span class="text-7xl font-serif font-black text-elevate-dark leading-none tracking-tighter">
-                            {{ $isBeforeRamadan ? '-' : ($isRamadanEnded ? '✓' : $ramadanDay) }}
+                    <div class="h-32 flex flex-col items-center justify-center bg-white relative px-2">
+                        <span class="text-6xl font-serif font-black text-[#0f2a56] leading-none tracking-tighter">
+                            {{ $isRamadanEnded ? '✓' : ($isBeforeRamadan ? '•••' : $ramadanDay) }}
                         </span>
-                        <span class="text-xs font-serif italic text-slate-400 mt-1">
-                            {{ $isRamadanEnded ? 'Telah Usai' : '1447 Hijriyah' }}
+                        <span class="text-[11px] font-serif italic text-slate-500 mt-1.5 text-center">
+                            {{ $isRamadanEnded ? 'Telah Usai' : ($isBeforeRamadan ? 'Persiapan ' . $hijriLabel : $hijriLabel) }}
                         </span>
                         
                         <!-- Watermark -->
@@ -264,7 +289,12 @@
                     </div>
 
                     <div class="pt-2">
-                        @if(!$todayRamadanLog)
+                        @if(($portalRole ?? session('portal_role', 'student')) === 'parent')
+                            <a href="{{ route('ramadan.parent.index') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-elevate-primary hover:bg-elevate-dark text-white rounded-xl font-bold transition-all shadow-lg shadow-elevate-primary/20 hover:-translate-y-0.5">
+                                <i class="ph-bold ph-signature text-amber-200"></i>
+                                <span>Pantau &amp; Tanda Tangan Orang Tua</span>
+                            </a>
+                        @elseif(!$todayRamadanLog)
                             <a href="{{ route('student.ramadan.index') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-elevate-primary hover:bg-elevate-dark text-white rounded-xl font-bold transition-all shadow-lg shadow-elevate-primary/20 hover:-translate-y-0.5">
                                 <i class="ph-bold ph-pencil-simple text-elevate-accent"></i>
                                 <span>Isi Jurnal Hari Ini</span>

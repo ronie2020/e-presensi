@@ -49,22 +49,50 @@ class StudentPortalController extends Controller
         return view('students.portal.index');
     }
 
-    // FUNGSI SEARCH UNTUK GUEST (CARI NISN)
+    // FUNGSI SEARCH UNTUK GUEST (PILIH PERAN: SISWA ATAU ORANG TUA)
     public function search(Request $request)
     {
         $request->validate([
             'student_id' => 'required|string',
+            'portal_role' => 'nullable|in:student,parent',
+            'birth_date' => 'nullable|date',
         ]);
 
-        $student = Student::with('graduation')->where('student_id', $request->student_id)
-                    ->orWhere('nis', $request->student_id)
+        $portalRole = $request->input('portal_role', 'student');
+        $code = trim($request->student_id);
+
+        $student = Student::with('graduation')->where('student_id', $code)
+                    ->orWhere('nis', $code)
+                    ->orWhere('nisn', $code)
                     ->first();
 
         if (!$student) {
-            return back()->with('error', 'Data siswa tidak ditemukan. Periksa kembali Nomor Induk Anda.');
+            return back()->with('error', 'Data siswa tidak ditemukan. Periksa kembali Nomor Induk Anda.')->withInput();
+        }
+
+        if ($portalRole === 'parent') {
+            $rawDbBirthDate = $student->birth_date ?: $student->dob;
+            if (!empty($rawDbBirthDate)) {
+                if (empty($request->input('birth_date'))) {
+                    return back()->withInput()->with('error', 'Untuk akses Orang Tua, masukkan Tanggal Lahir anak untuk verifikasi.');
+                }
+
+                try {
+                    $dbDate = Carbon::parse($rawDbBirthDate)->format('Y-m-d');
+                    $inputDate = Carbon::parse($request->input('birth_date'))->format('Y-m-d');
+                } catch (\Throwable $e) {
+                    return back()->withInput()->with('error', 'Format tanggal lahir tidak valid.');
+                }
+
+                if ($dbDate !== $inputDate) {
+                    return back()->withInput()->with('error', 'Tanggal lahir anak tidak sesuai dengan data sekolah.');
+                }
+            }
         }
 
         Auth::guard('student')->login($student);
+        $request->session()->regenerate();
+        session(['portal_role' => $portalRole]);
 
         // DETEKSI ALUMNI KETAT
         $isAlumni = $student->status === 'graduated' 
@@ -75,9 +103,13 @@ class StudentPortalController extends Controller
             return redirect()->route('alumni.dashboard')
                              ->with('success', 'Selamat datang di Dashboard Alumni.');
         }
+
+        $msg = $portalRole === 'parent'
+            ? 'Selamat datang, Orang Tua/Wali dari ' . $student->name . ' (Mode Pantau).'
+            : 'Berhasil masuk ke Portal Informasi Siswa.';
         
         return redirect()->route('portal.show', $student->id)
-                         ->with('success', 'Berhasil masuk ke Portal Informasi Siswa.');
+                         ->with('success', $msg);
     }
 
     // FUNGSI LOGIN AUTHENTIKASI UNTUK LMS/CBT
@@ -256,7 +288,11 @@ class StudentPortalController extends Controller
         $today = Carbon::now('Asia/Jakarta')->toDateString();
         $ramadanSetting = \App\Http\Controllers\RamadanLogController::getSetting();
         $ramadanStartStr = \App\Http\Controllers\RamadanLogController::getStartDate();
-        $ramadanDay = Carbon::parse($ramadanStartStr)->diffInDays(Carbon::parse($today)) + 1;
+        $startCarbon = Carbon::parse($ramadanStartStr, 'Asia/Jakarta')->startOfDay();
+        $todayCarbon = Carbon::parse($today, 'Asia/Jakarta')->startOfDay();
+        $isBeforeRamadan = $todayCarbon->lt($startCarbon);
+        $totalRamadanDays = (int) ($ramadanSetting->total_days ?: 30);
+        $ramadanDay = $isBeforeRamadan ? 0 : min($totalRamadanDays, $startCarbon->diffInDays($todayCarbon) + 1);
         $isRamadanEnded = !$ramadanSetting->is_open; 
         
         $todayRamadanLog = RamadanLog::where('student_id', $student->id)->whereDate('date', $today)->first();
@@ -556,7 +592,11 @@ class StudentPortalController extends Controller
             'todayRamadanLog' => $todayRamadanLog, 
             'lastVerifiedLog' => $lastVerifiedLog,
             'topRamadanStudents' => $topRamadanStudents,
+            'ramadanSetting' => $ramadanSetting,
+            'ramadanDay' => $ramadanDay,
+            'isBeforeRamadan' => $isBeforeRamadan,
             'isRamadanEnded' => $isRamadanEnded,
+            'portalRole' => session('portal_role', 'student'),
              'literacy_journals' => $literacy_journals, 
             'literacy_stats' => $literacy_stats,
             'priorityExams' => $priorityExams, 
