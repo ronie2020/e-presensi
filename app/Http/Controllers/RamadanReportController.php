@@ -22,8 +22,8 @@ class RamadanReportController extends Controller
         $class = SchoolClass::findOrFail($request->class_id);
         
         // AMBIL PERIODE FULL RAMADHAN (Lintas Bulan)
-        $startDate = Carbon::parse(RamadanLogController::RAMADAN_START_DATE);
-        $endDate = $startDate->copy()->addDays(30); // 30 Hari Ramadhan
+        $startDate = Carbon::parse(RamadanLogController::getStartDate());
+        $endDate = $startDate->copy()->addDays((int) (RamadanLogController::getSetting()->total_days ?: 30)); // Dinamis dari pengaturan Admin
 
         // Ambil data siswa beserta rekap mutabaahnya selama periode tersebut
         // PERBAIKAN: Menggunakan kolom 'date' alih-alih 'created_at' agar lebih akurat
@@ -81,8 +81,8 @@ class RamadanReportController extends Controller
         $class = SchoolClass::findOrFail($request->class_id);
         
         // Logika Periode Sama dengan PDF
-        $startDate = Carbon::parse(RamadanLogController::RAMADAN_START_DATE);
-        $endDate = $startDate->copy()->addDays(30);
+        $startDate = Carbon::parse(RamadanLogController::getStartDate());
+        $endDate = $startDate->copy()->addDays((int) (RamadanLogController::getSetting()->total_days ?: 30));
 
         $students = Student::where('class_id', $class->id)
             ->with(['ramadanLogs' => function($query) use ($startDate, $endDate) {

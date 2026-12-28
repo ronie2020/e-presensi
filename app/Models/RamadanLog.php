@@ -15,8 +15,13 @@ class RamadanLog extends Model
         'student_id',
         'date',
         'is_fasting',
-        'prayers',       // Disimpan sebagai array/json
+        'is_exempt',
+        'exempt_reason',
+        'prayers',       // Disimpan sebagai array/json boolean
+        'prayer_modes',  // Disimpan sebagai array/json {subuh: 'jamaah'|'sendiri'|null, ...}
         'sunnah_deeds',  // Disimpan sebagai array/json
+        'good_deeds',    // Disimpan sebagai array/json kebaikan harian
+        'school_activities', // Disimpan sebagai array/json kegiatan sekolah
         'tadarus_surah',
         'tadarus_ayah',
         'murojaah_surah',
@@ -34,6 +39,12 @@ class RamadanLog extends Model
         // === [FIX] TAMBAHKAN INI AGAR DATA KULTUM TERSIMPAN ===
         'kultum_penceramah',
         'kultum_summary',
+
+        // Tanda Tangan & Catatan Orang Tua
+        'parent_name',
+        'parent_note',
+        'parent_signature',
+        'parent_signed_at',
     ];
 
     /**
@@ -41,10 +52,15 @@ class RamadanLog extends Model
      */
     protected $casts = [
         'is_fasting' => 'boolean',
+        'is_exempt' => 'boolean',
         'prayers' => 'array',
+        'prayer_modes' => 'array',
         'sunnah_deeds' => 'array',
+        'good_deeds' => 'array',
+        'school_activities' => 'array',
         'date' => 'date',
         'teacher_verified_at' => 'datetime',
+        'parent_signed_at' => 'datetime',
     ];
 
     /**

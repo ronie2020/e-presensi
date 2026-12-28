@@ -34,10 +34,13 @@
 
     {{-- WRAPPER DENGAN ALPINE JS --}}
     <div x-data="{
+        showSettings: {{ (request('tab') === 'settings' && !empty($isAdmin)) ? 'true' : 'false' }},
         isModalOpen: false,
         studentName: '',
         details: {
             fasting: false,
+            is_exempt: false,
+            exempt_reason: '',
             prayers: {}, 
             sunnahs: {}, 
             khotib: '',
@@ -46,7 +49,10 @@
             tadarus_ayah: '',
             murojaah: '',
             kultum_penceramah: '',
-            kultum_summary: ''
+            kultum_summary: '',
+            parent_name: '',
+            parent_note: '',
+            parent_signature: ''
         }, 
         formAction: '',
         currentScore: '',
@@ -59,6 +65,8 @@
             
             this.details = {
                 fasting: logData.is_fasting || false,
+                is_exempt: logData.is_exempt || false,
+                exempt_reason: logData.exempt_reason || '',
                 prayers: logData.prayers || {},
                 sunnahs: logData.sunnah_deeds || {},
                 khotib: logData.friday_khotib || '',
@@ -67,7 +75,10 @@
                 tadarus_ayah: logData.tadarus_ayah || '',
                 murojaah: logData.murojaah_surah || '',
                 kultum_penceramah: logData.kultum_penceramah || '',
-                kultum_summary: logData.kultum_summary || ''
+                kultum_summary: logData.kultum_summary || '',
+                parent_name: logData.parent_name || '',
+                parent_note: logData.parent_note || '',
+                parent_signature: logData.parent_signature || ''
             };
 
             this.formAction = '{{ route('admin.ramadan.verify', ':id') }}'.replace(':id', id); 
@@ -110,6 +121,112 @@
                 ctaSecondaryIcon="ph-arrow-left"
             />
         </div>
+
+        {{-- PANEL PENGATURAN & POIN RAMADHAN (KHUSUS ADMIN) --}}
+        @if(!empty($isAdmin) && isset($setting))
+            <div class="no-print relative z-10 space-y-4">
+                @if(session('success'))
+                    <div class="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-sm font-bold flex items-center gap-3">
+                        <i class="ph-fill ph-check-circle text-xl text-emerald-400"></i>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                @endif
+
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#0f2a56]/90 to-[#031d3d]/90 p-4 rounded-2xl border border-white/10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/30 text-amber-300 flex items-center justify-center">
+                            <i class="ph-bold ph-sliders-horizontal text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-black text-white">Pengaturan &amp; Bobot Poin Ramadhan ({{ $setting->hijri_label }})</p>
+                            <p class="text-xs text-slate-300">
+                                Mulai: {{ optional($setting->start_date)->format('d M Y') }} • {{ $setting->total_days }} hari • Kota: {{ $setting->default_city }} • Status:
+                                <strong class="{{ $setting->is_open ? 'text-emerald-400' : 'text-rose-400' }}">{{ $setting->is_open ? 'Dibuka' : 'Ditutup' }}</strong>
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" @click="showSettings = !showSettings"
+                            class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0f2a56] text-xs font-black flex items-center gap-2 transition">
+                        <i class="ph-bold ph-gear"></i>
+                        <span x-text="showSettings ? 'Tutup Pengaturan' : 'Atur Poin & Periode'"></span>
+                    </button>
+                </div>
+
+                <div x-show="showSettings" x-cloak x-transition class="bg-gradient-to-b from-[#031d3d]/95 to-[#020b18] p-6 rounded-[2rem] border border-amber-400/30 shadow-2xl">
+                    <form action="{{ route('admin.ramadan.settings.update') }}" method="POST" class="space-y-6">
+                        @csrf
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                            <div>
+                                <label class="text-[10px] font-black text-sky-300 uppercase tracking-wider block mb-1.5">Label Hijriah / Tahun</label>
+                                <input type="text" name="hijri_label" value="{{ old('hijri_label', $setting->hijri_label) }}" required
+                                       class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-black text-sky-300 uppercase tracking-wider block mb-1.5">Tanggal Mulai</label>
+                                <input type="date" name="start_date" value="{{ old('start_date', optional($setting->start_date)->toDateString()) }}" required
+                                       class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3 [color-scheme:dark]">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-black text-sky-300 uppercase tracking-wider block mb-1.5">Total Hari</label>
+                                <input type="number" name="total_days" min="1" max="31" value="{{ old('total_days', $setting->total_days) }}" required
+                                       class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-black text-sky-300 uppercase tracking-wider block mb-1.5">Kota Default Jadwal Salat</label>
+                                <input type="text" name="default_city" value="{{ old('default_city', $setting->default_city) }}" required
+                                       class="w-full rounded-xl bg-slate-900/90 border border-white/15 text-white text-xs font-bold py-2.5 px-3">
+                            </div>
+                            <div class="flex items-end">
+                                <label class="w-full flex items-center gap-2.5 p-2.5 rounded-xl bg-white/5 border border-white/15 cursor-pointer">
+                                    <input type="checkbox" name="is_open" value="1" {{ $setting->is_open ? 'checked' : '' }} class="rounded border-white/30 text-emerald-500">
+                                    <span class="text-xs font-bold text-white">Buka Pengisian Siswa</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-black text-amber-300 uppercase tracking-widest mb-3">Bobot Poin Per Ibadah</h4>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                                @php
+                                    $pointFields = [
+                                        'point_fasting' => 'Puasa',
+                                        'point_prayer_jamaah' => 'Salat Jamaah',
+                                        'point_prayer_alone' => 'Salat Sendiri',
+                                        'point_tarawih' => 'Tarawih',
+                                        'point_witir' => 'Witir',
+                                        'point_dhuha' => 'Dhuha',
+                                        'point_rawatib' => 'Rawatib',
+                                        'point_sedekah' => 'Sedekah / Kebaikan',
+                                        'point_tadarus' => 'Tadarus Al-Qur\'an',
+                                        'point_school_activity' => 'Kegiatan Sekolah',
+                                        'point_friday' => 'Laporan Jumat',
+                                        'point_kultum' => 'Kultum / Ceramah',
+                                        'point_parent_verified' => 'Paraf Orang Tua',
+                                    ];
+                                @endphp
+                                @foreach($pointFields as $field => $label)
+                                    <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                                        <label class="block text-[10px] font-bold text-slate-300 mb-1">{{ $label }}</label>
+                                        <input type="number" name="{{ $field }}" min="0" max="500" value="{{ old($field, $setting->$field) }}" required
+                                               class="w-full rounded-lg bg-slate-950 border border-white/15 text-amber-300 text-sm font-black py-1.5 px-2.5 text-center">
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/10">
+                            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                                <input type="checkbox" name="recalculate_points" value="1" class="rounded border-white/30 text-sky-500">
+                                <span>Hitung ulang poin seluruh siswa sesuai bobot baru</span>
+                            </label>
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-[#0f2a56] text-xs font-black shadow-lg">
+                                Simpan Pengaturan &amp; Poin
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endif
 
         {{-- FILTER & EXPORT BAR --}}
         <div class="bg-gradient-to-b from-[#031d3d]/90 via-[#021124]/95 to-[#020b18] p-6 md:p-8 rounded-[2rem] border border-white/10 shadow-2xl backdrop-blur-xl no-print animate-enter relative z-10">
@@ -663,6 +780,22 @@
                                     <p class="text-sm text-slate-200 font-medium bg-slate-950/60 p-3 rounded-xl border border-white/10 leading-relaxed" x-text="details.kultum_summary || '-'"></p>
                                 </div>
                             </div>
+                        </div>
+                    </template>
+
+                    {{-- 7. PARAF & CATATAN ORANG TUA --}}
+                    <template x-if="details.parent_signature || details.parent_note">
+                        <div class="bg-emerald-500/10 p-5 rounded-2xl border border-emerald-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h4 class="font-bold text-emerald-300 text-sm mb-1 flex items-center gap-2">
+                                    <i class="ph-fill ph-seal-check text-emerald-400"></i> Verifikasi Orang Tua
+                                    <span class="text-xs font-semibold text-white" x-show="details.parent_name" x-text="'(' + details.parent_name + ')'"></span>
+                                </h4>
+                                <p class="text-xs text-slate-200 italic" x-text="details.parent_note || 'Tidak ada catatan tambahan.'"></p>
+                            </div>
+                            <template x-if="details.parent_signature">
+                                <img :src="details.parent_signature" alt="Tanda tangan orang tua" class="h-14 bg-white rounded-xl p-1.5 border border-emerald-300 shrink-0">
+                            </template>
                         </div>
                     </template>
 

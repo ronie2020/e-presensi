@@ -254,9 +254,10 @@ class StudentPortalController extends Controller
 
         // --- DATA RAMADHAN ---
         $today = Carbon::now('Asia/Jakarta')->toDateString();
-        $ramadanStartStr = \App\Http\Controllers\RamadanLogController::RAMADAN_START_DATE ?? config('school.ramadan_start', '2026-02-19');
+        $ramadanSetting = \App\Http\Controllers\RamadanLogController::getSetting();
+        $ramadanStartStr = \App\Http\Controllers\RamadanLogController::getStartDate();
         $ramadanDay = Carbon::parse($ramadanStartStr)->diffInDays(Carbon::parse($today)) + 1;
-        $isRamadanEnded = $ramadanDay > 30; 
+        $isRamadanEnded = !$ramadanSetting->is_open; 
         
         $todayRamadanLog = RamadanLog::where('student_id', $student->id)->whereDate('date', $today)->first();
         $lastVerifiedLog = RamadanLog::where('student_id', $student->id)->whereNotNull('teacher_verified_at')->orderBy('date', 'desc')->first();

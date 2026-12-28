@@ -169,6 +169,13 @@ Route::get('/portal/{id}/report-card', [StudentPortalController::class, 'printRe
 Route::get('/portal/report-archive/{file}/{type}', [ReportArchiveController::class, 'studentDownload'])
     ->whereIn('type', ['report', 'cover'])
     ->name('portal.report_archive.download');
+
+// --- HALAMAN ORANG TUA RAMADHAN (Pantau & Tanda Tangan) ---
+Route::prefix('ramadan/orang-tua')->name('ramadan.parent.')->group(function () {
+    Route::get('/', [RamadanLogController::class, 'parentIndex'])->name('index');
+    Route::post('/cek', [RamadanLogController::class, 'parentLookup'])->name('lookup');
+    Route::post('/sign', [RamadanLogController::class, 'parentSign'])->name('sign');
+});
 Route::get('/kelulusan', [GraduationController::class, 'index'])->name('graduation.index');
 Route::post('/kelulusan/cek', [GraduationController::class, 'check'])->name('graduation.check');
 Route::get('/kelulusan/cetak/{id}', [GraduationController::class, 'printSkl'])->name('graduation.print');
@@ -1034,7 +1041,8 @@ Route::middleware('auth')->group(function () {
    Route::prefix('admin/ramadan')->name('admin.ramadan.')->group(function() {
         Route::get('/reports', [RamadanLogController::class, 'adminReport'])->name('reports');
         Route::get('/leaderboard', [RamadanLogController::class, 'leaderboard'])->name('leaderboard'); 
-        Route::post('/verify/{id}', [RamadanLogController::class, 'verifyFriday'])->name('verify');       
+        Route::post('/verify/{id}', [RamadanLogController::class, 'verifyFriday'])->name('verify');
+        Route::post('/settings', [RamadanLogController::class, 'updateSettings'])->name('settings.update');
         Route::get('/export-pdf', [RamadanReportController::class, 'exportPdf'])->name('exportPdf');
         Route::get('/export-excel', [\App\Http\Controllers\RamadanReportController::class, 'exportExcel'])->name('exportExcel'); 
     });

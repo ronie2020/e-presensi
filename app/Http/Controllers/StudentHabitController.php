@@ -236,6 +236,7 @@ class StudentHabitController extends Controller
                 ['student_id' => $studentId, 'date' => $today],
                 [                    
                     'is_fasting' => $isUdzur ? false : ($ramadanLog->is_fasting ?? true),
+                    'is_exempt' => $isUdzur,
                     'prayers' => [
                         'subuh'   => $valSubuh,
                         'dzuhur'  => $valDzuhur,
