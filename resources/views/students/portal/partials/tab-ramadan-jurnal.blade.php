@@ -26,6 +26,17 @@
         #portal-rmd-wrap .rmd-cal-head span {
             color: #fde68a !important;
         }
+        #portal-rmd-wrap .rmd-portal-navy .rmd-arch {
+            background-color: rgba(255, 255, 255, 0.12) !important;
+            border-color: rgba(255, 255, 255, 0.22) !important;
+        }
+        #portal-rmd-wrap .rmd-portal-navy .rmd-arch:hover {
+            background-color: rgba(255, 255, 255, 0.2) !important;
+        }
+        #portal-rmd-wrap .rmd-portal-navy .rmd-arch-active {
+            background-color: rgba(251, 191, 36, 0.22) !important;
+            border-color: #fcd34d !important;
+        }
     </style>
     
     {{-- 1. LOGIKA & KONFIGURASI PHP (SINKRON DENGAN /student/ramadan/tracker) --}}
@@ -153,7 +164,7 @@
                             <div class="flex flex-col items-center group/item">
                                 <!-- Arch Shape Container -->
                                 <div class="w-14 h-20 rounded-t-full flex flex-col items-center justify-end pb-2 transition-all duration-300 relative overflow-hidden border-b-2"
-                                     :class="currentEvent === name ? 'bg-elevate-peach-light/20 border-elevate-peach shadow-[0_0_15px_rgba(249,162,130,0.5)] -translate-y-1' : 'bg-white/5 border-white/10 hover:bg-white/10'">
+                                     :class="currentEvent === name ? 'rmd-arch-active shadow-[0_0_15px_rgba(249,162,130,0.5)] -translate-y-1' : 'rmd-arch'">
                                     
                                     <span class="text-[9px] uppercase tracking-wider mb-1" 
                                           :class="currentEvent === name ? 'text-elevate-peach font-bold' : 'text-slate-300'" x-text="name"></span>
